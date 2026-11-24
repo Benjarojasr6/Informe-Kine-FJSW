@@ -229,7 +229,7 @@
     return p.filter(Boolean).join(' · ');
   };
   K.limitaTxt = (c, sinParte) => {
-    if (!c || c.tipo === 'lesion' || c.limita !== 'si' || K.esMecPartido(c.mecanismo)) return '';
+    if (!c || c.tipo === 'lesion' || c.limita !== 'si') return ''; // v1.9.19: también las molestias ocurridas en partido pueden limitar el entrenamiento
     const parte = (K.PARTES_LIMITE.find((p) => p[0] === c.limitaParte) || [0, ''])[1], pt = parte && !sinParte ? ' · ' + parte.charAt(0).toLowerCase() + parte.slice(1) : '';
     if (c.limitaDias === 'indef') return `días aún por definir${pt}`;
     const n = Number(c.limitaDias) || 1;
@@ -264,7 +264,7 @@
   // v1.9.4: días en que una molestia dejó al jugador SIN ENTRENAR (limitación «Entrenamiento completo»), dentro del período y hasta hoy.
   // Cuentan desde la fecha de la molestia; si ya hay baja por lesión ese día no se vuelve a contar (se pasan los días de baja ya ocupados).
   K.diasSinEntrenarCaso = (c, per) => {
-    if (!c || c.tipo === 'lesion' || c.limita !== 'si' || c.limitaParte !== 'completo' || K.esMecPartido(c.mecanismo) || !c.inicio) return [];
+    if (!c || c.tipo === 'lesion' || c.limita !== 'si' || c.limitaParte !== 'completo' || !c.inicio) return [];
     const n = c.limitaDias === 'indef' ? 0 : Math.max(1, Number(c.limitaDias) || 1), tope = K.hastaPer(per), out = [];
     for (let i = 0; i < n; i++) { const d = sumaDias(c.inicio, i); if (d > tope) break; if (d >= per.desde) out.push(d); }
     return out;
@@ -305,7 +305,7 @@
       if (i >= 0) (les ? r.mesLes : r.mesMol)[i]++;
       r.grav[K.gravClave(c.gravedad)]++;
       r.mec[r.mec[c.mecanismo || 'sin'] === undefined ? 'sin' : (c.mecanismo || 'sin')]++;
-      if (!les && c.limita === 'si' && !K.esMecPartido(c.mecanismo)) { r.limCasos++; r.limDias += c.limitaDias === 'indef' ? 0 : Number(c.limitaDias) || 1; }
+      if (!les && c.limita === 'si') { r.limCasos++; r.limDias += c.limitaDias === 'indef' ? 0 : Number(c.limitaDias) || 1; }
       r.terreno[K.TERRENOS.includes(c.terreno) ? c.terreno : 'sin']++;
       (c.zonas || []).forEach((z) => { r.zonas[z] = (r.zonas[z] || 0) + 1; });
       if (les) { r.diasBaja += K.diasBajaCaso(c, per); if (c.alta) dr.push(dif(c.inicio, c.alta)); else if (c.semanas !== '' && c.semanas != null && !isNaN(Number(c.semanas))) dr.push(Math.round(Number(c.semanas) * 7)); }

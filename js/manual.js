@@ -143,6 +143,14 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.20', `<ul>
+      <li><b>Silueta corporal ajustada:</b> la <b>zona lumbar</b> baja a la altura de la cintura (antes quedaba muy arriba y parecía zona dorsal), el <b>glúteo</b> es más pequeño y hay una nueva división de <b>muñeca</b> entre antebrazo y mano, como la del tobillo entre pierna y pie (por delante «Muñeca» y por detrás «Muñeca posterior»). El cambio se ve en todos los mapas: al registrar lesiones y molestias, en la ficha, en el informe y en los PDF. Los registros anteriores se conservan con la zona que ya tenían.</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.19', `<ul>
+      <li><b>Molestias de partido que limitan el entrenamiento:</b> al registrar o editar una molestia ocurrida en un partido (o amistoso) también aparece «¿Limita el entrenamiento?», con <b>por cuántos días</b> y <b>qué parte limita</b> (solo parte técnica, solo parte física o entrenamiento completo). Cuenta en la ficha del jugador, en el informe, en las estadísticas del equipo y en la disponibilidad, igual que las molestias de entrenamiento. Si la molestia se creó sola desde el partido, lo que marques aquí se mantiene al editar el partido.</li>
+      <li><b>Próximos hitos con fecha:</b> el comentario del estado y el «Otro hito» guardan el día en que se escribieron (dd-mm-aaaa). Se ve en la ficha del lesionado, en la ficha del jugador, en el informe semanal y en el calendario («anotado el …»). La fecha cambia solo cuando cambias el texto.</li>
+      <li><b>Quitar próximos hitos:</b> en la ficha del lesionado cada próximo control, examen, procedimiento y hito tiene un botón <b>Quitar</b> (toca Guardar para confirmar). En el calendario de Kine también hay un botón <b>Quitar</b> en cada fila, incluidos los procedimientos y hitos ya marcados como realizados; se puede deshacer.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.18', `<ul>
       <li><b>Historial: el tipo con su color.</b> Junto a «Seguro · continuidad» (o «Seguro · urgencia») aparece una segunda etiqueta con el tipo: <b>Control</b> en azul, <b>Examen</b> en naranja y <b>Procedimiento</b> en verde. El nombre del registro (Radiografía, Yeso, Control…) toma el mismo color, y el tipo ya no se repite en el texto de abajo.</li>
     </ul>`],

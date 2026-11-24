@@ -220,7 +220,7 @@
     const les = casos.filter((c) => c.tipo === 'lesion'), mol = casos.filter((c) => c.tipo !== 'lesion');
     const ats = reg.filter((x) => x.k === 'atenciones').map((x) => x.raw), evs = reg.filter((x) => x.k === 'eventos').map((x) => x.raw);
     const dias = les.reduce((a, c) => a + (K.diasBajaCaso(c, { desde: c.inicio || '1900-01-01', hasta: '2100-01-01' }) || 0), 0);
-    const lim = mol.filter((c) => c.limita === 'si' && !K.esMecPartido(c.mecanismo));
+    const lim = mol.filter((c) => c.limita === 'si');
     const limD = lim.reduce((a, c) => a + (Number(c.limitaDias) || 0), 0);
     const kpi = (n, t) => `<div class="bd-k"><b>${n}</b><span>${t}</span></div>`;
     // conteos

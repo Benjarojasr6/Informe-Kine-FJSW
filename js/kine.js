@@ -97,8 +97,10 @@
   const avatar = (j) => `<span class="avatar">${j.foto ? `<img src="${j.foto}" alt="">` : e((j.nombre || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase())}</span>`;
 
   // Estado actual de un jugador (para su ficha real).
+  // v1.9.19: el comentario del estado lleva la fecha en que se escribió: «(24-11-2026) En espera de control médico»
+  K.kineNotaTxt = (c) => (c && c.estadoNota ? (c.estadoNotaFecha ? `(${K.fechaCorta(c.estadoNotaFecha)}) ` : '') + c.estadoNota : '');
   K.kineEstadoJugador = (inf, j) => inf.casos.filter((c) => c.jugadorId === j.id && K.casoAbierto(c))
-    .map((c) => ({ titulo: c.titulo, estado: estadoTxt(c), nota: c.estadoNota || '', desde: c.inicio }));
+    .map((c) => ({ titulo: c.titulo, estado: estadoTxt(c), nota: K.kineNotaTxt(c), desde: c.inicio }));
   K.kineEstadoHTML = (inf, j) => {
     const l = K.kineEstadoJugador(inf, j); if (!l.length) return '';
     return `<div class="card kine-est"><h2>Estado actual (Kine)</h2>${l.map((x) => `<p><b>${e(x.titulo)}</b> · ${e(x.estado)}${x.desde ? ' · desde ' + e(fc(x.desde)) : ''}${x.nota ? `<br><span class="suave">${e(x.nota)}</span>` : ''}</p>`).join('')}</div>`;
@@ -179,7 +181,7 @@
       if (it.c.proxControl) out.push({ f: it.c.proxControl, t: 'control', txt: 'Control médico', it, pend: it.c.proxControl < hoy0 && !hecho(it, 'control', it.c.proxControl) });
       if (it.c.proxExamen) out.push({ f: it.c.proxExamen, t: 'examen', txt: 'Examen' + (it.c.proxExamenTipo ? ' · ' + it.c.proxExamenTipo : ''), it, pend: it.c.proxExamen < hoy0 && !hecho(it, 'examen', it.c.proxExamen) });
       if (it.c.proxProc) out.push({ f: it.c.proxProc, t: 'proc', txt: 'Procedimiento' + (it.c.proxProcTipo ? ' · ' + it.c.proxProcTipo : ''), it, pend: it.c.proxProc < hoy0 });
-      if (it.c.proxHito) out.push({ f: it.c.proxHito, t: 'hito', txt: it.c.proxHitoTxt || 'Hito', it, pend: it.c.proxHito < hoy0 });
+      if (it.c.proxHito) out.push({ f: it.c.proxHito, t: 'hito', txt: it.c.proxHitoTxt || 'Hito', it, pend: it.c.proxHito < hoy0, reg: it.c.proxHitoReg || '' });
     });
     // Controles, exámenes y cirugías ya registrados con fecha futura (no han ocurrido): aparecen aunque el jugador no tenga lesión.
     K.kineInfs().forEach((inf) => inf.eventos.forEach((ev) => {
@@ -199,7 +201,7 @@
     K.kineInfs().forEach((inf) => inf.casos.forEach((c) => {
       if (c.tipo !== 'lesion' || !(c.hechos || []).length) return;
       const j = K.jugador(inf, c.jugadorId); if (!j || j.activo === false || !K.inscrito(j)) return;
-      c.hechos.forEach((h) => { if (h.fecha) out.push({ f: h.fecha, t: h.tipo, txt: (h.tipo === 'proc' ? 'Procedimiento' + (h.nombre ? ' · ' + h.nombre : '') : h.nombre || 'Hito') + ' (realizado)', it: { inf, c, j, cat: catDe(j, inf) } }); });
+      c.hechos.forEach((h) => { if (h.fecha) out.push({ f: h.fecha, t: h.tipo, txt: (h.tipo === 'proc' ? 'Procedimiento' + (h.nombre ? ' · ' + h.nombre : '') : h.nombre || 'Hito') + ' (realizado)', it: { inf, c, j, cat: catDe(j, inf) }, hid: h.id || '' }); });
     }));
     const vistos = new Set();
     const soloProx = ks().cal === 'prox';
@@ -226,7 +228,8 @@
       const dd = dif(hoy, x.f), cuando = dd === 0 ? 'hoy' : dd > 0 ? `en ${dd} día${dd === 1 ? '' : 's'}` : `hace ${-dd} día${dd === -1 ? '' : 's'}`;
       const clic = x.it.c ? `data-acc="kineFicha" data-caso="${x.it.c.id}"` : `data-acc="kineEv" data-ev="${x.it.ev.id}"`;
       const yaBtn = x.pend && x.it.c && K.puedeEditar() ? `<button type="button" class="btn chico sec kc-ya" data-acc="kineYaHecho" data-caso="${x.it.c.id}" data-tipo="${x.t}" title="Ya se hizo: lo saca de los pendientes">Ya se hizo</button>` : '';
-      return `<div class="kc-it${x.pend ? ' pend' : dd < 0 ? ' pasado' : ''}" ${clic}>${x.t === 'lesion' ? '<span class="kc-pto L">L</span>' : x.t === 'reint' ? '<span class="kc-pto R">R</span>' : x.t === 'alta' ? '<span class="kc-pto A">A</span>' : `<span class="kc-pto ${({ control: 'c', examen: 'x', proc: 'p', cirugia: 'q', hito: 'h' })[x.t]}"></span>`}<div class="txt"><b>${e(x.it.j.nombre)} <small>Sub ${x.it.cat}</small></b><span>${e(x.txt)} · ${e(fc(x.f))} (${cuando})${x.pend ? ' · pendiente' : ''}</span></div>${yaBtn}</div>`;
+      const quitBtn = x.it.c && ['control', 'examen', 'proc', 'hito'].includes(x.t) && (x.hid || !/\(realizado\)$/.test(x.txt)) && K.puedeEditar() ? `<button type="button" class="btn chico ghost kc-ya kc-quitar" data-acc="kineQuitarProx" data-caso="${x.it.c.id}" data-tipo="${x.t}" data-hid="${e(x.hid || '')}" title="Quitar este registro (no se hizo o se anotó por error)">Quitar</button>` : '';
+      return `<div class="kc-it${x.pend ? ' pend' : dd < 0 ? ' pasado' : ''}" ${clic}>${x.t === 'lesion' ? '<span class="kc-pto L">L</span>' : x.t === 'reint' ? '<span class="kc-pto R">R</span>' : x.t === 'alta' ? '<span class="kc-pto A">A</span>' : `<span class="kc-pto ${({ control: 'c', examen: 'x', proc: 'p', cirugia: 'q', hito: 'h' })[x.t]}"></span>`}<div class="txt"><b>${e(x.it.j.nombre)} <small>Sub ${x.it.cat}</small></b><span>${e(x.txt)} · ${e(fc(x.f))} (${cuando})${x.pend ? ' · pendiente' : ''}${x.reg ? ` · anotado el ${e(fc(x.reg))}` : ''}</span></div>${yaBtn}${quitBtn}</div>`;
     }).join('');
     return `<div class="fila sb wrap gap"><b class="kc-tit">Calendario del mes</b>
         <div class="fila gap"><button class="btn ghost chico" data-acc="kineMes" data-d="-1" aria-label="Mes anterior">${K.uiIco('atras', 18)}</button><b class="kc-mes">${MESES[m - 1]} ${y}</b><button class="btn ghost chico" data-acc="kineMes" data-d="1" aria-label="Mes siguiente" style="transform:scaleX(-1)">${K.uiIco('atras', 18)}</button></div></div>
@@ -410,19 +413,19 @@
             <div class="as-sem ${semaforo(asis.pct)}"><small>Asistencia a kinesiología</small><b>${asis.pct == null ? '—' : asis.pct + '%'}</b><span>${asis.esp ? asis.si + ' de ' + asis.esp + ' sesiones' : 'sin sesiones'}${asis.enf ? ' · ' + asis.enf + (asis.enf === 1 ? ' día' : ' días') + ' por enfermedad' : ''}</span></div></div>
           <div class="campo"><span class="lbl">Estado</span>${K.seg('estado', ESTADOS.map(([v, t]) => [v, t]), c.estado || 'rehab', 'est')}</div>
           <label class="campo"><span>Inicio del reintegro deportivo (fecha en que pasó a “En reintegro deportivo”; sale en los calendarios)</span><input type="date" name="reintegroDesde" value="${e(K.inicioReintegro(inf, c) || '')}"></label>
-          <label class="campo"><span>Comentarios (aparecen en la ficha del jugador y en el informe semanal)</span><textarea name="estadoNota" placeholder="Ej. En espera porque aún no tiene control médico">${e(c.estadoNota || '')}</textarea></label>
+          <label class="campo"><span>Comentarios (aparecen en la ficha del jugador y en el informe semanal)${c.estadoNota && c.estadoNotaFecha ? ` · escrito el ${e(fc(c.estadoNotaFecha))}` : ''}</span><textarea name="estadoNota" placeholder="Ej. En espera porque aún no tiene control médico">${e(c.estadoNota || '')}</textarea></label>
           <div class="grid2">
-            <label class="campo"><span>Próximo control</span><input type="date" name="proxControl" value="${e(c.proxControl || '')}"></label>
-            <label class="campo"><span>Próximo examen</span><input type="date" name="proxExamen" value="${e(c.proxExamen || '')}"></label>
+            <label class="campo"><span>Próximo control</span><input type="date" name="proxControl" value="${e(c.proxControl || '')}"><button type="button" class="btn ghost chico kf-qx" data-qx="proxControl">Quitar</button></label>
+            <label class="campo"><span>Próximo examen</span><input type="date" name="proxExamen" value="${e(c.proxExamen || '')}"><button type="button" class="btn ghost chico kf-qx" data-qx="proxExamen,proxExamenTipo">Quitar</button></label>
           </div>
           <label class="campo"><span>Tipo de examen (opcional)</span><input type="text" name="proxExamenTipo" list="dl-kex" value="${e(c.proxExamenTipo || '')}" placeholder="Ej. RNM" autocomplete="off"><datalist id="dl-kex">${K.EV.examen.sug.map((x) => `<option value="${e(x)}">`).join('')}</datalist></label>
           <div class="grid2">
-            <label class="campo"><span>Próximo procedimiento</span><input type="date" name="proxProc" value="${e(c.proxProc || '')}"></label>
+            <label class="campo"><span>Próximo procedimiento</span><input type="date" name="proxProc" value="${e(c.proxProc || '')}"><button type="button" class="btn ghost chico kf-qx" data-qx="proxProc,proxProcTipo">Quitar</button></label>
             <label class="campo"><span>Cuál (elige o escribe)</span><input type="text" name="proxProcTipo" list="dl-kproc" value="${e(c.proxProcTipo || '')}" placeholder="Ej. Ondas de choque" autocomplete="off"><datalist id="dl-kproc">${IDEAS_PROC.map((x) => `<option value="${e(x)}">`).join('')}</datalist></label>
           </div>
           <div class="grid2">
-            <label class="campo"><span>Otro hito: fecha</span><input type="date" name="proxHito" value="${e(c.proxHito || '')}"></label>
-            <label class="campo"><span>Cuál (evaluación, test, reintegro…)</span><input type="text" name="proxHitoTxt" value="${e(c.proxHitoTxt || '')}" placeholder="Ej. Evaluación funcional" autocomplete="off"></label>
+            <label class="campo"><span>Otro hito: fecha</span><input type="date" name="proxHito" value="${e(c.proxHito || '')}"><button type="button" class="btn ghost chico kf-qx" data-qx="proxHito,proxHitoTxt">Quitar</button></label>
+            <label class="campo"><span>Cuál (evaluación, test, reintegro…)${c.proxHitoReg && (c.proxHito || c.proxHitoTxt) ? ` · anotado el ${e(fc(c.proxHitoReg))}` : ''}</span><input type="text" name="proxHitoTxt" value="${e(c.proxHitoTxt || '')}" placeholder="Ej. Evaluación funcional" autocomplete="off"></label>
           </div>
           <div class="grid2">
             <label class="campo"><span>Semanas estimadas fuera (hasta el alta)</span><input type="number" inputmode="decimal" min="0" step="0.5" name="semanas" value="${c.semanas !== '' && c.semanas != null ? e(c.semanas) : ''}"></label>
@@ -441,12 +444,15 @@
         botones: [{ txt: 'Cancelar', cls: 'sec' }, {
           txt: 'Guardar',
           fn: (m, hoja) => {
-            const d = K.datos(hoja);
+            const d = K.datos(hoja), nota0 = c.estadoNota || '', hito0 = [c.proxHito || '', c.proxHitoTxt || ''].join('|');
             Object.assign(c, {
               estado: K.segValor(hoja, 'estado') || 'rehab', estadoNota: (d.estadoNota || '').trim(), proxControl: d.proxControl || '', proxExamen: d.proxExamen || '',
               proxExamenTipo: (d.proxExamenTipo || '').trim(), proxProc: d.proxProc || '', proxProcTipo: (d.proxProcTipo || '').trim(), proxHito: d.proxHito || '', proxHitoTxt: (d.proxHitoTxt || '').trim(), semanas: d.semanas === '' ? '' : Number(d.semanas), alta: d.alta || '',
               cirugia: K.segValor(hoja, 'cirugia') === 'si', recidiva: K.segValor(hoja, 'recidiva') === 'si'
             });
+            // v1.9.19: se guarda el día en que se escribió el comentario y el hito (solo cuando cambian)
+            if ((c.estadoNota || '') !== nota0) { if (c.estadoNota) c.estadoNotaFecha = K.hoy(); else delete c.estadoNotaFecha; }
+            if ([c.proxHito || '', c.proxHitoTxt || ''].join('|') !== hito0) { if (c.proxHito || c.proxHitoTxt) c.proxHitoReg = K.hoy(); else delete c.proxHitoReg; }
             if (d.reintegroDesde) c.reintegroDesde = d.reintegroDesde; else if (c.estado === 'reintegro') c.reintegroDesde = K.hoy(); else delete c.reintegroDesde; // al pasar a “En reintegro deportivo” sin fecha, queda la de hoy (editable)
             K.clinico.aplicar(c, K.clinico.leer(hoja));
             if (c.conmocion && K.conmocion && hoja.querySelector('[data-cm-rtp]')) K.conmocion.rtpAplicar(c, K.conmocion.rtpLeer(hoja));
@@ -454,6 +460,7 @@
           }
         }],
         alMontar: (m, hoja) => {
+          hoja.querySelectorAll('[data-qx]').forEach((b) => b.addEventListener('click', () => { b.dataset.qx.split(',').forEach((n) => { const i = hoja.querySelector(`[name="${n}"]`); if (i) i.value = ''; }); K.aviso('Quitado: toca Guardar para confirmar'); }));
           K.clinico.montar(hoja, () => ({ tipo: 'lesion', inicio: c.inicio || '', alta: hoja.querySelector('[name=alta]').value, semanas: hoja.querySelector('[name=semanas]').value }));
           hoja.addEventListener('seg', (ev) => { if (ev.target.dataset.seg !== 'estado' || ev.detail !== 'reintegro') return; const r = hoja.querySelector('[name=reintegroDesde]'); if (r && !r.value) r.value = K.hoy(); }); // al elegir “En reintegro deportivo” se propone la fecha de hoy
           if (K.conmocion && hoja.querySelector('[data-cm-rtp]')) K.conmocion.rtpMontar(hoja);
@@ -516,6 +523,15 @@
     }, { quitarNuevos: true, restaurado: 'Vuelve a estar pendiente' });
   };
 
+  // v1.9.19: «Quitar» un próximo control / examen / procedimiento / hito (o uno ya marcado como realizado) sin registrarlo como hecho. Se puede deshacer.
+  K.kineQuitarProx = function (casoId, tipo, hid) {
+    const it = item(casoId), cp = CAMPO_PROX[tipo]; if (!it || !cp) return;
+    const c = it.c;
+    if (hid) { const h = (c.hechos || []).find((x) => x.id === hid); if (!h) return; K.conDeshacer('Registro quitado', () => { c.hechos = c.hechos.filter((x) => x.id !== hid); }); return; }
+    if (!c[cp[0]]) return;
+    K.conDeshacer('Quitado de los pendientes', () => { cp.forEach((k) => { c[k] = ''; }); if (tipo === 'hito') delete c.proxHitoReg; });
+  };
+
   // Marca la asistencia de un lesionado en una fecha (v: 'si' | 'no' | 'pauta'). La usan la pestaña Kine y la pantalla Hoy.
   // Tocar de nuevo lo mismo deja el día en blanco (no se entrena) y ofrece “Deshacer”.
   K.kineMarcarAsis = function (casoId, v, fecha) {
@@ -572,6 +588,7 @@
         K.conDeshacer(l.length === 1 ? 'Asistencia marcada (1)' : `Asistencia marcada (${l.length})`, () => { l.forEach((it) => { (it.inf.asistencias = it.inf.asistencias || []).push({ id: K.uid(), jugadorId: it.j.id, fecha: f, v: 'si', t: '', sub: '', no: '' }); }); }, { quitarNuevos: true, restaurado: 'Asistencias quitadas' });
       }, false);
     },
+    kineQuitarProx(el, ev) { if (ev) ev.stopPropagation(); K.kineQuitarProx(el.dataset.caso, el.dataset.tipo, el.dataset.hid); },
     kineYaHecho(el, ev) { if (ev) ev.stopPropagation(); K.kineYaHecho(el.dataset.caso, el.dataset.tipo); },
     kineAsis(el) { K.kineMarcarAsis(el.dataset.caso, el.dataset.v, el.dataset.fecha || ks().fecha); },
     kineAsisSel(el) {

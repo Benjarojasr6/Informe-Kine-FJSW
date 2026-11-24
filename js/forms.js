@@ -372,7 +372,7 @@
             <label class="campo"><span>¿Tuvo que abandonar el terreno?</span><select name="abandono"><option value="">— elegir —</option>${K.opts([['si', 'Sí, salió del campo'], ['no', 'No, siguió']], rec ? rec.abandono || '' : '')}</select></label>
           </div>
         </div>
-        <div data-bloque-limita class="${tipo === 'molestia' && !conv && !(rec && K.esMecPartido(rec.mecanismo)) ? '' : 'oculto'}">
+        <div data-bloque-limita class="${tipo === 'molestia' && !conv ? '' : 'oculto'}">
           <label class="campo"><span>¿Limita el entrenamiento?</span><select name="limita">${K.opts([['no', 'No'], ['si', 'Sí']], rec && rec.limita === 'si' ? 'si' : 'no')}</select></label>
           <div class="grid2 ${rec && rec.limita === 'si' ? '' : 'oculto'}" data-limita-det>
             <label class="campo"><span>Por cuántos días</span><select name="limitaDias">${K.opts([['indef', 'Aún no definido']].concat([1, 2, 3, 4, 5, 6, 7].map((n) => [n, n === 1 ? '1 día' : n + ' días'])), rec ? (rec.limitaDias === 'indef' ? 'indef' : rec.limitaDias || 1) : 'indef')}</select></label>
@@ -402,7 +402,7 @@
               semanas: d.semanas === '' ? '' : Number(d.semanas), mecanismo: d.mecanismo, terreno: d.terreno, notas: d.notas,
               entFase: d.mecanismo === 'entrenamiento' ? d.entFase : '', momento: K.esMecPartido(d.mecanismo) ? d.momento : '', abandono: K.esMecPartido(d.mecanismo) ? d.abandono : ''
             };
-            const esMol = campos.tipo === 'molestia' && d.limita === 'si' && !K.esMecPartido(d.mecanismo);
+            const esMol = campos.tipo === 'molestia' && d.limita === 'si';
             campos.limita = campos.tipo === 'molestia' ? (esMol ? 'si' : 'no') : '';
             campos.limitaDias = esMol ? (d.limitaDias === 'indef' ? 'indef' : Number(d.limitaDias) || 1) : '';
             campos.limitaParte = esMol ? d.limitaParte : '';
@@ -447,7 +447,7 @@
         const sug = hoja.querySelector('[data-grav-sug]'), fi = hoja.querySelector('[name=inicio]'), fa = hoja.querySelector('[name=alta]');
         const refrescar = () => {
           const esMol = K.segValor(hoja, 'tipo') === 'molestia', mec = hoja.querySelector('[name=mecanismo]').value;
-          bl.classList.toggle('oculto', !esMol || conv || K.esMecPartido(mec));
+          bl.classList.toggle('oculto', !esMol || conv);
           const bRel = hoja.querySelector('[data-bloque-rel]'); if (bRel) bRel.classList.toggle('oculto', !esMol || conv);
           bEnt.classList.toggle('oculto', mec !== 'entrenamiento');
           bPar.classList.toggle('oculto', !K.esMecPartido(mec));

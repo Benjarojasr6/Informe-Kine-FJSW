@@ -1456,3 +1456,7 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .bit-tag.tc-control { background: #e3e9f7; color: #243b7a; } .th-h b.tt-tc-control { color: #243b7a; }
 .bit-tag.tc-examen { background: #ffe8d0; color: #8a4300; } .th-h b.tt-tc-examen { color: #8a4300; }
 .bit-tag.tc-procedimiento { background: #dcf0e3; color: #0b5a24; } .th-h b.tt-tc-procedimiento { color: #0b5a24; }
+
+/* v1.9.19: botón «Quitar» de los próximos controles, exámenes, procedimientos y hitos */
+.kf-qx { margin-top: 6px; align-self: flex-start; min-height: 44px; }
+.kc-it .kc-quitar { margin-left: 6px; }

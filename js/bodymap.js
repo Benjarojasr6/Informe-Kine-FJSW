@@ -45,8 +45,9 @@
   const HOMBRO = [[20, 61], [84, 61], [70, 80], [60, 98], [20, 98]];
   const BRAZO = [[10, 98], [57, 98], [57, 152], [10, 152]];
   const CODO = [[10, 152], [57, 152], [57, 172], [10, 172]];
-  const ANTEBRAZO = [[10, 172], [57, 172], [57, 212], [10, 212]];
-  const MANO = [[0, 212], [57, 212], [57, 234], [0, 234]];
+  const ANTEBRAZO = [[10, 172], [57, 172], [57, 200], [10, 200]];
+  const MUNECA = [[10, 200], [57, 200], [57, 216], [10, 216]]; // v1.9.20: división entre antebrazo y mano, como el tobillo entre pierna y pie
+  const MANO = [[0, 216], [57, 216], [57, 234], [0, 234]];
   const DEDOS = [[0, 234], [57, 234], [57, 255], [0, 255]];
   const RODILLA = [[50, 284], [100, 284], [100, 314], [50, 314]];
   const MUSLO = [[50, 200], [58, 202], [100, 214], [100, 284], [50, 284]];
@@ -58,7 +59,7 @@
     ['abdomen', 'Abdomen', 'm', [[57, 118], [100, 118], [100, 162], [57, 162]]],
     ['cadera', 'Cadera', 'f', [[57, 162], [100, 162], [100, 186], [80, 186], [80, 208], [58, 202]]],
     ['ingle', 'Ingle', 'f', [[80, 186], [100, 186], [100, 214], [80, 208]]],
-    ['brazo', 'Brazo', 'm', BRAZO], ['codo', 'Codo', 'm', CODO], ['antebrazo', 'Antebrazo', 'm', ANTEBRAZO], ['mano', 'Mano', 'f', MANO], ['dedos', 'Dedos', 'mp', DEDOS],
+    ['brazo', 'Brazo', 'm', BRAZO], ['codo', 'Codo', 'm', CODO], ['antebrazo', 'Antebrazo', 'm', ANTEBRAZO], ['muneca', 'Muñeca', 'f', MUNECA], ['mano', 'Mano', 'f', MANO], ['dedos', 'Dedos', 'mp', DEDOS],
     ['muslo', 'Muslo {l} anterior', 'm', MUSLO],
     ['rodilla', 'Rodilla', 'f', RODILLA],
     ['pierna', 'Pierna {l} anterior', 'f', [[50, 314], [100, 314], [100, 390], [50, 390]]],
@@ -72,10 +73,10 @@
   ];
   const ESPALDA = [
     ['hombro-p', 'Hombro (posterior)', 'm', HOMBRO],
-    ['espalda', 'Espalda alta', 'f', [[84, 61], [100, 61], [100, 118], [57, 118], [57, 98], [60, 98]]],
-    ['lumbar', 'Zona lumbar', 'f', [[57, 118], [100, 118], [100, 162], [57, 162]]],
-    ['gluteo', 'Glúteo', 'm', [[57, 162], [100, 162], [100, 214], [58, 208]]],
-    ['brazo-p', 'Brazo (posterior)', 'm', BRAZO], ['codo-p', 'Codo (posterior)', 'm', CODO], ['antebrazo-p', 'Antebrazo (posterior)', 'm', ANTEBRAZO], ['mano-p', 'Mano (dorso)', 'f', MANO], ['dedos-p', 'Dedos (dorso)', 'mp', DEDOS],
+    ['espalda', 'Espalda alta', 'f', [[84, 61], [100, 61], [100, 134], [57, 134], [57, 98], [60, 98]]],
+    ['lumbar', 'Zona lumbar', 'f', [[57, 134], [100, 134], [100, 182], [57, 182]]], // v1.9.20: más abajo (a la altura de la cintura y la cresta ilíaca)
+    ['gluteo', 'Glúteo', 'm', [[57, 182], [100, 182], [100, 214], [58, 208]]], // v1.9.20: más pequeño
+    ['brazo-p', 'Brazo (posterior)', 'm', BRAZO], ['codo-p', 'Codo (posterior)', 'm', CODO], ['antebrazo-p', 'Antebrazo (posterior)', 'm', ANTEBRAZO], ['muneca-p', 'Muñeca (posterior)', 'f', MUNECA], ['mano-p', 'Mano (dorso)', 'f', MANO], ['dedos-p', 'Dedos (dorso)', 'mp', DEDOS],
     ['isquios', 'Muslo {l} posterior', 'm', ISQUIOS],
     ['poplitea', 'Rodilla (posterior)', 'f', RODILLA],
     ['pantorrilla', 'Pierna {l} posterior', 'f', [[50, 314], [100, 314], [100, 386], [50, 386]]],

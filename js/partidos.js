@@ -643,7 +643,7 @@
         jugadorId: inc.jugadorId, tipo: conm ? 'lesion' : 'molestia', titulo: conm ? K.conmocion.TITULO : inc.zona ? 'Molestia ' + zonaTxt(inc.zona).toLowerCase() : 'Molestia en partido',
         contexto: `partido vs ${p.rival}`, gravedad: (c && c.gravedad) || 'pordefinir', zonas: conm ? ['cabeza'] : inc.zona ? [inc.zona] : [], inicio: fecha,
         mecanismo: 'partido', momento: MOM_CASO[inc.momento] || '', abandono: retira(inc.momento) ? (inc.retiro ? 'si' : 'no') : '',
-        limita: conm ? '' : 'no', catJuego: p.cat ? Number(p.cat) : null, partidoId: p.id, incId: inc.id, auto: true
+        limita: conm ? '' : (c && c.limita === 'si' ? 'si' : 'no'), catJuego: p.cat ? Number(p.cat) : null, partidoId: p.id, incId: inc.id, auto: true
       };
       if (conm) campos.conmocion = true;
       campos.tituloAuto = campos.titulo;

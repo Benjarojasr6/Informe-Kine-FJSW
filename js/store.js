@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.18';
+  K.version = '1.9.20';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -344,7 +344,7 @@
         if (vistos.has(it.id)) malo('El respaldo tiene registros repetidos (mismo identificador dos veces): está dañado y no se puede importar.');
         vistos.add(it.id);
         // lo que va dentro de formularios y atributos HTML: solo fechas y números con forma de fecha/número
-        ['fecha', 'inicio', 'alta', 'desde', 'hasta', 'nacimiento', 'fechaNac', 'activacion', 'altaMedica', 'retornoEntreno', 'retornoPartido', 'reintegroDesde'].forEach((f) => { if (it[f] != null && !(typeof it[f] === 'string' && /^[\d\-:T.Z+ ]{0,40}$/.test(it[f]))) it[f] = ''; });
+        ['fecha', 'inicio', 'alta', 'desde', 'hasta', 'nacimiento', 'fechaNac', 'activacion', 'altaMedica', 'retornoEntreno', 'retornoPartido', 'reintegroDesde', 'estadoNotaFecha', 'proxHitoReg'].forEach((f) => { if (it[f] != null && !(typeof it[f] === 'string' && /^[\d\-:T.Z+ ]{0,40}$/.test(it[f]))) it[f] = ''; });
         if (k === 'segEventos' && it.evId !== undefined && !ID_OK(it.evId)) delete it.evId;
         ['cantidad', 'semanas', 'duracion'].forEach((f) => { if (it[f] != null && it[f] !== '' && !Number.isFinite(Number(it[f]))) it[f] = ''; });
       });
