@@ -233,11 +233,14 @@
     const estadoAct = pc.estado.join('<br>');
     const tri = (col) => `<svg class="tri" viewBox="0 0 64 64"><path d="M32 6 L61 57 H3 Z" fill="${col}" stroke="${col}" stroke-width="4" stroke-linejoin="round"/><rect x="29" y="23" width="6" height="19" rx="2" fill="#fff"/><circle cx="32" cy="48.5" r="3.4" fill="#fff"/></svg>`;
     const conNum = (tit, items, vacio, n, col) => `<div class="tarjeta flex con-num"><div class="cn-izq"><h3>${tit}</h3>${lista(items, vacio)}</div><div class="cn-der">${tri(col)}<b>${n || '--'}</b></div></div>`;
-    return `
-      <div class="f-cab">
+    const cabecera = K.fichaFormato && K.fichaFormato() === 'nueva' && K.fichaCabNueva
+      ? K.fichaCabNueva(j, { sub, pos, hj: haJug, ini: (j.nombre || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase() })
+      : `<div class="f-cab">
         <div class="f-id"><h2>${e(j.nombre)}</h2><p class="f-sub">${e(sub)}</p><p class="f-pos">${e(pos)}</p>${haJug ? `<p class="f-hj">${e(haJug)}</p>` : ''}</div>
         <div class="f-foto">${foto}</div>
-      </div>
+      </div>`;
+    return `
+      ${cabecera}
       <hr class="f-linea">
       <div class="f-cols">
         <div class="f-col">

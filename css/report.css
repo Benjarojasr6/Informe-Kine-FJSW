@@ -656,3 +656,20 @@ mark.epi-rep { background: #fff200; color: #1f2937; padding: 0 3px; border-radiu
 .seg-print .sp-nota { font-size: 10.5px; color: #5a665f; margin: 4px 0 6px; }
 .seg-print .bd-r.bd-m { grid-template-columns: minmax(70px, 34%) 1fr 70px; }
 .seg-print .bd-r.bd-m b { text-align: right; white-space: nowrap; }
+
+/* Ficha individual, formato «Nuevo» (v1.9.21): misma banda verde, con el jugador grande sin fondo a la derecha, la foto del equipo de fondo y el escudo arriba */
+.f-cab2 { position: relative; height: 1.1in; }
+.f-cab2 .fc-fondo { position: absolute; left: -.2in; right: -.2in; top: -.18in; height: 1.5in; background: url(../img/fondo-ficha.jpg) center / cover no-repeat; }
+.fc-txt { position: absolute; left: 0; top: -.06in; width: 4.6in; color: #fff; }
+.fc-lbl { font: 500 10.5px Inter, sans-serif; letter-spacing: .3em; color: #cfe5d6; }
+.fc-barra { width: .34in; height: 3px; background: #8fbf9f; margin: 6px 0 4px; }
+.fc-txt h2 { margin: 8px 0 3px; color: #fff; font-size: 26px; border: 0; padding: 0; background: none; height: auto; }
+.fc-txt p { margin: 0; font-size: 15px; font-weight: 300; color: #fff; line-height: 1.3; }
+.fc-txt p.fc-pos { color: #cfe5d6; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+.fc-txt p.fc-hj { color: #cfe5d6; font-size: 11px; margin-top: 2px; }
+.fc-foto { position: absolute; right: .4in; top: -.18in; width: 2.1in; height: 1.5in; overflow: hidden; display: grid; place-items: center; }
+.fc-jug { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
+.fc-jug.sin-corte { border-radius: 50%; width: 1.15in; height: 1.15in; border: 2px solid rgba(255,255,255,.7); -webkit-mask-image: none; mask-image: none; }
+.fc-ini { width: 1.15in; height: 1.15in; border-radius: 50%; background: #e7ece8; color: #154c2b; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.7); box-sizing: border-box; font-family: Caladea, serif; font-weight: 700; font-size: 40px; }
+.fc-logo { position: absolute; right: -.12in; top: -.1in; width: .5in; height: .5in; object-fit: contain; z-index: 3; }
+.fc-jug:not([data-ok]) { visibility: hidden; }

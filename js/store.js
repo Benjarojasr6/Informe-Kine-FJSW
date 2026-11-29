@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.20';
+  K.version = '1.9.21';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -553,6 +553,7 @@
   K.sanearEstado = function (st) {
     if (typeof st.ultimoRespaldo !== 'string' || !FECHA_OK.test(st.ultimoRespaldo)) st.ultimoRespaldo = null;
     if (st.fuente && !(K.FUENTES || []).some((f) => f.id === st.fuente)) delete st.fuente;
+    if (st.fichaFormato !== undefined && st.fichaFormato !== 'clasica' && st.fichaFormato !== 'nueva') delete st.fichaFormato;
     if (st.packIconos && !(K.PACKS || []).some((p) => p[0] === st.packIconos)) delete st.packIconos;
     // íconos propios: { estilo: [ { id, nombre, data } ] }; en <img> una imagen (incluso SVG) no puede ejecutar código
     if (st.iconosPropios && typeof st.iconosPropios === 'object' && !Array.isArray(st.iconosPropios)) {
@@ -625,7 +626,7 @@
       K.state = d.estado;
       K.state.periodo = ant.periodo;
       if (!K.state.informes.some((i) => i.id === K.state.activo)) K.state.activo = K.state.informes[0].id;
-      ['packIconos', 'iconosPropios', 'fuente'].forEach((k) => { if (K.state[k] === undefined && ant[k] !== undefined) K.state[k] = ant[k]; });
+      ['packIconos', 'iconosPropios', 'fuente', 'fichaFormato'].forEach((k) => { if (K.state[k] === undefined && ant[k] !== undefined) K.state[k] = ant[k]; });
       K.state.ultimoRespaldo = K.state.ultimoRespaldo || ant.ultimoRespaldo || null;
       K.state.informes.forEach((i) => res.reemplazados.push(i.nombre));
     } else {

@@ -143,6 +143,10 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.21', `<ul>
+      <li><b>Formato de ficha individual:</b> en <b>Ajustes → Formato de ficha individual</b> puedes elegir entre <b>Clásica</b> (la de siempre) y <b>Nueva</b>. La nueva muestra el jugador grande y sin fondo a la derecha, una foto del equipo tenue de fondo, el escudo del club arriba a la derecha y la etiqueta «Fútbol joven · Santiago Wanderers». Los colores y todo lo que va debajo (molestias, lesiones, disponibilidad, mapa, comentarios) son iguales en los dos formatos.</li>
+      <li><b>Fotos:</b> usa las fotos que ya están subidas; el fondo blanco (Sub 15-16) o negro (Sub 18-20) se quita automáticamente en este dispositivo y la foto guardada no se modifica. Quien no tiene foto muestra sus iniciales. Sirve también para el PDF.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.20', `<ul>
       <li><b>Silueta corporal ajustada:</b> la <b>zona lumbar</b> baja a la altura de la cintura (antes quedaba muy arriba y parecía zona dorsal), el <b>glúteo</b> es más pequeño y hay una nueva división de <b>muñeca</b> entre antebrazo y mano, como la del tobillo entre pierna y pie (por delante «Muñeca» y por detrás «Muñeca posterior»). El cambio se ve en todos los mapas: al registrar lesiones y molestias, en la ficha, en el informe y en los PDF. Los registros anteriores se conservan con la zona que ya tenían.</li>
     </ul>`],

@@ -65,6 +65,7 @@
     return cache.css;
   }
   async function incrustarImagenes(raiz) {
+    if (K.fotosCorteDOM) await K.fotosCorteDOM(raiz); // ficha «Nueva»: las fotos de los jugadores se recortan antes de dibujar la página
     const imgs = Array.from(raiz.querySelectorAll('img'));
     await Promise.all(imgs.map(async (im) => {
       const s = im.getAttribute('src'); if (!s) return;

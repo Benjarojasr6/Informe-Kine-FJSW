@@ -1,0 +1,9 @@
+Versión 1.9.21 - Formato de ficha individual (Clásica / Nueva)
+Sube a GitHub, en este orden (reemplaza los que ya existen):
+ 1. index.html
+ 2. css/report.css
+ 3. img/fondo-ficha.jpg   (archivo nuevo)
+ 4. js/ficha-nueva.js     (archivo nuevo)
+ 5. js/manual.js, js/nube.js, js/pdf.js, js/report.js, js/screens.js, js/store.js
+ 6. sw.js  (siempre al final)
+Luego abre la app, toca "Actualizar" y entra a Ajustes -> Formato de ficha individual.
