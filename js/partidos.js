@@ -11,7 +11,8 @@
   const MOM_ORD = { pre: 0, t1: 1, et: 2, t2: 3, post: 4 };
   const MOM_TXT = Object.fromEntries(MOMENTOS);
   const MOM_COL = { pre: '#8a9a90', t1: '#2f7a4a', et: '#c98f00', t2: '#3b5bb5', post: '#7b4fb8' };
-  const MECANISMOS = [['contacto', 'Con contacto'], ['sin', 'Sin contacto'], ['na', 'No aplica']];
+  // v1.9.22: el contacto dice con qué fue. «contacto» (sin detalle) es el valor antiguo: se conserva en lo ya registrado, pero ya no se ofrece.
+  const MECANISMOS = [['contacto-balon', 'Con contacto · balón'], ['contacto-jugador', 'Con contacto · jugador'], ['contacto-suelo', 'Con contacto · suelo'], ['contacto-otro', 'Con contacto · otro elemento'], ['sin', 'Sin contacto'], ['na', 'No aplica']];
   K.MOMENTOS_PARTIDO = MOMENTOS;
   const jugando = (m) => m === 't1' || m === 't2';
   // Puede “retirarse del partido” quien se atiende jugando o en el entretiempo (si en el entretiempo se decide que no sale al 2.º tiempo).
@@ -437,7 +438,7 @@
           <div class="campo">${lbl('¿Atendido en cancha?')}${K.seg('enCancha', [['si', 'Sí'], ['no', 'No'], ['banca', 'En banca']], rec ? (rec.enBanca ? 'banca' : rec.enCancha ? 'si' : 'no') : jugando(mom0) ? 'si' : 'no')}<small class="suave oculto" data-banca-ayuda></small></div>
         </div>
         <div class="grid2">
-          <div class="campo">${lbl('Mecanismo')}${K.seg('mec', MECANISMOS, rec ? rec.mec || 'na' : 'contacto')}</div>
+          <label class="campo"><span>Mecanismo</span><select name="mec">${K.opts(rec && rec.mec === 'contacto' ? [['contacto', 'Con contacto']].concat(MECANISMOS) : MECANISMOS, rec ? rec.mec || 'na' : 'na')}</select></label>
           <label class="campo"><span>Zona del cuerpo (opcional)</span><select name="zona"><option value="">—</option>${Object.keys(K.ZONAS).map((z) => `<option value="${z}"${rec && rec.zona === z ? ' selected' : ''}>${e(zonaTxt(z))}</option>`).join('')}</select></label>
         </div>
         <div class="campo ${retira(mom0) ? '' : 'oculto'}" data-blq="retiro">${lbl('¿Tuvo que retirarse del partido?')}${K.seg('retiro', [['no', 'No'], ['si', 'Sí']], rec && rec.retiro ? 'si' : 'no')}<small class="suave ${mom0 === 'et' ? '' : 'oculto'}" data-ret-et>En el entretiempo, <b>Sí</b> significa que no sale a jugar el 2.º tiempo. Si lo evalúas y vuelve a jugar, déjalo en <b>No</b>; lo puedes cambiar después desde Editar atención.</small></div>
@@ -458,7 +459,7 @@
             const tr = {}; hoja.querySelectorAll('.contador').forEach((c) => { const n = Number(c.querySelector('[data-n]').value) || 0; if (n > 0) tr[c.dataset.cont] = n; });
             const campos = {
               jugadorId: d.jugadorId, momento, minuto: jugando(momento) && d.minuto !== '' ? Number(d.minuto) : '', clase: d.clase, enCancha: K.segValor(hoja, 'enCancha') === 'si', enBanca: K.segValor(hoja, 'enCancha') === 'banca',
-              mec: K.segValor(hoja, 'mec') || 'na', zona: d.zona || '', retiro: retira(momento) && K.segValor(hoja, 'retiro') === 'si', trat: tr, casoId: d.clase === 'molestia' ? d.casoId || '' : '', notas: (d.notas || '').trim()
+              mec: d.mec || 'na', zona: d.zona || '', retiro: retira(momento) && K.segValor(hoja, 'retiro') === 'si', trat: tr, casoId: d.clase === 'molestia' ? d.casoId || '' : '', notas: (d.notas || '').trim()
             };
             let inc = rec;
             if (rec) Object.assign(rec, campos); else { inc = Object.assign({ id: K.uid() }, campos); incs(p).push(inc); }

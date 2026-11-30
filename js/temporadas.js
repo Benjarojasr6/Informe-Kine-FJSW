@@ -203,7 +203,7 @@
 
   /* ---------- Textos por año ---------- */
   // “Vivos” = los de siempre en el informe (pertenecen a inf.anioTexto); los otros años viven en inf.anios[año].
-  K.CAMPOS_ANIO = ['conclusiones', 'objetivos', 'conclusionesTodas', 'objetivosTodas', 'firmante', 'staff', 'atencionesPartidos', 'regLesionados', 'lesActuales', 'bloques'];
+  K.CAMPOS_ANIO = ['conclusiones', 'objetivos', 'conclusionesTodas', 'objetivosTodas', 'firmante', 'firmanteTodas', 'staff', 'atencionesPartidos', 'regLesionados', 'lesActuales', 'bloques'];
   // “Incluir los datos de partidos en el informe general” (atencionesPartidos, true/false por año): sin valor guardado, apagada hasta el 2026 y encendida desde el 2027.
   K.ATEN_PARTIDOS_DESDE = 2027;
   // v1.7.0: “Incluir el registro de lesionados / los lesionados actuales en el informe” (true/false por año; sin valor guardado = incluidos)
@@ -234,7 +234,7 @@
     if (typeof (previo && previo.atencionesPartidos) === 'boolean') inf.atencionesPartidos = previo.atencionesPartidos; else delete inf.atencionesPartidos; // la casilla es de cada año
     ['regLesionados', 'lesActuales'].forEach((c) => { if (typeof (previo && previo[c]) === 'boolean') inf[c] = previo[c]; else delete inf[c]; });
     if (previo && previo.bloques && typeof previo.bloques === 'object') inf.bloques = clon(previo.bloques); else delete inf.bloques; // los botones on/off del informe son de cada año
-    if (previo) { if (Array.isArray(previo.staff)) inf.staff = previo.staff; if (typeof previo.firmante === 'string') inf.firmante = previo.firmante; delete inf.anios[anio]; }
+    if (previo) { if (Array.isArray(previo.staff)) inf.staff = previo.staff; if (typeof previo.firmante === 'string') inf.firmante = previo.firmante; if (typeof previo.firmanteTodas === 'string') inf.firmanteTodas = previo.firmanteTodas; delete inf.anios[anio]; }
     inf.anioTexto = anio;
     return inf;
   };
@@ -249,10 +249,10 @@
       return inf.anios[anio];
     }
     const v = vecino(inf, anio);
-    if (!paraEditar) return { conclusiones: '', objetivos: '', conclusionesTodas: '', objetivosTodas: '', firmante: v ? v.firmante || '' : '', staff: v ? v.staff || [] : [], _virtual: true };
+    if (!paraEditar) return { conclusiones: '', objetivos: '', conclusionesTodas: '', objetivosTodas: '', firmante: v ? v.firmante || '' : '', firmanteTodas: v ? v.firmanteTodas || '' : '', staff: v ? v.staff || [] : [], _virtual: true };
     if (anio > vivo) return K.rotarTextos(inf, anio);
     inf.anios = inf.anios && typeof inf.anios === 'object' ? inf.anios : {};
-    return (inf.anios[anio] = { conclusiones: '', objetivos: '', conclusionesTodas: '', objetivosTodas: '', firmante: v ? v.firmante || '' : '', staff: v ? clon(v.staff || []) : [] });
+    return (inf.anios[anio] = { conclusiones: '', objetivos: '', conclusionesTodas: '', objetivosTodas: '', firmante: v ? v.firmante || '' : '', firmanteTodas: v ? v.firmanteTodas || '' : '', staff: v ? clon(v.staff || []) : [] });
   };
   // Comentarios del jugador por año: los vivos pertenecen a j.anioTexto (o al del informe); el resto, en j.anios[año].
   K.anioTextoJ = (inf, j) => Number(j.anioTexto) || K.anioTexto(inf);

@@ -668,8 +668,10 @@ mark.epi-rep { background: #fff200; color: #1f2937; padding: 0 3px; border-radiu
 .fc-txt p.fc-pos { color: #cfe5d6; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
 .fc-txt p.fc-hj { color: #cfe5d6; font-size: 11px; margin-top: 2px; }
 .fc-foto { position: absolute; right: .4in; top: -.18in; width: 2.1in; height: 1.5in; overflow: hidden; display: grid; place-items: center; }
-.fc-jug { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
-.fc-jug.sin-corte { border-radius: 50%; width: 1.15in; height: 1.15in; border: 2px solid rgba(255,255,255,.7); -webkit-mask-image: none; mask-image: none; }
+.fc-jug { display: block; position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 117%; width: auto; max-width: none; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
+.fc-jug.sin-corte { border-radius: 50%; width: 1.15in; height: 1.15in; top: .17in; border: 2px solid rgba(255,255,255,.7); -webkit-mask-image: none; mask-image: none; }
 .fc-ini { width: 1.15in; height: 1.15in; border-radius: 50%; background: #e7ece8; color: #154c2b; display: grid; place-items: center; border: 2px solid rgba(255,255,255,.7); box-sizing: border-box; font-family: Caladea, serif; font-weight: 700; font-size: 40px; }
 .fc-logo { position: absolute; right: -.12in; top: -.1in; width: .5in; height: .5in; object-fit: contain; z-index: 3; }
 .fc-jug:not([data-ok]) { visibility: hidden; }
+/* la línea blanca de la cabecera nueva termina antes de llegar al jugador */
+.pagina.p-ficha .f-cab2 + .f-linea { width: calc(100% - 2.55in); }

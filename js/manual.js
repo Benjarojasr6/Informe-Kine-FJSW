@@ -143,6 +143,29 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.28', `<ul>
+      <li><b>Firma del informe, escrita:</b> en la pestaña Informe → «Firma del informe» ahora escribes quién firma y elabora el informe (por ejemplo «Josefa Robert V. y Benjamín Rojas R.» si son dos personas), en vez de elegir de una lista. Ese nombre aparece en la portada («Elaborado por»), sobre la línea de firma de la última página y en el pie de cada página. Antes se escribía en Ajustes → Este informe; ahora es un solo lugar. Si estás viendo el informe general Sub 15 a 20, el nombre y el texto del pie que escribas ahí valen solo para ese informe general.</li>
+      <li><b>Datos por completar (Ajustes):</b> una tarjeta al comienzo de Ajustes muestra lo que falta en los registros y sirve para las estadísticas: tejido afectado, cómo ocurrió, terreno, gravedad por definir, zona del cuerpo, diagnóstico, lesiones abiertas hace más de 60 días y jugadores sin posición o sin año de nacimiento. Cada ítem se completa ahí mismo o se abre para editarlo. Si no lo recuerdas, «Sin dato» lo deja vacío y deja de aparecer (con «Volver a pedirlos» se reactiva). Nada se borra.</li>
+      <li><b>Chequeo de salud con arreglo:</b> cuando dice «Hay registros que revisar», ahora tiene el botón <b>Revisar y corregir</b>. Muestra cada registro suelto y permite quitar el vínculo, asociarlo a otro caso o activación, asignarlo a otro jugador, abrirlo para corregir la fecha, o eliminarlo (siempre pide confirmación).</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.27', `<ul>
+      <li><b>Resultado de un examen:</b> el campo «Resultado (opcional)» ahora es una casilla grande, igual que «Notas»: se puede agrandar desde la esquina y admite textos más largos (hasta 600 caracteres, antes 160). Vale al registrar un examen y al editarlo desde el seguro.</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.26', `<ul>
+      <li><b>Ficha nueva:</b> el jugador se muestra completo hasta un poco de la polera (antes, en algunas fotos solo salía la cabeza), y la línea blanca de la cabecera termina antes de llegar al jugador para no atravesarlo.</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.25', `<ul>
+      <li><b>Seguro de viaje en la activación del seguro:</b> «Ciudad o país donde ocurrió», «Cobertura» (Seguro del club o Seguro de viaje) y «N.º de póliza» ahora están dentro de un recuadro desplegable <b>Seguro de viaje · fuera de Chile</b>, separado del resto. Viene cerrado; se abre solo si la activación ya tiene alguno de esos datos. Los datos guardados no cambian.</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.24', `<ul>
+      <li><b>Fecha en «Lesión o molestia asociada»:</b> en la lista para asociar una atención, un control, un examen o un documento a una lesión o molestia, cada opción ahora muestra también <b>la fecha de inicio</b> (dd-mm-aaaa), para distinguir las que tienen el mismo nombre.</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.23', `<ul>
+      <li><b>Contacto con detalle también en partidos:</b> en «Atención en partido», el campo «Mecanismo» ahora es una lista con <b>Con contacto · balón</b>, <b>Con contacto · jugador</b>, <b>Con contacto · suelo</b>, <b>Con contacto · otro elemento</b>, <b>Sin contacto</b> y <b>No aplica</b>. Al abrir una atención nueva queda en «No aplica» hasta que elijas. Las atenciones que ya decían «Con contacto» se mantienen.</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.22', `<ul>
+      <li><b>Contacto con detalle:</b> en «Más detalles clínicos» de una molestia o lesión, «Contacto» ahora permite elegir <b>Con contacto · balón</b>, <b>Con contacto · jugador</b>, <b>Con contacto · suelo</b>, <b>Con contacto · otro elemento</b> o <b>Sin contacto</b>. Los registros que ya decían solo «Con contacto» se mantienen igual.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.21', `<ul>
       <li><b>Formato de ficha individual:</b> en <b>Ajustes → Formato de ficha individual</b> puedes elegir entre <b>Clásica</b> (la de siempre) y <b>Nueva</b>. La nueva muestra el jugador grande y sin fondo a la derecha, una foto del equipo tenue de fondo, el escudo del club arriba a la derecha y la etiqueta «Fútbol joven · Santiago Wanderers». Los colores y todo lo que va debajo (molestias, lesiones, disponibilidad, mapa, comentarios) son iguales en los dos formatos.</li>
       <li><b>Fotos:</b> usa las fotos que ya están subidas; el fondo blanco (Sub 15-16) o negro (Sub 18-20) se quita automáticamente en este dispositivo y la foto guardada no se modifica. Quien no tiene foto muestra sus iniciales. Sirve también para el PDF.</li>

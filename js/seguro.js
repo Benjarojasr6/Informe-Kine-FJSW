@@ -153,11 +153,13 @@
           <label class="campo"><span>N.º de asistencia de la clínica</span><input type="text" name="nClinica" value="${e(s.nClinica || '')}" autocomplete="off"></label>
           <label class="campo"><span>Valor de esta urgencia en el informe del seguro (opcional)</span><input type="text" inputmode="numeric" name="valor" data-miles value="${s.valor ? K.segMiles(s.valor) : ''}" placeholder="$ (vacío = usa el valor general de la urgencia)" autocomplete="off"></label>
         </div>
+        <details class="mas-clin mas-det" data-viaje${s.pais || s.cobertura || s.poliza || pre.pais || pre.cobertura ? ' open' : ''}><summary>Seguro de viaje · fuera de Chile <small class="suave">(ciudad o país, cobertura y N.º de póliza)</small></summary><div class="mas-cuerpo">
         <div class="grid2">
           <label class="campo"><span>Ciudad o país donde ocurrió (opcional)</span><input type="text" name="pais" maxlength="80" value="${e(s.pais || pre.pais || '')}" placeholder="Ej. Viña del Mar, Chile · Asunción, Paraguay" autocomplete="off"></label>
           <label class="campo"><span>Cobertura (opcional)</span><select name="cobertura"><option value="">—</option>${K.opts(K.COBERTURAS_SEGURO.map((x) => [x, x === 'Club' ? 'Seguro del club' : 'Seguro de viaje']), s.cobertura || pre.cobertura || '')}</select></label>
         </div>
         <label class="campo"><span>N.º de póliza (opcional)</span><input type="text" name="poliza" maxlength="60" value="${e(s.poliza || '')}" autocomplete="off"></label>
+        </div></details>
         <div class="campo" data-uex><span>Exámenes que se hicieron en la urgencia (puedes agregar más de uno)</span>
           <div data-uex-filas>${exUrg.map((x) => filaUex(x)).join('')}</div>
           <button type="button" class="btn sec chico" data-uex-mas>${K.uiIco('mas', 16)} Agregar examen</button>
@@ -298,7 +300,7 @@
         <div data-nuevo>
         <div data-blq="examen" class="${tipo0 === 'examen' ? '' : 'oculto'}">
           <label class="campo"><span>Examen</span><select name="exSel">${K.opts(exSug.map((x) => [x, x]).concat([['__otro', 'Otro (escribir)…']]), rec && rec.tipo === 'examen' ? (exEsta ? rec.detalle : '__otro') : exSug[0])}</select></label>
-          <label class="campo"><span>Resultado (opcional)</span><input type="text" name="resultado" maxlength="160" value="${e(rec ? rec.resultado || '' : '')}" placeholder="Ej. Rotura parcial de fibras, grado II" autocomplete="off"></label>
+          <label class="campo"><span>Resultado (opcional)</span><textarea name="resultado" maxlength="600" placeholder="Ej. Rotura parcial de fibras, grado II">${e(rec ? rec.resultado || '' : '')}</textarea></label>
         </div>
         <div data-blq="centro" class="${tipo0 === 'control' || tipo0 === 'examen' ? '' : 'oculto'}">${K.campoLista('centro', 'Centro médico donde fue', 'centro', rec ? rec.centro : '')}${K.campoLista('medico', 'Médico con quien se vio', 'medico', rec ? rec.medico : '')}</div>
         <div data-blq="centroKine" class="${tipo0 === 'kinesiologia' ? '' : 'oculto'}">${K.campoLista('centroKine', 'Centro kinésico', 'centroKine', rec ? rec.centroKine : '')}</div>

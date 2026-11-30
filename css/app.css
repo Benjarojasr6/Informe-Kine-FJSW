@@ -1460,3 +1460,21 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 /* v1.9.19: botón «Quitar» de los próximos controles, exámenes, procedimientos y hitos */
 .kf-qx { margin-top: 6px; align-self: flex-start; min-height: 44px; }
 .kc-it .kc-quitar { margin-left: 6px; }
+
+/* v1.9.28 · Datos por completar y revisión de registros */
+.pend-n { font-size: 13px; font-weight: 700; color: #8a4b00; background: #fdeecb; border-radius: 999px; padding: 4px 12px; }
+.pend-n.ok { color: #1d5a33; background: #dff0e5; }
+.pend-g { border-top: 1px solid var(--borde, #d3e0d8); }
+.pend-h { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 8px 2px; background: none; border: 0; font: inherit; font-size: 14px; text-align: left; cursor: pointer; color: inherit; }
+.pend-c { min-width: 28px; text-align: center; font-size: 13px; font-weight: 700; color: #8a4b00; background: #fdeecb; border-radius: 999px; padding: 3px 9px; }
+.pend-c.ok { color: #1d5a33; background: #dff0e5; }
+.pend-cuerpo { padding: 0 0 12px; }
+.pend-l { list-style: none; margin: 0 0 10px; padding: 0; max-height: 420px; overflow: auto; }
+.pend-f { padding: 8px 0; border-bottom: 1px solid #e6eee9; display: flex; flex-direction: column; gap: 6px; }
+.pend-q { font-size: 14px; }
+.pend-a { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pend-ctl { min-height: 44px; font-size: 14px; flex: 1 1 170px; min-width: 0; }
+.pend-b { min-height: 44px; font-size: 13px; padding: 6px 12px; }
+.pend-link { background: none; border: 0; padding: 8px 4px; min-height: 44px; font: inherit; font-size: 13px; color: var(--verde, #154c2b); text-decoration: underline; cursor: pointer; }
+.rv-g { margin: 0 0 16px; padding-top: 10px; border-top: 1px solid var(--borde, #d3e0d8); }
+.rv-g h3 { margin: 0 0 4px; font-size: 14px; }

@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.21';
+  K.version = '1.9.28';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -70,8 +70,8 @@
       if (compuesto) { const v = partes(); if (v !== j.nombre) j.nombre = v; } else campos(j, ['nombre'], K.nombrePropio);
     });
     lista('staff').forEach((s) => (Array.isArray(s.personas) ? s.personas : []).forEach((p) => { if (p && typeof p === 'object') campos(p, ['nombre'], K.nombrePropio); }));
-    campos(inf, ['firmante'], K.nombrePropio);
-    if (inf.anios && typeof inf.anios === 'object') Object.keys(inf.anios).forEach((y) => { const a = inf.anios[y]; if (a && typeof a === 'object') { campos(a, ['firmante'], K.nombrePropio); (Array.isArray(a.staff) ? a.staff : []).forEach((s) => (Array.isArray(s && s.personas) ? s.personas : []).forEach((p) => { if (p && typeof p === 'object') campos(p, ['nombre'], K.nombrePropio); })); } });
+    campos(inf, ['firmante', 'firmanteTodas'], K.nombrePropio);
+    if (inf.anios && typeof inf.anios === 'object') Object.keys(inf.anios).forEach((y) => { const a = inf.anios[y]; if (a && typeof a === 'object') { campos(a, ['firmante', 'firmanteTodas'], K.nombrePropio); (Array.isArray(a.staff) ? a.staff : []).forEach((s) => (Array.isArray(s && s.personas) ? s.personas : []).forEach((p) => { if (p && typeof p === 'object') campos(p, ['nombre'], K.nombrePropio); })); } });
     return inf;
   };
   K.mayusEstado = () => { if (K.state && Array.isArray(K.state.informes)) K.state.informes.forEach(K.mayusInforme); };
@@ -139,7 +139,8 @@
 
   /* ---------- Ficha clínica (v1.6): catálogos de los datos clínicos nuevos ---------- */
   K.TEJIDOS = [['muscular', 'Muscular'], ['tendon', 'Tendón'], ['ligamento', 'Ligamento'], ['cartilago', 'Cartílago'], ['oseo', 'Óseo'], ['articular', 'Articular'], ['nervioso', 'Nervioso'], ['piel', 'Piel'], ['otro', 'Otro']];
-  K.CONTACTOS = [['contacto', 'Con contacto'], ['sin', 'Sin contacto']];
+  // v1.9.22: el contacto dice con qué fue. «contacto» (sin detalle) es el valor antiguo: se conserva en los registros que ya lo tenían, pero ya no se ofrece al elegir.
+  K.CONTACTOS = [['contacto-balon', 'Con contacto · balón'], ['contacto-jugador', 'Con contacto · jugador'], ['contacto-suelo', 'Con contacto · suelo'], ['contacto-otro', 'Con contacto · otro elemento'], ['sin', 'Sin contacto'], ['contacto', 'Con contacto']];
   K.GRUPOS_SANGRE = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-', 'Desconocido'];
   K.PREVISIONES = ['Fonasa A', 'Fonasa B', 'Fonasa C', 'Fonasa D', 'Isapre', 'Capredena / Dipreca', 'Otra', 'Sin previsión']; // previsión de salud del jugador
   K.TIPOS_DOC = ['Examen', 'Informe médico', 'Consentimiento', 'Otro'];
@@ -361,7 +362,7 @@
     const ISO_OK = (v) => typeof v === 'string' && FECHA_OK.test(v) && Number(v.slice(0, 4)) >= 1900;
     const str = (v) => (typeof v === 'string' ? v : v == null || typeof v === 'object' ? '' : String(v));
     const plano = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
-    ['conclusiones', 'objetivos', 'conclusionesTodas', 'objetivosTodas', 'firmante'].forEach((c) => { if (inf[c] !== undefined && typeof inf[c] !== 'string') inf[c] = str(inf[c]); });
+    ['conclusiones', 'objetivos', 'conclusionesTodas', 'objetivosTodas', 'firmante', 'firmanteTodas', 'pieTodas'].forEach((c) => { if (inf[c] !== undefined && typeof inf[c] !== 'string') inf[c] = str(inf[c]); });
     ['atencionesPartidos', 'regLesionados', 'lesActuales'].forEach((c) => { if (inf[c] !== undefined && typeof inf[c] !== 'boolean') delete inf[c]; });
     // v1.8.0: qué páginas incluye el informe (botones on/off): { epi: true, fichas: false, … }; solo booleanos
     const bloquesOk = (v) => { if (!plano(v)) return undefined; const o = {}; Object.keys(v).forEach((k) => { if (/^[a-zA-Z]{1,30}$/.test(k) && typeof v[k] === 'boolean') o[k] = v[k]; }); return o; };
@@ -374,7 +375,7 @@
       if (plano(inf.anios)) Object.keys(inf.anios).forEach((y) => {
         const a = inf.anios[y]; if (!/^\d{4}$/.test(y) || !plano(a)) return;
         const o = {};
-        ['conclusiones', 'objetivos', 'conclusionesTodas', 'objetivosTodas', 'firmante'].forEach((c) => { if (a[c] !== undefined) o[c] = str(a[c]); });
+        ['conclusiones', 'objetivos', 'conclusionesTodas', 'objetivosTodas', 'firmante', 'firmanteTodas'].forEach((c) => { if (a[c] !== undefined) o[c] = str(a[c]); });
         if (a.staff !== undefined) o.staff = limpiarStaff(a.staff);
         ['atencionesPartidos', 'regLesionados', 'lesActuales'].forEach((c) => { if (typeof a[c] === 'boolean') o[c] = a[c]; });
         if (a.bloques !== undefined) { const bo = bloquesOk(a.bloques); if (bo) o.bloques = bo; }
@@ -520,6 +521,7 @@
     if (Array.isArray(inf.indicadores)) inf.indicadores = inf.indicadores.filter((i) => typeof i.fuente === 'string' && i.fuente); // un indicador sin su fuente de datos no se puede calcular
     if (Array.isArray(inf.eventos)) inf.eventos = inf.eventos.filter((v) => ['control', 'examen', 'procedimiento', 'medicamento', 'cirugia'].includes(v.tipo)); // un tipo desconocido no se puede mostrar ni editar
     (inf.casos || []).forEach((c) => { if (c.zonas !== undefined) c.zonas = arrObj(c.zonas).filter((x) => typeof x === 'string'); });
+    ['casos', 'jugadores'].forEach((k) => (inf[k] || []).forEach((r) => { if (r.sinDato !== undefined) { r.sinDato = arrObj(r.sinDato).filter((x) => typeof x === 'string' && /^[a-z]{2,14}$/.test(x)); if (!r.sinDato.length) delete r.sinDato; } })); // v1.9.28: campos marcados «Sin dato»
     (inf.staff || []).forEach((st) => { st.personas = arrObj(st.personas).filter((x) => x && typeof x === 'object').map((x) => Object.assign(x, { nombre: typeof x.nombre === 'string' ? x.nombre : '' })); });
     (inf.casos || []).forEach((c) => { if (c.gravedad && !K.GRAVEDADES[c.gravedad]) c.gravedad = 'pordefinir'; });
     // v1.9.12: una lesión «No limitante» no deja al jugador lesionado: su alta es el mismo día del inicio.

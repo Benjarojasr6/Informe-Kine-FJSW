@@ -6,7 +6,7 @@
   // Texto al pie de las páginas: editable por informe (Ajustes → Este informe); de base lleva a quien firma el informe de cada grupo de categorías.
   // Quien elabora el informe (portada y pie): de base, Josefa en Sub 18-20 y Benjamín en Sub 15-16; editable en Ajustes → Este informe.
   K.autorDefecto = (inf) => { const g = inf && K.grupoDeInforme ? K.grupoDeInforme(inf) : null; return g ? (g.id === '18-20' ? 'Josefa Robert V.' : 'Benjamín Rojas R.') : ''; };
-  K.autorTexto = (inf) => { inf = inf || K.inf(); const t = inf && typeof inf.autor === 'string' ? inf.autor.trim() : ''; return t || K.autorDefecto(inf); };
+  K.autorTexto = (inf) => { inf = inf || K.inf(); const f = inf && typeof inf.firmante === 'string' ? inf.firmante.trim() : '', t = inf && typeof inf.autor === 'string' ? inf.autor.trim() : ''; return f || t || K.autorDefecto(inf); }; // v1.9.28: quien firma (Ajustes → Firma del informe) es también quien elabora: portada, pie y línea de firma
   K.pieDefecto = (inf) => { const a = K.autorTexto(inf); return 'Kinesiología Fútbol Joven Santiago Wanderers' + (a ? ' - ' + a : ''); };
   K.pieTexto = (inf) => { inf = inf || K.inf(); const t = inf && typeof inf.pie === 'string' ? inf.pie.trim() : ''; return t || K.pieDefecto(inf); };
   const PIE = (n, inf) => `<div class="pie"><span>${e(K.pieTexto(inf))}</span><span>${e(n)}</span></div>`;
@@ -470,7 +470,7 @@
     const ajustar = (txt) => { if (K.textoCabe(txt)) return txt; let lo = 0, hi = txt.length; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (K.textoCabe(txt.slice(0, m) + ' […]')) lo = m; else hi = m - 1; } return txt.slice(0, lo).trimEnd() + ' […]'; };
     const caja = (tit, txt) => `<div class="eq-texto"><h3>${e(tit)}</h3><div class="eq-papel">${txt ? `<p${tamano(ajustar(txt))}>${e(ajustar(txt)).replace(/\n/g, '<br>')}</p>` : `<p class="vacio-eq">${K._paraPdf ? '&nbsp;' : K.puedeEditar && !K.puedeEditar() ? 'Sin texto registrado.' : 'Escribe este texto en la app (pestaña Informe → Textos del informe).'}</p>`}</div></div>`;
     const p3 = pagina('p-resumen p-equipo', `<h2>Conclusiones y objetivos</h2>${sub}${caja('Conclusiones del área kinésica', inf.conclusiones)}${caja('Objetivos y proyecciones para el próximo año', inf.objetivos)}
-      <div class="eq-firma"><div></div>${inf.firmante ? `<b>${e(inf.firmante)}</b>` : ''}<span>Kinesiólogo(a) responsable · Santiago Wanderers</span></div>`);
+      <div class="eq-firma"><div></div>${K.autorTexto(inf) ? `<b>${e(K.autorTexto(inf))}</b>` : ''}<span>Kinesiólogo(a) responsable · Santiago Wanderers</span></div>`);
     return { analisis: p1, zonas: p2, conclusiones: p3 };
   }
 
@@ -568,7 +568,7 @@
       const eq = equipoPaginas(inf, per), on = (id) => K.bloqueOn(inf, id); // cada parte del informe se puede apagar (Informe → Qué incluir)
       const todas = [portada(inf, per)].concat(on('calendario') ? calendarioPaginas(inf, per) : [], on('resumen') ? resumenPaginas(inf, per) : [], on('analisis') ? [eq.analisis] : [],
         on('epi') && K.epiPaginas ? K.epiPaginas(inf, per) : [], on('zonas') ? [eq.zonas] : [], kinePaginas(inf, per), on('conclusiones') ? [eq.conclusiones] : [], K.sinFichas(inf) ? [] : fichas(inf, per));
-      return todas.map((h, i) => h.replace('<!--PIE-->', i === 0 ? '' : PIE(i + 1)));
+      return todas.map((h, i) => h.replace('<!--PIE-->', i === 0 ? '' : PIE(i + 1, inf)));
     } finally { K._idx = previo; }
   };
 })();

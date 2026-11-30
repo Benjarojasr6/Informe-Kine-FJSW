@@ -88,7 +88,7 @@
     let kb = 0; try { kb = JSON.stringify(K.state).length; } catch (x) { /* nada */ }
     it.push({ e: 'info', t: 'Contenido guardado', d: `${pl(res.informes, 'informe', 'informes')} · ${pl(res.jugadores, 'jugador', 'jugadores')} · ${pl(res.casos, 'caso', 'casos')} · ${pl(res.atenciones, 'atención', 'atenciones')} · ${pl(res.partidos, 'partido', 'partidos')} · ${pl(res.seguros, 'activación de seguro', 'activaciones de seguro')} · ${mb(kb)}` });
     const prob = K.revisarIntegridad();
-    if (prob.length) it.push({ e: 'aviso', t: 'Hay registros que revisar', d: prob.slice(0, 4).join(' · ') + (prob.length > 4 ? ' · …' : '') + '. No se borró nada; son datos sueltos que no aparecen en el informe.' });
+    if (prob.length) it.push({ e: 'aviso', t: 'Hay registros que revisar', d: prob.slice(0, 4).join(' · ') + (prob.length > 4 ? ' · …' : '') + '. No se borró nada; son datos sueltos que no aparecen en el informe.', btn: { acc: 'revisarRegistros', txt: 'Revisar y corregir' } });
     else it.push({ e: 'ok', t: 'Datos consistentes', d: 'Ningún registro suelto, ni fechas ilegibles, ni fotos demasiado pesadas.' });
 
     // 4) Este dispositivo (se completa en segundo plano)

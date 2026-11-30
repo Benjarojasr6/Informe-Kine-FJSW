@@ -6,7 +6,7 @@
   const casosOpts = (inf, jid, sel) =>
     '<option value="">— sin asociar —</option>' +
     inf.casos.filter((c) => c.jugadorId === jid).sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''))
-      .map((c) => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${e(c.titulo)} (${c.tipo === 'lesion' ? 'lesión' : 'molestia'})</option>`).join('');
+      .map((c) => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${e(c.titulo)} (${c.tipo === 'lesion' ? 'lesión' : 'molestia'})${c.inicio ? ' · ' + e(K.fechaCorta(c.inicio)) : ''}</option>`).join('');
   /* v1.9.7 · Listas que se van aprendiendo (centros médicos, médicos, centros kinésicos): una lista desplegable con lo ya usado + «Agregar nuevo…».
      K.valoresUsados(campo) junta lo escrito en todos los registros (eventos, eventos del seguro, asistencias, activaciones); K.campoLista arma el campo; K.valorLista lo lee. */
   const FUENTES_LISTA = {
@@ -574,7 +574,7 @@
         <label class="campo"><span>${tipo === 'control' ? 'Tipo de control (con quién)' : tipo === 'examen' ? 'Tipo de examen' : tipo === 'procedimiento' ? 'Procedimiento' : tipo === 'medicamento' ? 'Medicamento' : 'Cirugía'}</span>
           <input type="text" name="nombre" list="dl-ev" value="${e(rec ? rec.nombre || '' : '')}" placeholder="${def.ph}" autocomplete="off">
           <datalist id="dl-ev">${sugerenciasEv(tipo, def).map((s) => `<option value="${e(s)}">`).join('')}</datalist></label>
-        ${tipo === 'examen' ? `<label class="campo"><span>Resultado (opcional)</span><input type="text" name="resultado" maxlength="160" value="${e(rec ? rec.resultado || '' : '')}" placeholder="Ej. Rotura parcial de fibras, grado II" autocomplete="off"></label>` : ''}
+        ${tipo === 'examen' ? `<label class="campo"><span>Resultado (opcional)</span><textarea name="resultado" maxlength="600" placeholder="Ej. Rotura parcial de fibras, grado II">${e(rec ? rec.resultado || '' : '')}</textarea></label>` : ''}
         ${tipo === 'control' || tipo === 'examen' ? K.campoLista('centro', 'Centro médico donde fue', 'centro', rec ? rec.centro : '') + K.campoLista('medico', tipo === 'control' ? 'Médico con quien se vio' : 'Médico que lo vio o lo pidió', 'medico', rec ? rec.medico : '') : ''}
         ${tipo === 'cirugia' ? '' : `<label class="campo"><span>${tipo === 'medicamento' ? 'Unidades / dosis entregadas' : tipo === 'procedimiento' ? 'Sesiones' : 'Cantidad'}</span><input type="number" inputmode="numeric" min="1" name="cantidad" value="${e(rec ? rec.cantidad || 1 : 1)}"></label>`}
         <label class="campo"><span>Lesión o molestia asociada (opcional)</span><select name="casoId">${casosOpts(inf, jid, rec ? rec.casoId : o.casoId || ((K.casoActivo(jid) || {}).id || ''))}</select></label>

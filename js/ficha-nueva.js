@@ -93,7 +93,7 @@
     let x0 = w, x1 = -1, y0 = h, y1 = -1;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < x0 || y1 < y0) return null;
-    const cw = x1 - x0 + 1, ch = Math.min(y1 - y0 + 1, Math.round(cw * 0.95)), pad = Math.round(cw * 0.05); // un poco de aire arriba, para que el pelo no toque el borde de la banda
+    const cw = x1 - x0 + 1, ch = Math.min(y1 - y0 + 1, Math.round(cw * 1.1)), pad = Math.round(cw * 0.05); // un poco de aire arriba, para que el pelo no toque el borde de la banda
     const c2 = document.createElement('canvas'); c2.width = cw; c2.height = ch + pad;
     c2.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, pad, cw, ch);
     let out = ''; try { out = c2.toDataURL('image/webp', 0.9); } catch (x) { out = ''; }

@@ -36,7 +36,7 @@
       const eva = [[0, '0 · sin dolor']].concat([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => [n, String(n)]), [[10, '10 · el peor dolor']]);
       return `<details class="mas-clin" data-mas-clin${tieneClin(c) ? ' open' : ''}><summary>Más detalles clínicos</summary><div class="mas-cuerpo">
         <div class="grid2">
-          <label class="campo"><span>Contacto</span><select name="contacto"><option value="">—</option>${K.opts(K.CONTACTOS, c.contacto || '')}</select></label>
+          <label class="campo"><span>Contacto</span><select name="contacto"><option value="">—</option>${K.opts(K.CONTACTOS.filter((x) => x[0] !== 'contacto' || c.contacto === 'contacto'), c.contacto || '')}</select></label>
           <label class="campo"><span>Dolor al inicio (EVA de 0 a 10)</span><select name="eva"><option value="">—</option>${K.opts(eva, c.eva == null ? '' : c.eva)}</select></label>
         </div>
         <div class="campo" data-tejidos><span class="lbl">Tejido afectado <span class="suave" style="font-weight:400">(puedes marcar más de uno)</span></span>
@@ -265,7 +265,7 @@
       cuerpo: `<label class="campo"><span>Título</span><input type="text" name="titulo" maxlength="120" placeholder="Ej. RNM rodilla derecha" autocomplete="off"></label>
         <div class="grid2"><label class="campo"><span>Tipo</span><select name="tipo">${K.opts(K.TIPOS_DOC.map((t) => [t, t]), 'Examen')}</select></label>
           <label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${e(K.hoy())}"></label></div>
-        <label class="campo"><span>Lesión asociada (opcional)</span><select name="casoId"><option value="">— sin asociar —</option>${casosDe(inf, jid).map((c) => `<option value="${c.id}">${e(c.titulo)} (${c.tipo === 'lesion' ? 'lesión' : 'molestia'})</option>`).join('')}</select></label>
+        <label class="campo"><span>Lesión asociada (opcional)</span><select name="casoId"><option value="">— sin asociar —</option>${casosDe(inf, jid).map((c) => `<option value="${c.id}">${e(c.titulo)} (${c.tipo === 'lesion' ? 'lesión' : 'molestia'})${c.inicio ? ' · ' + e(fc(c.inicio)) : ''}</option>`).join('')}</select></label>
         <div class="campo"><span class="lbl">Foto o imagen del documento</span>
           <div class="fila gap wrap"><button type="button" class="btn sec chico" data-doc-cam>Tomar foto</button><button type="button" class="btn sec chico" data-doc-gal>Elegir imagen</button></div>
           <input type="file" accept="image/*" capture="environment" class="oculto" data-doc-file="cam"><input type="file" accept="image/*" class="oculto" data-doc-file="gal">
