@@ -291,12 +291,35 @@
   };
   const NOMBRE_MES = ['E', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
   K.etiquetaMes = (mm) => NOMBRE_MES[mm.m - 1];
+  /* v1.9.29: un mismo diagnóstico escrito de distintas formas se cuenta junto. Se ignoran el lado (derecho/izquierdo/Dº/Iº/bilateral), el grado (GI, GII, 2a…)
+     y detalles como UMT; y se unifican los nombres de un mismo músculo: «isquiotibial» = BF (bíceps femoral) = ST = semitendinoso = semimembranoso, etc. */
+  const PROPIOS = new Set(['osgood', 'schlatter', 'stener', 'salter', 'harris', 'hallux']);
+  K.diagNombre = (t) => {
+    let s = ' ' + String(t == null ? '' : t).replace(/\s+/g, ' ').trim() + ' ';
+    if (s.trim() === '') return 'Sin diagnóstico';
+    s = s.replace(/\s[-·–]\s/g, ' ').replace(/[,;]+/g, ' ');
+    s = s.replace(/(?<=\s)(derech[oa]s?|izqu*ierd[oa]s?|bilateral(?:es)?|ambos lados|d[°º]|i{1,3}[°º]|der\.?|izq\.?)(?=[\s.,)]|$)/gi, ' ');   // lado
+    s = s.replace(/(?<=\s)(?:g[il]{1,3}|grado\s*[1-3]|[1-3]\s*[ªaº°])(?=[\s.,)]|$)/gi, ' ');                                              // grado
+    s = s.replace(/(?<=\s)(umt|bamic)(?=[\s.,)]|$)/gi, ' ');
+    s = s.replace(/(?<=\s)(?:isqu[a-záéíóú]*tibial(?:es)?|isquios?|b[ií]ceps\s+femoral|bf|semitendinoso|semimembranoso|st|sm)(?=[\s.,)]|$)/gi, 'isquiotibial').replace(/(isquiotibial\s+)+(?=isquiotibial)/g, '');
+    s = s.replace(/(?<=\s)(?:cu[aá]dr[ií]ceps|recto\s+anterior|rf)(?=[\s.,)]|$)/gi, 'cuádriceps').replace(/(?<=\s)(?:gemelos?|gastrocnemios?)(?=[\s.,)]|$)/gi, 'gemelo');
+    s = s.replace(/(?<=\s)aductores?(?=[\s.,)]|$)/gi, 'aductor').replace(/(?<=\s)gl[uú]teos?(?=[\s.,)]|$)/gi, 'glúteo');
+    if (/cuádriceps|isquiotibial/.test(s)) s = s.replace(/(?<=\s)(distal|proximal)(?=[\s.,)]|$)/gi, ' ');
+    s = s.replace(/\s+/g, ' ').trim();
+    if (!s) return 'Sin diagnóstico';
+    const w = s.split(' ').map((x, i) => (/^[A-ZÁÉÍÓÚ0-9]{2,}$/.test(x) || /^[A-Z]\d+$/.test(x) ? x : PROPIOS.has(K.norm(x)) ? x.charAt(0).toUpperCase() + x.slice(1).toLowerCase() : x.toLowerCase()));
+    w[0] = w[0].charAt(0).toUpperCase() + w[0].slice(1);
+    return w.join(' ');
+  };
+  K.diagClave = (t) => K.norm(K.diagNombre(t)).replace(/\b(de|del|la|el|en)\b/g, ' ').replace(/\s+/g, ' ').trim();
   K.estadisticasEquipo = function (inf, per) {
     const casos = inf.casos.filter((c) => K.enPeriodo(c.inicio, per) && inf.jugadores.some((j) => j.id === c.jugadorId));
     const meses = K.mesesPeriodo(per);
     const r = { casos: casos.length, lesiones: 0, molestias: 0, diasBaja: 0, retorno: null, meses, mesLes: meses.map(() => 0), mesMol: meses.map(() => 0),
       grav: { nolimitante: 0, minima: 0, leve: 0, moderada: 0, grave: 0, pordefinir: 0 }, mec: { partido: 0, amistoso: 0, entrenamiento: 0, gimnasio: 0, otro: 0, sin: 0 }, terreno: {}, zonas: {}, top: [], recurrentes: [], limCasos: 0, limDias: 0, meds: [] };
     K.TERRENOS.concat(['sin']).forEach((t) => { r.terreno[t] = 0; });
+    r.sep = { grav: { L: {}, M: {} }, mec: { L: {}, M: {} }, tej: { L: {}, M: {} } }; // v1.9.29: lo mismo que arriba, pero separando lesiones (L) de molestias (M)
+    const inc = (o, k) => { o[k] = (o[k] || 0) + 1; };
     const dr = [];
     casos.forEach((c) => {
       const les = c.tipo === 'lesion';
@@ -304,6 +327,7 @@
       const i = meses.findIndex((m) => m.clave === c.inicio.slice(0, 7));
       if (i >= 0) (les ? r.mesLes : r.mesMol)[i]++;
       r.grav[K.gravClave(c.gravedad)]++;
+      inc(r.sep.grav[les ? 'L' : 'M'], K.gravClave(c.gravedad)); inc(r.sep.mec[les ? 'L' : 'M'], r.mec[c.mecanismo || 'sin'] === undefined ? 'sin' : (c.mecanismo || 'sin'));
       r.mec[r.mec[c.mecanismo || 'sin'] === undefined ? 'sin' : (c.mecanismo || 'sin')]++;
       if (!les && c.limita === 'si') { r.limCasos++; r.limDias += c.limitaDias === 'indef' ? 0 : Number(c.limitaDias) || 1; }
       r.terreno[K.TERRENOS.includes(c.terreno) ? c.terreno : 'sin']++;
@@ -319,11 +343,11 @@
     r.tejidos = {}; r.sinTejido = 0; const porCat = {};
     casos.forEach((c) => {
       const w = Math.floor(dif(ini0, c.inicio) / 7); if (w >= 0 && w < nSem) (c.tipo === 'lesion' ? r.semanas.les : r.semanas.mol)[w]++;
-      const tj = K.tejidosDe ? K.tejidosDe(c) : []; if (tj.length) tj.forEach((k) => { r.tejidos[k] = (r.tejidos[k] || 0) + 1; }); else r.sinTejido++;
+      const tj = K.tejidosDe ? K.tejidosDe(c) : []; if (tj.length) tj.forEach((k) => { r.tejidos[k] = (r.tejidos[k] || 0) + 1; inc(r.sep.tej[c.tipo === 'lesion' ? 'L' : 'M'], k); }); else { r.sinTejido++; inc(r.sep.tej[c.tipo === 'lesion' ? 'L' : 'M'], 'sin'); }
       if (c.tipo !== 'lesion') return;
-      const cat = catDe(c.jugadorId) || 'Sin categoría', clave = K.norm(String(c.titulo || '').trim()) || 'sin diagnóstico';
+      const cat = catDe(c.jugadorId) || 'Sin categoría', clave = K.diagClave(c.titulo) || 'sin diagnóstico';
       const o = (porCat[cat] = porCat[cat] || { cat, total: 0, d: {} });
-      o.total++; const x = (o.d[clave] = o.d[clave] || { txt: String(c.titulo || '').trim() || 'Sin diagnóstico', n: 0 }); x.n++;
+      o.total++; const x = (o.d[clave] = o.d[clave] || { txt: K.diagNombre(c.titulo), n: 0 }); x.n++;
     });
     r.lesPorCat = Object.keys(porCat).map((k) => { const o = porCat[k]; return { cat: o.cat, total: o.total, top: Object.keys(o.d).map((q) => [o.d[q].txt.charAt(0).toUpperCase() + o.d[q].txt.slice(1), o.d[q].n]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'es')).slice(0, 5) }; })
       .sort((a, b) => K.numCat(b.cat) - K.numCat(a.cat) || String(a.cat).localeCompare(String(b.cat), 'es'));

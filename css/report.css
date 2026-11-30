@@ -675,3 +675,13 @@ mark.epi-rep { background: #fff200; color: #1f2937; padding: 0 3px; border-radiu
 .fc-jug:not([data-ok]) { visibility: hidden; }
 /* la línea blanca de la cabecera nueva termina antes de llegar al jugador */
 .pagina.p-ficha .f-cab2 + .f-linea { width: calc(100% - 2.55in); }
+
+/* v1.9.29 · barras apiladas lesiones + molestias */
+.bh-lm .bh-f { grid-template-columns: 1.15in 1fr .55in; }
+.bh-lm .bh-t { display: flex; }
+.bh-lm .bh-t i { border-radius: 0; flex: none; }
+.bh-lm .bh-t i.les { background: var(--verde, #1d5a33); }
+.bh-lm .bh-t i.mol { background: #8fbf9f; }
+.tit-nota { margin: -4px 2px 8px; font-size: 11px; }
+.pagina .mes-graf.mes-graf-a { height: 1.25in !important; }
+.p-equipo .bh.bh-lm { gap: 5px; }

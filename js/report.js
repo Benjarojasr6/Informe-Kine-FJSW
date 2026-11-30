@@ -432,23 +432,29 @@
     const sub = subtitulo(inf, per);
     // Página 1: análisis de lesiones
     const maxMes = Math.max(1, ...r.mesLes, ...r.mesMol);
-    const meses = `<div class="mes-graf">${r.meses.map((m, i) => `<div class="mes-c"><div class="mes-bs"><div class="mes-b les" style="height:${Math.round(100 * r.mesLes[i] / maxMes)}%" title="Lesiones"><em>${r.mesLes[i] || ''}</em></div><div class="mes-b mol" style="height:${Math.round(100 * r.mesMol[i] / maxMes)}%" title="Molestias"><em>${r.mesMol[i] || ''}</em></div></div><span>${e(K.etiquetaMes(m))}</span></div>`).join('')}</div>
+    const meses = `<div class="mes-graf mes-graf-a">${r.meses.map((m, i) => `<div class="mes-c"><div class="mes-bs"><div class="mes-b les" style="height:${Math.round(100 * r.mesLes[i] / maxMes)}%" title="Lesiones"><em>${r.mesLes[i] || ''}</em></div><div class="mes-b mol" style="height:${Math.round(100 * r.mesMol[i] / maxMes)}%" title="Molestias"><em>${r.mesMol[i] || ''}</em></div></div><span>${e(K.etiquetaMes(m))}</span></div>`).join('')}</div>
       <div class="mes-leyenda"><span><i class="les"></i>Lesiones</span><span><i class="mol"></i>Molestias</span></div>`;
     const kpi = (v, t) => `<div class="eq-kpi"><b>${v}</b><span>${t}</span></div>`;
     const g = r.grav, mc = r.mec, tr = r.terreno;
-    const p1 = pagina('p-resumen p-equipo', `<h2>Análisis de lesiones</h2>${sub}
+    // v1.9.29: cada gráfico separa lesiones y molestias (barra apilada: lesiones + molestias); el terreno de juego parte apagado
+    const anio = K.anioDePeriodo ? K.anioDePeriodo(per) : null;
+    const S = r.sep, lm = (o, k) => [(S[o].L[k] || 0), (S[o].M[k] || 0)];
+    const barrasLM = (items) => { const m = Math.max(1, ...items.map((x) => x[1] + x[2])); return `<div class="bh bh-lm">${items.map(([n, l, mo, c]) => `<div class="bh-f"><span class="bh-n">${e(n)}</span><div class="bh-t"><i class="les" style="width:${Math.round(100 * l / m)}%"></i><i class="mol" style="width:${Math.round(100 * mo / m)}%"></i></div><b>${l} + ${mo}</b></div>`).join('')}</div>`; };
+    const tejidosLM = (items) => (items.length ? barrasLM(items) + '<p class="nota-grav">Un caso con dos tejidos cuenta en ambos.</p>' : '<p class="vacio-eq">Sin casos en el período.</p>');
+    const gravItems = K.GRAV_ORDEN.filter((k) => (k !== 'pordefinir' || g.pordefinir) && (k !== 'nolimitante' || g.nolimitante)).map((k) => [K.GRAVEDADES[k], ...lm('grav', k)]);
+    const mecItems = K.MECANISMOS.map(([k, n]) => [n, ...lm('mec', k)]).concat([['Sin dato', ...lm('mec', 'sin')]]);
+    const tejItems = K.TEJIDOS.map(([k, n]) => [n, ...lm('tej', k)]).filter((x) => x[1] + x[2]).concat(r.sinTejido ? [['Sin dato', ...lm('tej', 'sin')]] : []);
+    const nota = K.bloqueOn(inf, 'notaMolestias', anio) ? '<p class="kn-nota tit-nota">(molestias asociadas registradas desde agosto en adelante) · En los gráficos, cada barra suma lesiones + molestias.</p>' : '<p class="kn-nota tit-nota">En los gráficos, cada barra suma lesiones + molestias.</p>';
+    const p1 = pagina('p-resumen p-equipo', `<h2>Análisis de lesiones y molestias</h2>${sub}${nota}
       <div class="eq-kpis">${kpi(r.lesiones, 'lesiones')}${kpi(r.molestias, 'molestias')}${kpi(r.disp == null ? '--' : r.disp + '%', 'disponibilidad del plantel')}${kpi(r.retorno == null ? '--' : r.retorno + ' d', 'retorno promedio')}</div>
       <div class="eq-kpis eq-kpis-2">${kpi(r.limCasos, 'molestias que limitaron el entrenamiento')}${kpi(r.limDias, 'días de entrenamiento limitado')}</div>
       <p class="kn-nota" style="margin:-4px 2px 8px">Disponibilidad del plantel: porcentaje de los días del período en que los jugadores no estuvieron de baja por una lesión ni sin entrenar por una molestia.</p>
       ${panelEq('Casos por mes', meses)}
       <div class="eq-2">
-        ${panelEq('Por gravedad', barrasH(K.GRAV_ORDEN.filter((k) => (k !== 'pordefinir' || g.pordefinir) && (k !== 'nolimitante' || g.nolimitante)).map((k) => [K.GRAVEDADES[k], g[k], K.COLORES_GRAV[k]]), 0) + '<p class="nota-grav">Días fuera: no limitante 0 (duele pero no limita) · mínima 1-3 · leve 4-7 · moderada 8-28 · grave más de 28.</p>')}
-        ${panelEq('Dónde ocurrió', barrasH(K.MECANISMOS.map(([k, n]) => [n, mc[k]]).concat([['Sin dato', mc.sin, '#8a9a90']])))}
+        ${panelEq('Por gravedad', barrasLM(gravItems) + '<p class="nota-grav">Días fuera: no limitante 0 (duele pero no limita) · mínima 1-3 · leve 4-7 · moderada 8-28 · grave más de 28.</p>')}
+        ${panelEq('Dónde ocurrió', barrasLM(mecItems))}
       </div>
-      <div class="eq-2">
-        ${panelEq('Terreno de juego', barrasH(K.TERRENOS.map((t) => [t, tr[t]]).concat([['Sin dato', tr.sin, '#8a9a90']])))}
-        ${panelEq('Tipo de tejido afectado', tejidosHTML(r))}
-      </div>`);
+      ${K.bloqueOn(inf, 'terreno', anio) ? `<div class="eq-2">${panelEq('Terreno de juego', barrasH(K.TERRENOS.map((t) => [t, tr[t]]).concat([['Sin dato', tr.sin, '#8a9a90']])))}${panelEq('Tipo de tejido afectado', tejidosLM(tejItems))}</div>` : panelEq('Tipo de tejido afectado', tejidosLM(tejItems))}`);
     // Página 2: zonas del cuerpo
     const max = Math.max(1, ...Object.keys(r.zonas).map((k) => r.zonas[k]));
     const mapa = K.mapaCorporal({ calor: r.zonas, calorMax: max, pagina: true });
@@ -498,7 +504,7 @@
       const actuales = lesiones.filter((c) => !c.alta && c.gravedad !== 'nolimitante'), curso = actuales.length; // v1.6.11: lesionados actuales = los del período que aún no tienen alta
       if (K.bloqueOn(inf, 'kine')) out.push(pagina('p-resumen p-equipo', `<h2>Seguimiento kinésico</h2>${sub}
         <div class="eq-kpis">${kpi(lesiones.length, 'lesionados del período')}${kpi(curso, 'lesionados actuales (sin alta)')}${kpi(altas, 'altas en el período')}${kpi(pct == null ? '--' : pct + '%', 'asistencia a kinesiología')}</div>
-        <div class="eq-kpis eq-kpis-2">${kpi(si, 'sesiones realizadas')}${kpi(esp, 'sesiones esperadas')}</div>
+        <div class="eq-kpis eq-kpis-2">${kpi(si, 'sesiones realizadas')}${K.bloqueOn(inf, 'sesEsperadas') ? kpi(esp, 'sesiones esperadas') : ''}</div>
         ${panelEq('Sesiones y asistencia por tipo', barrasH(Object.keys(cnt).filter((k) => cnt[k] || ['SK', 'No asistió'].includes(k)).map((k) => [k, cnt[k], col[k]]), 0))}
         ${panelEq('Sesiones realizadas por mes', K.barrasMini(porMes, meses.map(K.etiquetaMes), 90))}
         <p class="kn-nota">SK: sesión de kinesiología · RD: reintegro deportivo (K: kinesiología, K+PF: + preparación física, K+PA: + preparador de arqueros). El porcentaje no cuenta los días de descanso ni la kinesiología externa (particular o por el seguro).</p>`));

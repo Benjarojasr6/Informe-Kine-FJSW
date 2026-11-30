@@ -47,7 +47,7 @@
       if (!tj.length) { tp.sin++; return; }
       const b = new Set(tj.map((k) => (tp[k] !== undefined && k !== 'otras' && k !== 'sin' ? k : 'otras')));
       b.forEach((k) => { tp[k]++; });
-      ['muscular', 'ligamento'].forEach((k) => { if (tj.includes(k)) { const t = may(String(c.titulo || 'Sin diagnóstico').replace(/\s*[·,-]?\s*\b(derech[oa]s?|izquierd[oa]s?|bilateral|ambos lados)\b/gi, '').replace(/\s+(y|e)\s*$/i, '').trim() || 'Sin diagnóstico'), kk = K.norm(t); const x = (sub[k][kk] = sub[k][kk] || { t, n: 0 }); x.n++; } });
+      ['muscular', 'ligamento'].forEach((k) => { if (tj.includes(k)) { const kk = K.diagClave(c.titulo), x = (sub[k][kk] = sub[k][kk] || { t: K.diagNombre(c.titulo), n: 0 }); x.n++; } });
     });
     r.tipos = TIPOS.map(([k, n]) => [n, tp[k]]).concat([['Otras', tp.otras]]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
     if (tp.sin) r.tipos.push(['Sin clasificar', tp.sin]);

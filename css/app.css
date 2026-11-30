@@ -1478,3 +1478,6 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .pend-link { background: none; border: 0; padding: 8px 4px; min-height: 44px; font: inherit; font-size: 13px; color: var(--verde, #154c2b); text-decoration: underline; cursor: pointer; }
 .rv-g { margin: 0 0 16px; padding-top: 10px; border-top: 1px solid var(--borde, #d3e0d8); }
 .rv-g h3 { margin: 0 0 4px; font-size: 14px; }
+
+/* v1.9.29 · subopciones de «Qué incluir» */
+.bl-fila.bl-sub { margin-left: 22px; border-left: 3px solid #cfe0d5; padding-left: 10px; }
