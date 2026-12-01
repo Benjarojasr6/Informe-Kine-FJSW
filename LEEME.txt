@@ -1,0 +1,21 @@
+Informe Kinésico SW · versión 1.9.34 (acumulativa desde la 1.9.21)
+
+Qué trae la 1.9.34
+- Zonas del cuerpo, recurrencias: cada una dice si es de lesiones, de lesión y molestia o de molestias; se priorizan las de lesiones.
+- Pestaña Informe → «Qué incluir» → Estadísticas, después de «Zonas del cuerpo»: «Casos «sin dato» en los gráficos del análisis». Viene en «No» (solo con dato) y el informe avisa cuántos casos quedan fuera; en «Sí» muestra también las filas «Sin dato». «Todo» y «Nada» no lo mueven.
+- Zonas del cuerpo: «Zonas más frecuentes» se lee completa (sin «…»). En los informes con varias categorías (Sub 15-16, Sub 18-20, Sub 15-20), «Jugadores con más atenciones» y «Recurrencias» salen por categoría, con los 4 primeros de cada una.
+- Seguimiento kinésico: la tarjeta «Sesiones realizadas» queda centrada.
+- Uso del seguro: las derivaciones sin motivo («Sin especificar») aparecen en Ajustes → «Datos por completar» para elegir el motivo, abrirlas o dejarlas «Sin especificar».
+- Textos nuevos en «Análisis de lesiones y molestias» y en «Tipos y zonas de lesión».
+- Jugadores sin foto: silueta oscura de jugador en vez del círculo con iniciales (ficha clásica y ficha nueva).
+- Incluye todo lo de la 1.9.22 a la 1.9.29.
+
+IMPORTANTE: si en GitHub quedó un index.html de ~8 MB (de la 1.9.30), este zip lo reemplaza por el normal de ~3 KB.
+
+Cómo subirlo a GitHub (Add file → Upload files), en este orden:
+1. index.html
+2. carpeta css/ (app.css, report.css)
+3. carpeta js/ (bloques.js, calc.js, categorias.js, epi.js, ficha-clinica.js, ficha-nueva.js, forms.js, manual.js, partidos.js, report.js, revision.js, salud.js, screens.js, seguro.js, store.js, temporadas.js)
+4. sw.js (al final, para que la app se actualice)
+
+Mantén las carpetas css/ y js/ al subir. Todos reemplazan a los existentes. No subas firebase-config.js: el que está en GitHub se queda como está.

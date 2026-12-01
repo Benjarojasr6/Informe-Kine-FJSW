@@ -1483,5 +1483,3 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .bl-fila.bl-sub { margin-left: 22px; border-left: 3px solid #cfe0d5; padding-left: 10px; }
 
 /* v1.9.32 · botonera «Con dato y sin dato» (Informe, arriba) */
-.bl-sd .seg { display: flex; width: 100%; max-width: 520px; }
-.bl-sd .seg button { flex: 1; min-height: 44px; padding: 10px 12px; font-size: 14px; }
