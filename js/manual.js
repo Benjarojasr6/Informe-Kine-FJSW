@@ -143,7 +143,7 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
-    ['Novedades de la versión 1.9.30', `<ul>
+    ['Novedades de la versión 1.9.31', `<ul>
       <li><b>Zonas del cuerpo:</b> los nombres de «Zonas más frecuentes» se leen completos (ya no se cortan con «…»). En los informes que reúnen varias categorías (Sub 15-16, Sub 18-20 y Sub 15-20), «Jugadores con más atenciones» y «Recurrencias (misma zona, 2 o más casos)» salen separados por categoría, con los 4 primeros de cada una. Si son 5 o más categorías, siguen en una página propia.</li>
       <li><b>Seguimiento kinésico:</b> la tarjeta «Sesiones realizadas» queda centrada.</li>
       <li><b>Uso del seguro:</b> las derivaciones al seguro sin motivo («Sin especificar») aparecen en Ajustes → «Datos por completar». Desde ahí eliges el motivo, abres la atención o las dejas «Sin especificar» (en el informe sigue saliendo así, pero deja de aparecer como pendiente).</li>
