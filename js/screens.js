@@ -57,6 +57,8 @@
         <p class="suave" style="margin:0">Se escribe tal cual y aparece en la portada («Elaborado por»), sobre la línea de firma de la última página y en el pie de cada página. Para dos personas escribe los dos nombres, por ejemplo <i>Josefa Robert V. y Benjamín Rojas R.</i>. Si lo dejas vacío se usa${K.autorDefecto(inf) ? ': <b>' + e(K.autorDefecto(inf)) + '</b>' : ' ningún nombre'}.${inf._todas ? ' Esto vale solo para el informe general Sub 15 a 20.' : ''}</p></div>` : ''}
       <div class="card"><h2>Descargar PDF</h2><p class="sub">Elige cuál informe quieres descargar. No importa lo que estés viendo arriba.</p>
         <div class="pdf-opc">${(() => { const g = K.grupoDe(K.ui.cat); if (!g) return ''; const b = (alc, t, s) => `<button class="btn sec" data-acc="pdfAlcance" data-alc="${alc}">${K.uiIco('pdf', 18)} <span>${e(t)}<small>${e(s)}</small></span></button>`; return g.cats.map((c) => b(String(c), 'Informe único Sub ' + c, 'Solo jugadores de la Sub ' + c)).join('') + b('comb', 'Informe combinado ' + g.nombre, 'Las dos categorías juntas') + b('todas', 'Informe general Sub 15 a 20 · con fichas', 'Resumen de todas las categorías + la ficha de cada jugador (muchas páginas)') + b('todasRes', 'Informe general Sub 15 a 20 · resumen', 'Solo los datos de todas las categorías, sin fichas individuales') + (K.torneos && K.torneos.menuPdfHTML ? K.torneos.menuPdfHTML(K.inf()) : ''); })()}</div>
+        <h3 style="margin:14px 0 4px">Solo fichas individuales</h3><p class="sub" style="margin:0 0 8px">Un PDF por categoría con únicamente las fichas de sus jugadores. La numeración de páginas parte en 1 con el primer jugador.</p>
+        <div class="pdf-opc">${K.GRUPOS.map((g) => g.cats).reduce((x, y) => x.concat(y), []).map((c) => `<button class="btn sec" data-acc="pdfFichas" data-fcat="${c}">${K.uiIco('pdf', 18)} <span>Fichas Sub ${c}<small>Solo las fichas de la Sub ${c}</small></span></button>`).join('')}</div>
         <p class="suave" style="margin:8px 0 0">El informe de partidos (por jornada, por categoría o general) se descarga en la pestaña <b>Partidos</b>.</p></div>
       ${ed && sinFecha ? `<div class="aviso">${sinFecha} partido(s) no tienen fecha: solo se cuentan en el año ${e(K.anioTexto(inf0))}. Asígnales fecha en <b>Partidos</b> para que semestres, trimestres y otros años se calculen bien.</div>` : ''}
       <div class="card">
@@ -100,6 +102,7 @@
   Object.assign(K.acciones, {
     imprimir() { K.imprimir(); },
     pdfAlcance(el) { K.imprimir(el.dataset.alc); },
+    pdfFichas(el) { K.imprimirFichas(el.dataset.fcat); },
     opcInf(el) { const host = K.ui.cat && (K.ui.alcance === 'todas' || K.ui.alcance === 'todasRes') ? K.informeGrupo(K.GRUPOS[0]) : K.inf(); K.textosAnio(host, K.anioVista(), true)[el.dataset.opc] = !!el.checked; K.guardar(); K.render(); },
     atenPartidos(el) { const host = K.ui.cat && (K.ui.alcance === 'todas' || K.ui.alcance === 'todasRes') ? K.informeGrupo(K.GRUPOS[0]) : K.inf(); K.textosAnio(host, K.anioVista(), true).atencionesPartidos = !!el.checked; K.guardar(); K.render(); },
     ajusteManual() { K.formManual({}); },

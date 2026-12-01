@@ -143,6 +143,9 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.35', `<ul>
+      <li><b>PDF solo de fichas individuales:</b> en la pestaña Informe, en «Descargar PDF», hay una sección <b>Solo fichas individuales</b> con un botón por categoría (Sub 15, Sub 16, Sub 18 y Sub 20). Cada PDF trae únicamente las fichas de los jugadores de esa categoría, con el mismo formato y pie que los otros PDF, y la numeración de páginas parte en <b>1</b> con el primer jugador.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.34', `<ul>
       <li><b>Recurrencias (Zonas del cuerpo):</b> cada recurrencia dice si es de <b>lesiones</b>, de <b>lesión y molestia</b> o de <b>molestias</b>. Se priorizan las de lesiones; si no alcanzan a completar los 4 lugares, siguen las de lesión y molestia y después las de molestias.</li>
       <li><b>Casos «sin dato» en el análisis:</b> en la pestaña Informe, dentro de «Qué incluir», en Estadísticas y justo después de «Zonas del cuerpo», está <b>Incluir «Casos “sin dato” en los gráficos del análisis»</b>. Viene en «No»: los gráficos de «Análisis de lesiones y molestias» (dónde ocurrió, tejido y terreno) muestran solo los casos con dato y el informe avisa cuántos quedaron fuera. En «Sí» se agregan las filas «Sin dato». Se cambia por año, no afecta a los totales y no lo mueven «Todo» ni «Nada».</li>

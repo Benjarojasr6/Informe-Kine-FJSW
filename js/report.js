@@ -605,6 +605,11 @@
   // Ayudas de paginación para otros documentos con páginas carta (ficha del jugador)
   K.rep = { pagina, chunk, chunkH, lin, PIE, subtitulo };
 
+  // v1.9.35: solo las fichas individuales de la vista (una categoría), con el mismo pie que el informe y la numeración desde 1 en el primer jugador
+  K.paginasFichas = function (inf, per) {
+    const previo = K._idx; K._idx = new Map();
+    try { return fichas(inf, per).map((h, i) => h.replace('<!--PIE-->', PIE(i + 1, inf))); } finally { K._idx = previo; }
+  };
   K.paginas = function (inf, per) {
     const previo = K._idx; K._idx = new Map(); // índice por jugador, solo durante este armado
     try {

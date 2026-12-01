@@ -55,6 +55,22 @@
     return K.pdf.paginas(pag, `Informe Kinésico ${inf.nombre}${K.sinFichas(inf) ? ' (resumen sin fichas)' : ''} - ${per.completo}`);
   };
 
+  // v1.9.35: PDF solo con las fichas individuales de una categoría (misma portada-pie y formato que los otros PDF; la página 1 es el primer jugador)
+  K.imprimirFichas = function (cat) {
+    const c = Number(cat), g = K.grupoDe(c);
+    if (!g) return null;
+    const antes = { a: K.state.activo, c: K.ui.cat, al: K.ui.alcance };
+    let inf, per;
+    try {
+      K.state.activo = K.informeGrupo(g).id; K.ui.cat = c; K.ui.alcance = String(c);
+      per = K.resolverPeriodo(K.state.periodo); inf = K.informeVista(K.inf(), per);
+    } finally { K.state.activo = antes.a; K.ui.cat = antes.c; K.ui.alcance = antes.al; }
+    K._paraPdf = true;
+    let pag; try { pag = K.paginasFichas(inf, per); } finally { K._paraPdf = false; }
+    if (!pag.length) { K.aviso('No hay jugadores en la Sub ' + c + ' para este período.', true); return null; }
+    return K.pdf.paginas(pag, `Fichas individuales Sub ${c} - ${per.completo}`);
+  };
+
   /* ---------- Datos de ejemplo ---------- */
   K.cargarDemo = function () {
     const inf = K.inf(), anio = Number(K.state.periodo.anio) || new Date().getFullYear();
