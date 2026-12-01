@@ -143,6 +143,13 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.30', `<ul>
+      <li><b>Zonas del cuerpo:</b> los nombres de «Zonas más frecuentes» se leen completos (ya no se cortan con «…»). En los informes que reúnen varias categorías (Sub 15-16, Sub 18-20 y Sub 15-20), «Jugadores con más atenciones» y «Recurrencias (misma zona, 2 o más casos)» salen separados por categoría, con los 4 primeros de cada una. Si son 5 o más categorías, siguen en una página propia.</li>
+      <li><b>Seguimiento kinésico:</b> la tarjeta «Sesiones realizadas» queda centrada.</li>
+      <li><b>Uso del seguro:</b> las derivaciones al seguro sin motivo («Sin especificar») aparecen en Ajustes → «Datos por completar». Desde ahí eliges el motivo, abres la atención o las dejas «Sin especificar» (en el informe sigue saliendo así, pero deja de aparecer como pendiente).</li>
+      <li><b>Textos:</b> la nota bajo «Análisis de lesiones y molestias» y la de «Tipos y zonas de lesión» cambian de redacción.</li>
+      <li><b>Jugadores sin foto:</b> en la ficha, en vez del círculo con las iniciales sale una silueta gris (en los dos formatos de ficha).</li>
+    </ul>`],
     ['Novedades de la versión 1.9.29', `<ul>
       <li><b>«Análisis de lesiones y molestias»:</b> la página cambia de nombre y, en el informe 2026, aclara junto al título «(molestias asociadas registradas desde agosto en adelante)». Los gráficos de <b>gravedad, dónde ocurrió y tipo de tejido</b> ahora separan las lesiones de las molestias: cada barra muestra «lesiones + molestias» con dos colores.</li>
       <li><b>Diagnósticos que se juntan:</b> en «Lesiones musculares» y «Lesiones ligamentosas» se cuenta junto un mismo diagnóstico escrito de distintas formas. No importan mayúsculas, lado (derecho, izquierdo, Dº, Iº), grado (GI, GII, 2a), detalles como UMT ni errores de tipeo. «Isquiotibial», «BF» (bíceps femoral), «ST» y «semitendinoso» son lo mismo; también se juntan cuádriceps y recto anterior, y los dos nombres del esguince de tobillo.</li>

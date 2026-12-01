@@ -139,7 +139,7 @@
       <div class="eq-2">${hoja('Tipos de lesión durante el período', r.tipos.length ? barrasV(r.tipos, '#3b82e0') : '<p class="epi-vacio">Sin tipo de lesión registrado.</p>')}
       ${hoja('Lesiones por zona', r.zonas.length ? barrasH(r.zonas, '#2f7a4a') + (r.sinZona ? `<p class="epi-nota">${r.sinZona} sin zona registrada.</p>` : '') : '<p class="epi-vacio">Sin zonas registradas.</p>')}</div>
       <div class="eq-2">${hoja('Lesiones musculares', lista(r.muscular, 'Sin lesiones musculares.'))}${hoja('Lesiones ligamentosas', lista(r.ligamentosa, 'Sin lesiones ligamentosas.'))}</div>
-      <p class="epi-nota epi-nota-b">El tipo sale del tejido marcado en cada lesión; una lesión con dos tejidos cuenta en ambos. Tendón, ligamento, hueso, etc. se agrupan como en el EPI: «Otras» reúne articular, nervioso, piel y otro.</p>`));
+      <p class="epi-nota epi-nota-b">El tipo sale del tejido afectado en cada lesión; una lesión con dos tejidos cuenta en ambos. «Otras» reúne articular, nervioso, piel y otro.</p>`));
     // 4) Una página por categoría: curva semanal + tabla Semana · Jugador · Lesión
     r.cats.forEach((c) => {
       const filas = Object.keys(c.porSem).map(Number).sort((a, b) => a - b).map((w) => ({ w, items: c.porSem[w] }));

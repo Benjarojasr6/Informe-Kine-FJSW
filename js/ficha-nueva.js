@@ -28,7 +28,7 @@
     const corte = K.fotoCorteSync(j.foto);
     const foto = j.foto
       ? `<img class="fc-jug${K.fotoSinCorte(j.foto) ? ' sin-corte' : ''}" src="${e(corte || j.foto)}" alt=""${corte || K.fotoSinCorte(j.foto) ? ' data-ok="1"' : ''} data-corte="1">`
-      : `<span class="fc-ini">${e(t.ini)}</span>`;
+      : K.siluetaSVG('fc-sil');
     return `<div class="f-cab2">
       <div class="fc-fondo"></div>
       <div class="fc-txt"><div class="fc-lbl">FÚTBOL JOVEN · SANTIAGO WANDERERS</div><div class="fc-barra"></div>

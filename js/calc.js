@@ -364,11 +364,17 @@
     // jugadores con más atenciones
     const at = {};
     inf.atenciones.forEach((a) => { if (K.enPeriodo(a.fecha, per)) at[a.jugadorId] = (at[a.jugadorId] || 0) + 1; });
-    r.topAt = Object.keys(at).map((id) => [(K.jugador(inf, id) || { nombre: '—' }).nombre, at[id]]).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'es')).slice(0, 5);
+    const porNom = (a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'es');
+    r.topAt = Object.keys(at).map((id) => [(K.jugador(inf, id) || { nombre: '—' }).nombre, at[id]]).sort(porNom).slice(0, 5);
+    // v1.9.30: los 4 con más atenciones de cada categoría (para los informes que reúnen más de una)
+    const porCatTop = (filas, tope) => { const m = {}; filas.forEach((f) => { (m[f.cat] = m[f.cat] || []).push(f.fila); }); return Object.keys(m).sort((a, b) => K.numCat(a) - K.numCat(b) || a.localeCompare(b, 'es')).map((cat) => ({ cat, top: m[cat].sort((a, b) => b[b.length - 1] - a[a.length - 1] || String(a[0]).localeCompare(String(b[0]), 'es')).slice(0, tope) })); };
+    r.topAtCat = porCatTop(Object.keys(at).map((id) => ({ cat: catDe(id) || 'Sin categoría', fila: [(K.jugador(inf, id) || { nombre: '—' }).nombre, at[id]] })), 4);
     // recurrencias: mismo jugador y misma zona en 2 o más casos
     const rec = {};
     casos.forEach((c) => (c.zonas || []).forEach((z) => { const k = c.jugadorId + '|' + z; rec[k] = (rec[k] || 0) + 1; }));
-    r.recurrentes = Object.keys(rec).filter((k) => rec[k] >= 2).map((k) => { const [jid, z] = k.split('|'); return [(K.jugador(inf, jid) || { nombre: '—' }).nombre, K.nombreZona(z), rec[k]]; }).slice(0, 6);
+    const recFilas = Object.keys(rec).filter((k) => rec[k] >= 2).map((k) => { const [jid, z] = k.split('|'); return { cat: catDe(jid) || 'Sin categoría', fila: [(K.jugador(inf, jid) || { nombre: '—' }).nombre, K.nombreZona(z), rec[k]] }; });
+    r.recurrentes = recFilas.map((x) => x.fila).sort((a, b) => b[2] - a[2] || String(a[0]).localeCompare(String(b[0]), 'es')).slice(0, 6);
+    r.recCat = porCatTop(recFilas, 4);
     return r;
   };
   K.edadAnios = (nac, anio) => (/^\d{4}$/.test(String(nac || '')) ? (anio || new Date().getFullYear()) - Number(nac) : null);

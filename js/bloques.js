@@ -8,7 +8,7 @@
     { id: 'calendario', t: 'Calendario de partidos y cuerpo técnico', grupo: 'Inicio' },
     { id: 'resumen', t: 'Resumen final (totales y tratamientos)', grupo: 'Inicio' },
     { id: 'analisis', t: 'Análisis de lesiones y molestias', d: 'indicadores, casos por mes, gravedad, dónde ocurrió y tejido, con las lesiones y las molestias por separado', grupo: 'Estadísticas' },
-    { id: 'notaMolestias', t: 'Nota «molestias asociadas registradas desde agosto en adelante» junto al título', d: 'aclara que las molestias se empezaron a registrar en agosto; viene encendida solo en el informe 2026', defAnio: (a) => Number(a) === 2026, sub: true, grupo: 'Estadísticas' },
+    { id: 'notaMolestias', t: 'Nota «estas molestias fueron registradas principalmente desde agosto en adelante» bajo el título', d: 'aclara que las molestias se empezaron a registrar en agosto; viene encendida solo en el informe 2026', defAnio: (a) => Number(a) === 2026, sub: true, grupo: 'Estadísticas' },
     { id: 'terreno', t: 'Terreno de juego, dentro del análisis', d: 'viene apagado por ahora, para que no aparezca «Sin dato» mientras faltan datos', defOff: true, sub: true, grupo: 'Estadísticas' },
     { id: 'epi', t: 'Estadísticas de lesiones (como el EPI anual)', d: 'jugadores lesionados y cirugías, lesiones por semana y por categoría, tipos, zonas y la tabla Semana · Jugador · Lesión de cada categoría', grupo: 'Estadísticas' },
     { id: 'zonas', t: 'Zonas del cuerpo', d: 'mapa, zonas más frecuentes y recurrencias', grupo: 'Estadísticas' },

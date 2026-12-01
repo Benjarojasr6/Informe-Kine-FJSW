@@ -10,6 +10,9 @@
   K.pieDefecto = (inf) => { const a = K.autorTexto(inf); return 'Kinesiología Fútbol Joven Santiago Wanderers' + (a ? ' - ' + a : ''); };
   K.pieTexto = (inf) => { inf = inf || K.inf(); const t = inf && typeof inf.pie === 'string' ? inf.pie.trim() : ''; return t || K.pieDefecto(inf); };
   const PIE = (n, inf) => `<div class="pie"><span>${e(K.pieTexto(inf))}</span><span>${e(n)}</span></div>`;
+  // v1.9.30: jugador sin foto → silueta gris (en vez del círculo con las iniciales)
+  let silN = 0;
+  K.siluetaSVG = (cls) => { const id = 'sil' + (++silN); return `<svg class="${cls || 'f-sil'}" viewBox="0 0 120 144" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#85918b"/><stop offset="1" stop-color="#4f5b55"/></linearGradient></defs><g fill="url(#${id})"><path d="M60 10c-15 0-26 12-26 29 0 13 6 25 15 30v11c-3 4-12 7-24 11C14 95 6 104 6 118v26h108v-26c0-14-8-23-19-27-12-4-21-7-24-11V69c9-5 15-17 15-30 0-17-11-29-26-29z"/></g></svg>`; };
   const pagina = (cls, inner) => `<section class="pagina ${cls}"><div class="panel">${inner}<!--PIE--></div></section>`;
   const chunk = (arr, n) => {
     const out = [];
@@ -205,7 +208,7 @@
     const nEv = (tipo) => K.porJugador(inf.eventos, j.id).filter((x) => x.tipo === tipo && K.enPeriodo(x.fecha, per) && K.evRealizado(x)).reduce((a, x) => a + (Number(x.cantidad) || 1), 0);
     const nCtrl = nEv('control') + K.soloSeguro(inf, per, j.id, 'control').length, nExa = nEv('examen') + K.soloSeguro(inf, per, j.id, 'examen').length;
     const iv = K.intervencionesJugador(inf, per, j);
-    const foto = j.foto ? `<img src="${e(j.foto)}" alt="">` : `<span>${e((j.nombre || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase())}</span>`;
+    const foto = j.foto ? `<img src="${e(j.foto)}" alt="">` : K.siluetaSVG('f-sil');
     const edad = K.edadAnios(j.nacimiento, K.anioDePeriodo(per)); // la edad que tenía en el año del informe
     const sub = [j._inv ? `Jugador de ${j._catOrigen || 'otra categoría'} (invitado)` : '', j.categoria && !j._inv ? `Categoría ${j.categoria}` : '', j.nacimiento ? K.nacTxt(j, edad) : ''].filter(Boolean).join(' | ');
     const pos = [j.posicion || '', j.pierna ? `Pierna dominante ${j.pierna.toLowerCase()}` : ''].filter(Boolean).join(' · ');
@@ -417,9 +420,9 @@
   }
 
   /* ---------- Análisis del equipo ---------- */
-  const barrasH = (items, max, color) => {
+  const barrasH = (items, max, color, cls) => {
     const m = Math.max(1, max || Math.max(1, ...items.map((x) => x[1])));
-    return `<div class="bh">${items.map(([n, v, c]) => `<div class="bh-f"><span class="bh-n">${e(n)}</span><div class="bh-t"><i style="width:${Math.round(100 * v / m)}%;background:${c || color || '#2f7a4a'}"></i></div><b>${v}</b></div>`).join('')}</div>`;
+    return `<div class="bh${cls ? ' ' + cls : ''}">${items.map(([n, v, c]) => `<div class="bh-f"><span class="bh-n">${e(n)}</span><div class="bh-t"><i style="width:${Math.round(100 * v / m)}%;background:${c || color || '#2f7a4a'}"></i></div><b>${v}</b></div>`).join('')}</div>`;
   };
   const panelEq = (tit, cuerpo, cls) => `<div class="eq-panel ${cls || ''}"><h3>${e(tit)}</h3>${cuerpo}</div>`;
   // Tipo de tejido afectado: Muscular, Tendón, Ligamento, Óseo… (cada tejido marcado cuenta 1; los casos sin dato van aparte)
@@ -444,7 +447,7 @@
     const gravItems = K.GRAV_ORDEN.filter((k) => (k !== 'pordefinir' || g.pordefinir) && (k !== 'nolimitante' || g.nolimitante)).map((k) => [K.GRAVEDADES[k], ...lm('grav', k)]);
     const mecItems = K.MECANISMOS.map(([k, n]) => [n, ...lm('mec', k)]).concat([['Sin dato', ...lm('mec', 'sin')]]);
     const tejItems = K.TEJIDOS.map(([k, n]) => [n, ...lm('tej', k)]).filter((x) => x[1] + x[2]).concat(r.sinTejido ? [['Sin dato', ...lm('tej', 'sin')]] : []);
-    const nota = K.bloqueOn(inf, 'notaMolestias', anio) ? '<p class="kn-nota tit-nota">(molestias asociadas registradas desde agosto en adelante) · En los gráficos, cada barra suma lesiones + molestias.</p>' : '<p class="kn-nota tit-nota">En los gráficos, cada barra suma lesiones + molestias.</p>';
+    const nota = K.bloqueOn(inf, 'notaMolestias', anio) ? '<p class="kn-nota tit-nota">En los gráficos, cada barra suma lesiones + molestias (estas molestias fueron registradas principalmente desde agosto en adelante).</p>' : '<p class="kn-nota tit-nota">En los gráficos, cada barra suma lesiones + molestias.</p>';
     const p1 = pagina('p-resumen p-equipo', `<h2>Análisis de lesiones y molestias</h2>${sub}${nota}
       <div class="eq-kpis">${kpi(r.lesiones, 'lesiones')}${kpi(r.molestias, 'molestias')}${kpi(r.disp == null ? '--' : r.disp + '%', 'disponibilidad del plantel')}${kpi(r.retorno == null ? '--' : r.retorno + ' d', 'retorno promedio')}</div>
       <div class="eq-kpis eq-kpis-2">${kpi(r.limCasos, 'molestias que limitaron el entrenamiento')}${kpi(r.limDias, 'días de entrenamiento limitado')}</div>
@@ -460,15 +463,44 @@
     const mapa = K.mapaCorporal({ calor: r.zonas, calorMax: max, pagina: true });
     const escala = `<div class="calor-leyenda"><span>Menos casos</span><i style="background:linear-gradient(90deg,${K.colorCalor(0)},${K.colorCalor(.5)},${K.colorCalor(1)})"></i><span>Más casos</span></div>`;
     const lista2 = (arr, vacio, f) => arr.length ? `<ul class="eq-lista">${arr.map(f).join('')}</ul>` : `<p class="vacio-eq">${vacio}</p>`;
-    const p2 = pagina('p-resumen p-equipo', `<h2>Zonas del cuerpo</h2>${sub}
-      ${panelEq('Mapa acumulado del equipo', `<div class="eq-mapa-fig">${mapa}</div>${escala}`)}
-      <div class="eq-2">
-        ${panelEq('Zonas más frecuentes', r.top.length ? barrasH(r.top.slice(0, 6).map(([n, v]) => [n, v]), max, '#e9b95f') : '<p class="vacio-eq">Sin lesiones ni molestias con zona registrada.</p>')}
-        <div class="eq-col">
-          ${panelEq('Jugadores con más atenciones', lista2(r.topAt, 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`))}
-          ${panelEq('Recurrencias (misma zona, 2 o más casos)', lista2(r.recurrentes, 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`))}
-        </div>
-      </div>`);
+    // v1.9.30: si el informe reúne más de una categoría (Sub 15-16, Sub 18-20, Sub 15-20), los jugadores con más atenciones y las recurrencias salen por categoría (los 4 primeros de cada una)
+    const cats = Array.from(new Set((r.topAtCat || []).concat(r.recCat || []).map((x) => x.cat))).sort((a, b) => K.numCat(a) - K.numCat(b) || a.localeCompare(b, 'es'));
+    const zonasPanel = panelEq('Zonas más frecuentes', r.top.length ? barrasH(r.top.slice(0, 6).map(([n, v]) => [n, v]), max, '#e9b95f', 'bh-z') : '<p class="vacio-eq">Sin lesiones ni molestias con zona registrada.</p>');
+    const mapaPanel = panelEq('Mapa acumulado del equipo', `<div class="eq-mapa-fig">${mapa}</div>${escala}`);
+    let p2, p2b = '';
+    if (cats.length < 2) {
+      p2 = pagina('p-resumen p-equipo', `<h2>Zonas del cuerpo</h2>${sub}
+        ${mapaPanel}
+        <div class="eq-2">
+          ${zonasPanel}
+          <div class="eq-col">
+            ${panelEq('Jugadores con más atenciones', lista2(r.topAt, 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`))}
+            ${panelEq('Recurrencias (misma zona, 2 o más casos)', lista2(r.recurrentes, 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`))}
+          </div>
+        </div>`);
+    } else {
+      const de = (arr, c) => (arr.find((x) => x.cat === c) || { top: [] }).top;
+      const bloqueCat = (arr, vacio, f) => cats.map((c) => `<div class="eq-catb"><h4>${e(c)}</h4>${lista2(de(arr, c), vacio, f)}</div>`).join('');
+      const pAt = panelEq('Jugadores con más atenciones', bloqueCat(r.topAtCat, 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`), 'eq-porcat');
+      const pRec = panelEq('Recurrencias (misma zona, 2 o más casos)', bloqueCat(r.recCat, 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`), 'eq-porcat');
+      if (cats.length <= 2) {
+        p2 = pagina('p-resumen p-equipo', `<h2>Zonas del cuerpo</h2>${sub}
+          <div class="eq-2 eq-mz">${mapaPanel}${zonasPanel}</div>
+          <div class="eq-2">${pAt}${pRec}</div>`);
+      } else if (cats.length <= 4) {
+        // 3 o 4 categorías: una tarjeta por categoría, de a dos, bajo el mapa y las zonas
+        const mini = (c) => `<div class="eq-panel eq-catcard eq-catmini"><h3>${e(c)}</h3><h4>Más atenciones</h4>${lista2(de(r.topAtCat, c), 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`)}<h4 class="eq-h4b">Recurrencias (misma zona, 2 o más casos)</h4>${lista2(de(r.recCat, c), 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`)}</div>`;
+        p2 = pagina('p-resumen p-equipo', `<h2>Zonas del cuerpo</h2>${sub}
+          <div class="eq-2 eq-mz">${mapaPanel}${zonasPanel}</div>
+          <div class="eq-2 eq-cats">${cats.map(mini).join('')}</div>`);
+      } else {
+        p2 = pagina('p-resumen p-equipo', `<h2>Zonas del cuerpo</h2>${sub}
+          <div class="eq-2 eq-mz">${mapaPanel}${zonasPanel}</div>`);
+        // con cinco o más categorías no caben bajo el mapa: siguen en una página propia, una tarjeta por categoría
+        const tarjeta = (c) => `<div class="eq-panel eq-catcard"><h3>${e(c)}</h3><div class="eq-2 eq-2-int"><div><h4>Más atenciones</h4>${lista2(de(r.topAtCat, c), 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`)}</div><div><h4>Recurrencias (misma zona)</h4>${lista2(de(r.recCat, c), 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`)}</div></div></div>`;
+        p2b = pagina('p-resumen p-equipo', `<h2>Atenciones y recurrencias por categoría</h2>${sub}<p class="kn-nota tit-nota">Los 4 jugadores con más atenciones y los 4 con más recurrencias (misma zona, 2 o más casos) de cada categoría.</p>${cats.map(tarjeta).join('')}`);
+      }
+    }
     // Página 3: conclusiones y objetivos
     // La caja tiene alto fijo (≈321 px de texto): si el texto es largo, la letra se achica en tramos para que NUNCA se corte.
     const tamano = (txt) => { const lin = (f) => String(txt).split('\n').reduce((t, l) => t + Math.max(1, Math.ceil(l.length / (100 * 12.5 / f))), 0); for (const [f, lh] of [[12.5, 1.5], [11.5, 1.4], [10.5, 1.35], [9.5, 1.3]]) if (lin(f) * f * lh <= 300) return f === 12.5 ? '' : ` style="font-size:${f}px;line-height:${lh}"`; return ' style="font-size:9.5px;line-height:1.3"'; };
@@ -477,7 +509,7 @@
     const caja = (tit, txt) => `<div class="eq-texto"><h3>${e(tit)}</h3><div class="eq-papel">${txt ? `<p${tamano(ajustar(txt))}>${e(ajustar(txt)).replace(/\n/g, '<br>')}</p>` : `<p class="vacio-eq">${K._paraPdf ? '&nbsp;' : K.puedeEditar && !K.puedeEditar() ? 'Sin texto registrado.' : 'Escribe este texto en la app (pestaña Informe → Textos del informe).'}</p>`}</div></div>`;
     const p3 = pagina('p-resumen p-equipo', `<h2>Conclusiones y objetivos</h2>${sub}${caja('Conclusiones del área kinésica', inf.conclusiones)}${caja('Objetivos y proyecciones para el próximo año', inf.objetivos)}
       <div class="eq-firma"><div></div>${K.autorTexto(inf) ? `<b>${e(K.autorTexto(inf))}</b>` : ''}<span>Kinesiólogo(a) responsable · Santiago Wanderers</span></div>`);
-    return { analisis: p1, zonas: p2, conclusiones: p3 };
+    return { analisis: p1, zonas: p2, zonas2: p2b, conclusiones: p3 };
   }
 
 
@@ -504,7 +536,7 @@
       const actuales = lesiones.filter((c) => !c.alta && c.gravedad !== 'nolimitante'), curso = actuales.length; // v1.6.11: lesionados actuales = los del período que aún no tienen alta
       if (K.bloqueOn(inf, 'kine')) out.push(pagina('p-resumen p-equipo', `<h2>Seguimiento kinésico</h2>${sub}
         <div class="eq-kpis">${kpi(lesiones.length, 'lesionados del período')}${kpi(curso, 'lesionados actuales (sin alta)')}${kpi(altas, 'altas en el período')}${kpi(pct == null ? '--' : pct + '%', 'asistencia a kinesiología')}</div>
-        <div class="eq-kpis eq-kpis-2">${kpi(si, 'sesiones realizadas')}${K.bloqueOn(inf, 'sesEsperadas') ? kpi(esp, 'sesiones esperadas') : ''}</div>
+        <div class="eq-kpis eq-kpis-2${K.bloqueOn(inf, 'sesEsperadas') ? '' : ' eq-kpis-1'}">${kpi(si, 'sesiones realizadas')}${K.bloqueOn(inf, 'sesEsperadas') ? kpi(esp, 'sesiones esperadas') : ''}</div>
         ${panelEq('Sesiones y asistencia por tipo', barrasH(Object.keys(cnt).filter((k) => cnt[k] || ['SK', 'No asistió'].includes(k)).map((k) => [k, cnt[k], col[k]]), 0))}
         ${panelEq('Sesiones realizadas por mes', K.barrasMini(porMes, meses.map(K.etiquetaMes), 90))}
         <p class="kn-nota">SK: sesión de kinesiología · RD: reintegro deportivo (K: kinesiología, K+PF: + preparación física, K+PA: + preparador de arqueros). El porcentaje no cuenta los días de descanso ni la kinesiología externa (particular o por el seguro).</p>`));
@@ -573,7 +605,7 @@
     try {
       const eq = equipoPaginas(inf, per), on = (id) => K.bloqueOn(inf, id); // cada parte del informe se puede apagar (Informe → Qué incluir)
       const todas = [portada(inf, per)].concat(on('calendario') ? calendarioPaginas(inf, per) : [], on('resumen') ? resumenPaginas(inf, per) : [], on('analisis') ? [eq.analisis] : [],
-        on('epi') && K.epiPaginas ? K.epiPaginas(inf, per) : [], on('zonas') ? [eq.zonas] : [], kinePaginas(inf, per), on('conclusiones') ? [eq.conclusiones] : [], K.sinFichas(inf) ? [] : fichas(inf, per));
+        on('epi') && K.epiPaginas ? K.epiPaginas(inf, per) : [], on('zonas') ? [eq.zonas].concat(eq.zonas2 ? [eq.zonas2] : []) : [], kinePaginas(inf, per), on('conclusiones') ? [eq.conclusiones] : [], K.sinFichas(inf) ? [] : fichas(inf, per));
       return todas.map((h, i) => h.replace('<!--PIE-->', i === 0 ? '' : PIE(i + 1, inf)));
     } finally { K._idx = previo; }
   };

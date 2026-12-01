@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.29';
+  K.version = '1.9.30';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -521,7 +521,7 @@
     if (Array.isArray(inf.indicadores)) inf.indicadores = inf.indicadores.filter((i) => typeof i.fuente === 'string' && i.fuente); // un indicador sin su fuente de datos no se puede calcular
     if (Array.isArray(inf.eventos)) inf.eventos = inf.eventos.filter((v) => ['control', 'examen', 'procedimiento', 'medicamento', 'cirugia'].includes(v.tipo)); // un tipo desconocido no se puede mostrar ni editar
     (inf.casos || []).forEach((c) => { if (c.zonas !== undefined) c.zonas = arrObj(c.zonas).filter((x) => typeof x === 'string'); });
-    ['casos', 'jugadores'].forEach((k) => (inf[k] || []).forEach((r) => { if (r.sinDato !== undefined) { r.sinDato = arrObj(r.sinDato).filter((x) => typeof x === 'string' && /^[a-z]{2,14}$/.test(x)); if (!r.sinDato.length) delete r.sinDato; } })); // v1.9.28: campos marcados «Sin dato»
+    ['casos', 'jugadores', 'atenciones'].forEach((k) => (inf[k] || []).forEach((r) => { if (r.sinDato !== undefined) { r.sinDato = arrObj(r.sinDato).filter((x) => typeof x === 'string' && /^[a-z]{2,14}$/.test(x)); if (!r.sinDato.length) delete r.sinDato; } })); // v1.9.28: campos marcados «Sin dato»
     (inf.staff || []).forEach((st) => { st.personas = arrObj(st.personas).filter((x) => x && typeof x === 'object').map((x) => Object.assign(x, { nombre: typeof x.nombre === 'string' ? x.nombre : '' })); });
     (inf.casos || []).forEach((c) => { if (c.gravedad && !K.GRAVEDADES[c.gravedad]) c.gravedad = 'pordefinir'; });
     // v1.9.12: una lesión «No limitante» no deja al jugador lesionado: su alta es el mismo día del inicio.

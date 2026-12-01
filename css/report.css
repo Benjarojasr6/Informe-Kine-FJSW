@@ -685,3 +685,34 @@ mark.epi-rep { background: #fff200; color: #1f2937; padding: 0 3px; border-radiu
 .tit-nota { margin: -4px 2px 8px; font-size: 11px; }
 .pagina .mes-graf.mes-graf-a { height: 1.25in !important; }
 .p-equipo .bh.bh-lm { gap: 5px; }
+
+/* v1.9.30 */
+/* sesiones realizadas sola: la tarjeta va centrada */
+.eq-kpis-2.eq-kpis-1 { grid-template-columns: minmax(0, 50%); justify-content: center; }
+/* zonas más frecuentes: el nombre completo arriba y la barra debajo (sin cortar con «…») */
+.bh-z .bh-f { grid-template-columns: 1fr auto; row-gap: 3px; column-gap: 8px; }
+.bh-z .bh-n { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; }
+.bh-z .bh-t { grid-column: 1 / -1; order: 3; }
+/* mapa y zonas lado a lado */
+.eq-2.eq-mz { align-items: stretch; }
+.eq-2.eq-mz > .eq-panel { margin-bottom: .14in; }
+.eq-mz .eq-mapa-fig .mapa-corporal { height: 3.2in; }
+/* listas por categoría */
+.eq-catb + .eq-catb { margin-top: 9px; }
+.eq-catb h4, .eq-catcard h4 { margin: 0 0 5px; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: #1d5a33; }
+.eq-porcat .eq-lista { font-size: 11px; gap: 5px; } .eq-porcat .eq-lista li { padding-bottom: 4px; }
+.eq-catcard { margin-bottom: .12in; }
+.eq-catcard > h3 { margin-bottom: 6px; }
+.eq-2-int { gap: .2in; } .eq-2-int .eq-lista { font-size: 11px; gap: 4px; } .eq-2-int .eq-lista li { padding-bottom: 3px; }
+/* silueta de jugador sin foto */
+.f-foto:has(> .f-sil) { background: #d5dcd7; align-items: end; }
+.f-foto .f-sil { width: 100%; height: 100%; display: block; }
+.fc-sil { display: block; position: absolute; top: .08in; left: 50%; transform: translateX(-50%); height: 112%; width: auto; max-width: none; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); }
+.eq-mz .eq-mapa-fig .mapa-corporal { height: 2.9in; }
+.eq-cats { margin-top: -.02in; }
+.eq-cats > .eq-panel { margin-bottom: .1in; }
+.eq-catmini { padding: 11px 16px 10px; }
+.eq-catmini > h3 { margin-bottom: 4px; font-size: 10.5px; }
+.eq-catmini h4 { margin: 0 0 3px; }
+.eq-catmini h4.eq-h4b { margin-top: 7px; }
+.eq-catmini .eq-lista { font-size: 10.5px; gap: 3px; } .eq-catmini .eq-lista li { padding-bottom: 2px; }

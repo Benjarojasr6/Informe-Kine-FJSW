@@ -25,15 +25,16 @@
     { id: 'zonas', t: 'caso', tit: 'Zona del cuerpo', ayuda: 'Se marca en el mapa corporal: abre el caso para elegirla.', falta: (c) => !(c.zonas || []).length, ctl: 'editar' },
     { id: 'titulo', t: 'caso', tit: 'Diagnóstico (nombre de la lesión o molestia)', ayuda: 'Se usa en «lesiones más comunes» y en la ficha.', falta: (c) => !String(c.titulo || '').trim(), ctl: 'texto' },
     { id: 'alta', t: 'caso', tit: 'Lesión abierta hace más de 60 días', ayuda: 'Sin alta ni semanas estimadas, los días de baja siguen sumando hasta hoy. Pon la fecha de alta o marca «Sigue en curso».', falta: (c) => c.tipo === 'lesion' && !c.alta && (c.semanas === '' || c.semanas == null) && ISO.test(c.inicio || '') && dias(c.inicio, K.hoy()) > 60, ctl: 'fecha', sd: 'Sigue en curso' },
+    { id: 'seguro', t: 'at', tit: 'Derivaciones al seguro sin motivo', ayuda: 'En «Uso del seguro» salen como «Sin especificar». Elige el motivo desde aquí o ábrela para editarla; si no lo recuerdas, marca «Sin especificar» y queda así en el informe.', falta: (a) => (Number((a.trat || {}).seguro) || 0) > (a.motSeguro || []).length, ctl: 'sel', op: () => K.MOTIVOS_SEGURO, sd: 'Sin especificar' },
     { id: 'posicion', t: 'jug', tit: 'Jugadores sin posición', ayuda: 'Se usa para agrupar por puesto.', falta: (j) => j.activo !== false && !j.posicion, ctl: 'sel', op: () => POSICIONES.map((x) => [x, x]) },
     { id: 'nacimiento', t: 'jug', tit: 'Jugadores sin año de nacimiento', ayuda: 'Se usa para calcular la edad.', falta: (j) => j.activo !== false && !j.nacimiento, ctl: 'sel', op: () => anios().map((x) => [x, x]) }
   ];
-  const lista = (inf, c) => (c.t === 'jug' ? inf.jugadores || [] : (inf.casos || []).filter((x) => x.tipo === 'lesion' || x.tipo === 'molestia'));
+  const lista = (inf, c) => (c.t === 'jug' ? inf.jugadores || [] : c.t === 'at' ? (inf.atenciones || []).filter((a) => Number((a.trat || {}).seguro) > 0) : (inf.casos || []).filter((x) => x.tipo === 'lesion' || x.tipo === 'molestia'));
   const nomJ = (inf, id) => { const j = (inf.jugadores || []).find((x) => x.id === id); return j ? j.nombre : 'Jugador'; };
   K.datosPendientes = (inf) => CAMPOS.map((c) => {
     const todos = lista(inf, c).filter((r) => c.falta(r)), items = todos.filter((r) => !tieneSD(r, c.id));
     const marcados = lista(inf, c).filter((r) => tieneSD(r, c.id)).length;
-    items.sort((a, b) => String(b.inicio || '').localeCompare(String(a.inicio || '')) || String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'));
+    items.sort((a, b) => String(b.inicio || b.fecha || '').localeCompare(String(a.inicio || a.fecha || '')) || String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es'));
     return { c, items, marcados };
   });
   const ctlHTML = (c, r) => {
@@ -50,7 +51,7 @@
     const cuerpo = gs.filter((g) => g.items.length || g.marcados).map((g) => {
       const c = g.c, abierto = !!ab[c.id], hayItems = g.items.length > 0;
       const filas = g.items.map((r) => {
-        const quien = c.t === 'jug' ? e(r.nombre) : `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${fh(r.inicio)} · ${e(r.titulo || 'sin diagnóstico')}</span>`;
+        const quien = c.t === 'jug' ? e(r.nombre) : c.t === 'at' ? `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${fh(r.fecha)} · ${(Number((r.trat || {}).seguro) || 0) - (r.motSeguro || []).length > 1 ? (Number((r.trat || {}).seguro) || 0) - (r.motSeguro || []).length + ' derivaciones' : '1 derivación'}</span>` : `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${fh(r.inicio)} · ${e(r.titulo || 'sin diagnóstico')}</span>`;
         return `<li class="pend-f"><div class="pend-q">${quien}</div><div class="pend-a">${ctlHTML(c, r)}<button type="button" class="btn sec pend-b" data-acc="pendEditar" data-t="${c.t}" data-id="${r.id}">${c.ctl === 'editar' ? 'Abrir caso' : 'Abrir'}</button><button type="button" class="btn ghost pend-b" data-acc="pendSin" data-t="${c.t}" data-id="${r.id}" data-k="${c.id}">${e(c.sd || 'Sin dato')}</button></div></li>`;
       }).join('');
       return `<div class="pend-g"><button type="button" class="pend-h" data-acc="pendAbrir" data-k="${c.id}" aria-expanded="${abierto}"><b>${e(c.tit)}</b><span class="pend-c${hayItems ? '' : ' ok'}">${hayItems ? g.items.length : '✓'}</span></button>
@@ -62,7 +63,7 @@
       <p class="sub">Lo que falta en los registros de <b>${e(inf.nombre)}</b> y sirve para las estadísticas. Complétalo aquí mismo, ábrelo para editarlo, o marca «Sin dato» si no lo recuerdas: queda vacío y deja de aparecer. Nada se borra.</p>
       ${cuerpo || '<p class="suave" style="margin:0">No hay nada por completar. Buen trabajo.</p>'}</div>`;
   };
-  const buscar = (t, id) => { const inf = K.inf(); return (t === 'jug' ? inf.jugadores : inf.casos || []).find((x) => x.id === id); };
+  const buscar = (t, id) => { const inf = K.inf(); return (t === 'jug' ? inf.jugadores : t === 'at' ? inf.atenciones || [] : inf.casos || []).find((x) => x.id === id); };
   const campo = (k) => CAMPOS.find((c) => c.id === k);
   const fin = (msg) => { K.guardar(); scrollSeguro(() => K.render()); if (msg) K.aviso(msg); };
   const marcar = (r, k) => { r.sinDato = Array.from(new Set((r.sinDato || []).concat(k))); };
@@ -71,7 +72,8 @@
     pendSet(el) {
       const r = buscar(el.dataset.t, el.dataset.id), k = el.dataset.k, v = String(el.value || '').trim(); if (!r || !v) return;
       if (k === 'alta' && r.inicio && v < r.inicio) { K.aviso('El alta no puede ser antes del inicio', true); el.value = ''; return; }
-      r[k] = v; if (Array.isArray(r.sinDato)) r.sinDato = r.sinDato.filter((x) => x !== k);
+      if (k === 'seguro') { if (!K.MOTIVOS_SEGURO.some((m) => m[0] === v)) return; r.motSeguro = (r.motSeguro || []).concat(v); } else r[k] = v;
+      if (Array.isArray(r.sinDato)) r.sinDato = r.sinDato.filter((x) => x !== k);
       fin('Guardado');
     },
     pendSin(el) { const r = buscar(el.dataset.t, el.dataset.id); if (!r) return; marcar(r, el.dataset.k); fin('Quedó sin dato'); },
@@ -80,7 +82,7 @@
       K.confirmar(`¿Marcar ${pl(g.items.length, 'registro', 'registros')} como «${c.sd || 'sin dato'}»? Quedan vacíos y dejan de aparecer aquí; puedes volver a pedirlos cuando quieras.`, 'Marcar', () => { g.items.forEach((r) => marcar(r, c.id)); fin('Marcado'); });
     },
     pendReset(el) { const c = campo(el.dataset.k), inf = K.inf(); lista(inf, c).forEach((r) => { if (tieneSD(r, c.id)) { r.sinDato = r.sinDato.filter((x) => x !== c.id); if (!r.sinDato.length) delete r.sinDato; } }); fin('Listos para completar'); },
-    pendEditar(el) { const r = buscar(el.dataset.t, el.dataset.id); if (!r) return; if (el.dataset.t === 'jug') K.formJugador(r); else K.formCaso({ rec: r }); }
+    pendEditar(el) { const r = buscar(el.dataset.t, el.dataset.id); if (!r) return; if (el.dataset.t === 'jug') K.formJugador(r); else if (el.dataset.t === 'at') K.formAtencion({ rec: r }); else K.formCaso({ rec: r }); }
   });
 
   /* =============== 2) CHEQUEO DE SALUD → REVISAR Y CORREGIR =============== */
