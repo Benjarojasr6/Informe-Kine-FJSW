@@ -66,7 +66,7 @@
       per = K.resolverPeriodo(K.state.periodo); inf = K.informeVista(K.inf(), per);
     } finally { K.state.activo = antes.a; K.ui.cat = antes.c; K.ui.alcance = antes.al; }
     K._paraPdf = true;
-    let pag; try { pag = K.paginasFichas(inf, per); } finally { K._paraPdf = false; }
+    let pag; try { pag = K.paginasFichas(inf, per, c); } finally { K._paraPdf = false; }
     if (!pag.length) { K.aviso('No hay jugadores en la Sub ' + c + ' para este período.', true); return null; }
     return K.pdf.paginas(pag, `Fichas individuales Sub ${c} - ${per.completo}`);
   };

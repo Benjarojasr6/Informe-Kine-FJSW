@@ -718,3 +718,9 @@ mark.epi-rep { background: #fff200; color: #1f2937; padding: 0 3px; border-radiu
 .eq-catmini .eq-lista { font-size: 10.5px; gap: 3px; } .eq-catmini .eq-lista li { padding-bottom: 2px; }
 /* recurrencias: marca de lesiones / molestias */
 .rec-t { font-style: normal; font-size: .86em; color: #5d6a63; white-space: nowrap; }
+
+/* v1.9.35: portada de «Fichas individuales» */
+.pagina.portada .p-fcat { left: .8in; top: 3.55in; display: flex; flex-direction: column; gap: 2px; padding-left: 14px; border-left: 4px solid #8fbf9f; }
+.p-fcat span { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: #6b776f; }
+.p-fcat b { font-family: Caladea, Georgia, serif; font-size: 54px; font-weight: 700; line-height: 1.05; color: #1d5a33; margin-bottom: 14px; }
+.p-fcat b.p-fanio { font-size: 38px; margin-bottom: 0; }

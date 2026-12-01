@@ -605,10 +605,30 @@
   // Ayudas de paginación para otros documentos con páginas carta (ficha del jugador)
   K.rep = { pagina, chunk, chunkH, lin, PIE, subtitulo };
 
-  // v1.9.35: solo las fichas individuales de la vista (una categoría), con el mismo pie que el informe y la numeración desde 1 en el primer jugador
-  K.paginasFichas = function (inf, per) {
+  // v1.9.35: solo las fichas individuales de la vista (una categoría): portada propia, mismo pie que el informe (con el año) y numeración desde 1 en el primer jugador
+  function portadaFichas(inf, per, cat) {
+    const anio = K.anioDePeriodo(per);
+    return pagina('portada portada-fichas', `
+      <img class="p-marca" src="img/escudo-sw-verde.png" alt="">
+      <div class="p-titulo">
+        <p class="p-club">Santiago Wanderers · Fútbol Joven</p>
+        <h1>Fichas<br>individuales</h1>
+      </div>
+      <div class="p-fcat"><span>Categoría</span><b>Sub ${e(cat)}</b><span>Año</span><b class="p-fanio">${e(anio)}</b></div>
+      ${K.autorTexto(inf) ? `<div class="p-autor"><span>Elaborado por</span><b>${e(K.autorTexto(inf))}</b></div>` : ''}
+      <div class="p-pie">
+        <p class="p-cat">Fichas individuales · Sub ${e(cat)}</p>
+        <p class="p-per">${e(per.completo)}</p>
+      </div>`);
+  }
+  K.paginasFichas = function (inf, per, cat) {
     const previo = K._idx; K._idx = new Map();
-    try { return fichas(inf, per).map((h, i) => h.replace('<!--PIE-->', PIE(i + 1, inf))); } finally { K._idx = previo; }
+    try {
+      const anio = K.anioDePeriodo(per), pie = (n) => `<div class="pie"><span>${e(K.pieTexto(inf))} · ${e(anio)}</span><span>${e(n)}</span></div>`;
+      const f = fichas(inf, per);
+      if (!f.length) return [];
+      return [portadaFichas(inf, per, cat).replace('<!--PIE-->', '')].concat(f.map((h, i) => h.replace('<!--PIE-->', pie(i + 1))));
+    } finally { K._idx = previo; }
   };
   K.paginas = function (inf, per) {
     const previo = K._idx; K._idx = new Map(); // índice por jugador, solo durante este armado

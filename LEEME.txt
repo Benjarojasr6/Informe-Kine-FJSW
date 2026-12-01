@@ -1,7 +1,8 @@
-Informe Kinésico SW · versión 1.9.35 (acumulativa desde la 1.9.21)
+Informe Kinésico SW · versión 1.9.38 (acumulativa desde la 1.9.21)
 
-Qué trae la 1.9.35
-- Pestaña Informe → «Descargar PDF» → «Solo fichas individuales»: un PDF por categoría (Sub 15, 16, 18 y 20) con únicamente las fichas de sus jugadores, mismo formato y pie que los otros PDF. La numeración parte en 1 con el primer jugador.
+Qué trae la 1.9.38
+- Pestaña Informe → «Descargar PDF» → «Solo fichas individuales»: un PDF por categoría (Sub 15, 16, 18 y 20) con una portada («Fichas individuales», categoría y año) y las fichas de sus jugadores. La portada no lleva número y la página 1 es el primer jugador.
+- El año va en el pie de las fichas de ese PDF («… · 2026»); en la portada va en letra más chica que la categoría.
 - Zonas del cuerpo, recurrencias: cada una dice si es de lesiones, de lesión y molestia o de molestias; se priorizan las de lesiones.
 - Pestaña Informe → «Qué incluir» → Estadísticas, después de «Zonas del cuerpo»: «Casos «sin dato» en los gráficos del análisis». Viene en «No» (solo con dato) y el informe avisa cuántos casos quedan fuera; en «Sí» muestra también las filas «Sin dato». «Todo» y «Nada» no lo mueven.
 - Zonas del cuerpo: «Zonas más frecuentes» se lee completa (sin «…»). En los informes con varias categorías (Sub 15-16, Sub 18-20, Sub 15-20), «Jugadores con más atenciones» y «Recurrencias» salen por categoría, con los 4 primeros de cada una.

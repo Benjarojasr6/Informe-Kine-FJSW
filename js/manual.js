@@ -143,6 +143,10 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.38', `<ul>
+      <li><b>Portada de las fichas individuales:</b> el PDF «Solo fichas individuales» parte con una portada que dice <b>Fichas individuales</b>, la <b>categoría</b> y el <b>año</b> (en letra más chica que la categoría). La portada no lleva número: la página 1 es el primer jugador.</li>
+      <li><b>El año en cada ficha:</b> el pie de las fichas de ese PDF lleva el año («… · 2026»). Va solo abajo, no en la cabecera.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.35', `<ul>
       <li><b>PDF solo de fichas individuales:</b> en la pestaña Informe, en «Descargar PDF», hay una sección <b>Solo fichas individuales</b> con un botón por categoría (Sub 15, Sub 16, Sub 18 y Sub 20). Cada PDF trae únicamente las fichas de los jugadores de esa categoría, con el mismo formato y pie que los otros PDF, y la numeración de páginas parte en <b>1</b> con el primer jugador.</li>
     </ul>`],
