@@ -445,10 +445,14 @@
     const barrasLM = (items) => { const m = Math.max(1, ...items.map((x) => x[1] + x[2])); return `<div class="bh bh-lm">${items.map(([n, l, mo, c]) => `<div class="bh-f"><span class="bh-n">${e(n)}</span><div class="bh-t"><i class="les" style="width:${Math.round(100 * l / m)}%"></i><i class="mol" style="width:${Math.round(100 * mo / m)}%"></i></div><b>${l} + ${mo}</b></div>`).join('')}</div>`; };
     const tejidosLM = (items) => (items.length ? barrasLM(items) + '<p class="nota-grav">Un caso con dos tejidos cuenta en ambos.</p>' : '<p class="vacio-eq">Sin casos en el período.</p>');
     const gravItems = K.GRAV_ORDEN.filter((k) => (k !== 'pordefinir' || g.pordefinir) && (k !== 'nolimitante' || g.nolimitante)).map((k) => [K.GRAVEDADES[k], ...lm('grav', k)]);
-    const mecItems = K.MECANISMOS.map(([k, n]) => [n, ...lm('mec', k)]).concat([['Sin dato', ...lm('mec', 'sin')]]);
-    const tejItems = K.TEJIDOS.map(([k, n]) => [n, ...lm('tej', k)]).filter((x) => x[1] + x[2]).concat(r.sinTejido ? [['Sin dato', ...lm('tej', 'sin')]] : []);
+    const conSD = K.bloqueOn(inf, 'sinDatoAnalisis', anio);   // v1.9.32: botonera «Con dato y sin dato» / «Solo con dato» (Informe, arriba)
+    const mecItems = K.MECANISMOS.map(([k, n]) => [n, ...lm('mec', k)]).concat(conSD ? [['Sin dato', ...lm('mec', 'sin')]] : []);
+    const tejItems = K.TEJIDOS.map(([k, n]) => [n, ...lm('tej', k)]).filter((x) => x[1] + x[2]).concat(r.sinTejido && conSD ? [['Sin dato', ...lm('tej', 'sin')]] : []);
+    const verTerreno = K.bloqueOn(inf, 'terreno', anio);
+    const fuera = conSD ? [] : [['dónde ocurrió', r.mec.sin || 0], ['tejido afectado', r.sinTejido || 0]].concat(verTerreno ? [['terreno de juego', tr.sin || 0]] : []).filter((x) => x[1] > 0);
+    const notaSD = fuera.length ? `<p class="kn-nota tit-nota">No se muestran los casos «sin dato»: ${fuera.map(([n, v]) => `${v} en ${n}`).join(', ')}.</p>` : '';
     const nota = K.bloqueOn(inf, 'notaMolestias', anio) ? '<p class="kn-nota tit-nota">En los gráficos, cada barra suma lesiones + molestias (estas molestias fueron registradas principalmente desde agosto en adelante).</p>' : '<p class="kn-nota tit-nota">En los gráficos, cada barra suma lesiones + molestias.</p>';
-    const p1 = pagina('p-resumen p-equipo', `<h2>Análisis de lesiones y molestias</h2>${sub}${nota}
+    const p1 = pagina('p-resumen p-equipo', `<h2>Análisis de lesiones y molestias</h2>${sub}${nota}${notaSD}
       <div class="eq-kpis">${kpi(r.lesiones, 'lesiones')}${kpi(r.molestias, 'molestias')}${kpi(r.disp == null ? '--' : r.disp + '%', 'disponibilidad del plantel')}${kpi(r.retorno == null ? '--' : r.retorno + ' d', 'retorno promedio')}</div>
       <div class="eq-kpis eq-kpis-2">${kpi(r.limCasos, 'molestias que limitaron el entrenamiento')}${kpi(r.limDias, 'días de entrenamiento limitado')}</div>
       <p class="kn-nota" style="margin:-4px 2px 8px">Disponibilidad del plantel: porcentaje de los días del período en que los jugadores no estuvieron de baja por una lesión ni sin entrenar por una molestia.</p>
@@ -457,11 +461,12 @@
         ${panelEq('Por gravedad', barrasLM(gravItems) + '<p class="nota-grav">Días fuera: no limitante 0 (duele pero no limita) · mínima 1-3 · leve 4-7 · moderada 8-28 · grave más de 28.</p>')}
         ${panelEq('Dónde ocurrió', barrasLM(mecItems))}
       </div>
-      ${K.bloqueOn(inf, 'terreno', anio) ? `<div class="eq-2">${panelEq('Terreno de juego', barrasH(K.TERRENOS.map((t) => [t, tr[t]]).concat([['Sin dato', tr.sin, '#8a9a90']])))}${panelEq('Tipo de tejido afectado', tejidosLM(tejItems))}</div>` : panelEq('Tipo de tejido afectado', tejidosLM(tejItems))}`);
+      ${verTerreno ? `<div class="eq-2">${panelEq('Terreno de juego', barrasH(K.TERRENOS.map((t) => [t, tr[t]]).concat(conSD ? [['Sin dato', tr.sin, '#8a9a90']] : [])))}${panelEq('Tipo de tejido afectado', tejidosLM(tejItems))}</div>` : panelEq('Tipo de tejido afectado', tejidosLM(tejItems))}`);
     // Página 2: zonas del cuerpo
     const max = Math.max(1, ...Object.keys(r.zonas).map((k) => r.zonas[k]));
     const mapa = K.mapaCorporal({ calor: r.zonas, calorMax: max, pagina: true });
     const escala = `<div class="calor-leyenda"><span>Menos casos</span><i style="background:linear-gradient(90deg,${K.colorCalor(0)},${K.colorCalor(.5)},${K.colorCalor(1)})"></i><span>Más casos</span></div>`;
+    const recFila = ([n, z, v, t]) => `<li><span>${e(n)} · ${e(z)}${t ? ` <em class="rec-t">(${e(t)})</em>` : ''}</span><b>${v}×</b></li>`; // v1.9.32: cada recurrencia dice si es de lesiones o de molestias
     const lista2 = (arr, vacio, f) => arr.length ? `<ul class="eq-lista">${arr.map(f).join('')}</ul>` : `<p class="vacio-eq">${vacio}</p>`;
     // v1.9.30: si el informe reúne más de una categoría (Sub 15-16, Sub 18-20, Sub 15-20), los jugadores con más atenciones y las recurrencias salen por categoría (los 4 primeros de cada una)
     const cats = Array.from(new Set((r.topAtCat || []).concat(r.recCat || []).map((x) => x.cat))).sort((a, b) => K.numCat(a) - K.numCat(b) || a.localeCompare(b, 'es'));
@@ -475,21 +480,21 @@
           ${zonasPanel}
           <div class="eq-col">
             ${panelEq('Jugadores con más atenciones', lista2(r.topAt, 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`))}
-            ${panelEq('Recurrencias (misma zona, 2 o más casos)', lista2(r.recurrentes, 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`))}
+            ${panelEq('Recurrencias (misma zona, 2 o más casos)', lista2(r.recurrentes, 'Sin recurrencias.', recFila))}
           </div>
         </div>`);
     } else {
       const de = (arr, c) => (arr.find((x) => x.cat === c) || { top: [] }).top;
       const bloqueCat = (arr, vacio, f) => cats.map((c) => `<div class="eq-catb"><h4>${e(c)}</h4>${lista2(de(arr, c), vacio, f)}</div>`).join('');
       const pAt = panelEq('Jugadores con más atenciones', bloqueCat(r.topAtCat, 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`), 'eq-porcat');
-      const pRec = panelEq('Recurrencias (misma zona, 2 o más casos)', bloqueCat(r.recCat, 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`), 'eq-porcat');
+      const pRec = panelEq('Recurrencias (misma zona, 2 o más casos)', bloqueCat(r.recCat, 'Sin recurrencias.', recFila), 'eq-porcat');
       if (cats.length <= 2) {
         p2 = pagina('p-resumen p-equipo', `<h2>Zonas del cuerpo</h2>${sub}
           <div class="eq-2 eq-mz">${mapaPanel}${zonasPanel}</div>
           <div class="eq-2">${pAt}${pRec}</div>`);
       } else if (cats.length <= 4) {
         // 3 o 4 categorías: una tarjeta por categoría, de a dos, bajo el mapa y las zonas
-        const mini = (c) => `<div class="eq-panel eq-catcard eq-catmini"><h3>${e(c)}</h3><h4>Más atenciones</h4>${lista2(de(r.topAtCat, c), 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`)}<h4 class="eq-h4b">Recurrencias (misma zona, 2 o más casos)</h4>${lista2(de(r.recCat, c), 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`)}</div>`;
+        const mini = (c) => `<div class="eq-panel eq-catcard eq-catmini"><h3>${e(c)}</h3><h4>Más atenciones</h4>${lista2(de(r.topAtCat, c), 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`)}<h4 class="eq-h4b">Recurrencias (misma zona, 2 o más casos)</h4>${lista2(de(r.recCat, c), 'Sin recurrencias.', recFila)}</div>`;
         p2 = pagina('p-resumen p-equipo', `<h2>Zonas del cuerpo</h2>${sub}
           <div class="eq-2 eq-mz">${mapaPanel}${zonasPanel}</div>
           <div class="eq-2 eq-cats">${cats.map(mini).join('')}</div>`);
@@ -497,7 +502,7 @@
         p2 = pagina('p-resumen p-equipo', `<h2>Zonas del cuerpo</h2>${sub}
           <div class="eq-2 eq-mz">${mapaPanel}${zonasPanel}</div>`);
         // con cinco o más categorías no caben bajo el mapa: siguen en una página propia, una tarjeta por categoría
-        const tarjeta = (c) => `<div class="eq-panel eq-catcard"><h3>${e(c)}</h3><div class="eq-2 eq-2-int"><div><h4>Más atenciones</h4>${lista2(de(r.topAtCat, c), 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`)}</div><div><h4>Recurrencias (misma zona)</h4>${lista2(de(r.recCat, c), 'Sin recurrencias.', ([n, z, v]) => `<li><span>${e(n)} · ${e(z)}</span><b>${v}×</b></li>`)}</div></div></div>`;
+        const tarjeta = (c) => `<div class="eq-panel eq-catcard"><h3>${e(c)}</h3><div class="eq-2 eq-2-int"><div><h4>Más atenciones</h4>${lista2(de(r.topAtCat, c), 'Sin atenciones registradas.', ([n, v]) => `<li><span>${e(n)}</span><b>${v}</b></li>`)}</div><div><h4>Recurrencias (misma zona)</h4>${lista2(de(r.recCat, c), 'Sin recurrencias.', recFila)}</div></div></div>`;
         p2b = pagina('p-resumen p-equipo', `<h2>Atenciones y recurrencias por categoría</h2>${sub}<p class="kn-nota tit-nota">Los 4 jugadores con más atenciones y los 4 con más recurrencias (misma zona, 2 o más casos) de cada categoría.</p>${cats.map(tarjeta).join('')}`);
       }
     }

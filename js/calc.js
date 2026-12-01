@@ -367,13 +367,19 @@
     const porNom = (a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'es');
     r.topAt = Object.keys(at).map((id) => [(K.jugador(inf, id) || { nombre: '—' }).nombre, at[id]]).sort(porNom).slice(0, 5);
     // v1.9.30: los 4 con más atenciones de cada categoría (para los informes que reúnen más de una)
-    const porCatTop = (filas, tope) => { const m = {}; filas.forEach((f) => { (m[f.cat] = m[f.cat] || []).push(f.fila); }); return Object.keys(m).sort((a, b) => K.numCat(a) - K.numCat(b) || a.localeCompare(b, 'es')).map((cat) => ({ cat, top: m[cat].sort((a, b) => b[b.length - 1] - a[a.length - 1] || String(a[0]).localeCompare(String(b[0]), 'es')).slice(0, tope) })); };
-    r.topAtCat = porCatTop(Object.keys(at).map((id) => ({ cat: catDe(id) || 'Sin categoría', fila: [(K.jugador(inf, id) || { nombre: '—' }).nombre, at[id]] })), 4);
+    const porCatTop = (filas, tope) => { const m = {}; filas.forEach((f) => { (m[f.cat] = m[f.cat] || []).push(f); }); return Object.keys(m).sort((a, b) => K.numCat(a) - K.numCat(b) || a.localeCompare(b, 'es')).map((cat) => ({ cat, top: m[cat].sort((a, b) => (a.orden || 0) - (b.orden || 0) || b.n - a.n || String(a.fila[0]).localeCompare(String(b.fila[0]), 'es')).slice(0, tope).map((f) => f.fila) })); };
+    r.topAtCat = porCatTop(Object.keys(at).map((id) => ({ cat: catDe(id) || 'Sin categoría', n: at[id], fila: [(K.jugador(inf, id) || { nombre: '—' }).nombre, at[id]] })), 4);
     // recurrencias: mismo jugador y misma zona en 2 o más casos
+    // v1.9.32: recurrencias = mismo jugador y misma zona con 2 o más casos. Primero las de lesiones, después las de lesión + molestia y al final las de molestias.
     const rec = {};
-    casos.forEach((c) => (c.zonas || []).forEach((z) => { const k = c.jugadorId + '|' + z; rec[k] = (rec[k] || 0) + 1; }));
-    const recFilas = Object.keys(rec).filter((k) => rec[k] >= 2).map((k) => { const [jid, z] = k.split('|'); return { cat: catDe(jid) || 'Sin categoría', fila: [(K.jugador(inf, jid) || { nombre: '—' }).nombre, K.nombreZona(z), rec[k]] }; });
-    r.recurrentes = recFilas.map((x) => x.fila).sort((a, b) => b[2] - a[2] || String(a[0]).localeCompare(String(b[0]), 'es')).slice(0, 6);
+    casos.forEach((c) => (c.zonas || []).forEach((z) => { const k = c.jugadorId + '|' + z; (rec[k] = rec[k] || { L: 0, M: 0 })[c.tipo === 'lesion' ? 'L' : 'M']++; }));
+    const recFilas = Object.keys(rec).filter((k) => rec[k].L + rec[k].M >= 2).map((k) => {
+      const [jid, z] = k.split('|'), { L, M } = rec[k];
+      const tipo = L >= 2 ? [0, 'lesiones', L] : L === 1 ? [1, 'lesión y molestia', L + M] : [2, 'molestias', M];
+      return { cat: catDe(jid) || 'Sin categoría', orden: tipo[0], n: tipo[2], fila: [(K.jugador(inf, jid) || { nombre: '—' }).nombre, K.nombreZona(z), tipo[2], tipo[1]] };
+    });
+    const ordRec = (a, b) => a.orden - b.orden || b.fila[2] - a.fila[2] || String(a.fila[0]).localeCompare(String(b.fila[0]), 'es');
+    r.recurrentes = recFilas.slice().sort(ordRec).map((x) => x.fila).slice(0, 6);
     r.recCat = porCatTop(recFilas, 4);
     return r;
   };

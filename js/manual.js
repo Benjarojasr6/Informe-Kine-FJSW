@@ -143,6 +143,10 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.33', `<ul>
+      <li><b>Recurrencias (Zonas del cuerpo):</b> cada recurrencia dice si es de <b>lesiones</b>, de <b>lesión y molestia</b> o de <b>molestias</b>. Se priorizan las de lesiones; si no alcanzan a completar los 4 lugares, siguen las de lesión y molestia y después las de molestias.</li>
+      <li><b>Casos «sin dato» en el análisis:</b> arriba de la pestaña Informe hay una botonera <b>Con dato y sin dato / Solo con dato</b>. Con «Solo con dato» los gráficos de «Análisis de lesiones y molestias» (dónde ocurrió, tejido y terreno) no muestran las filas «Sin dato» y el informe avisa cuántos casos quedaron fuera. Parte en «Solo con dato». Se puede cambiar por año y no afecta a los totales.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.31', `<ul>
       <li><b>Zonas del cuerpo:</b> los nombres de «Zonas más frecuentes» se leen completos (ya no se cortan con «…»). En los informes que reúnen varias categorías (Sub 15-16, Sub 18-20 y Sub 15-20), «Jugadores con más atenciones» y «Recurrencias (misma zona, 2 o más casos)» salen separados por categoría, con los 4 primeros de cada una. Si son 5 o más categorías, siguen en una página propia.</li>
       <li><b>Seguimiento kinésico:</b> la tarjeta «Sesiones realizadas» queda centrada.</li>
