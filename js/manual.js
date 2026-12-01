@@ -148,7 +148,7 @@
       <li><b>Seguimiento kinésico:</b> la tarjeta «Sesiones realizadas» queda centrada.</li>
       <li><b>Uso del seguro:</b> las derivaciones al seguro sin motivo («Sin especificar») aparecen en Ajustes → «Datos por completar». Desde ahí eliges el motivo, abres la atención o las dejas «Sin especificar» (en el informe sigue saliendo así, pero deja de aparecer como pendiente).</li>
       <li><b>Textos:</b> la nota bajo «Análisis de lesiones y molestias» y la de «Tipos y zonas de lesión» cambian de redacción.</li>
-      <li><b>Jugadores sin foto:</b> en la ficha, en vez del círculo con las iniciales sale una silueta gris (en los dos formatos de ficha).</li>
+      <li><b>Jugadores sin foto:</b> en la ficha, en vez del círculo con las iniciales sale una silueta oscura de jugador (en los dos formatos de ficha).</li>
     </ul>`],
     ['Novedades de la versión 1.9.29', `<ul>
       <li><b>«Análisis de lesiones y molestias»:</b> la página cambia de nombre y, en el informe 2026, aclara junto al título «(molestias asociadas registradas desde agosto en adelante)». Los gráficos de <b>gravedad, dónde ocurrió y tipo de tejido</b> ahora separan las lesiones de las molestias: cada barra muestra «lesiones + molestias» con dos colores.</li>

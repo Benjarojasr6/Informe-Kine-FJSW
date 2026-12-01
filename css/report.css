@@ -705,9 +705,9 @@ mark.epi-rep { background: #fff200; color: #1f2937; padding: 0 3px; border-radiu
 .eq-catcard > h3 { margin-bottom: 6px; }
 .eq-2-int { gap: .2in; } .eq-2-int .eq-lista { font-size: 11px; gap: 4px; } .eq-2-int .eq-lista li { padding-bottom: 3px; }
 /* silueta de jugador sin foto */
-.f-foto:has(> .f-sil) { background: #d5dcd7; align-items: end; }
+.f-foto:has(> .f-sil) { background: linear-gradient(#dfe5e1, #c9d1cc); align-items: end; }
 .f-foto .f-sil { width: 100%; height: 100%; display: block; }
-.fc-sil { display: block; position: absolute; top: .08in; left: 50%; transform: translateX(-50%); height: 112%; width: auto; max-width: none; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); mask-image: linear-gradient(to bottom, #000 78%, transparent 100%); }
+.fc-sil { display: block; position: absolute; top: .12in; left: 50%; transform: translateX(-50%); height: 1.5in; width: auto; max-width: none; }
 .eq-mz .eq-mapa-fig .mapa-corporal { height: 2.9in; }
 .eq-cats { margin-top: -.02in; }
 .eq-cats > .eq-panel { margin-bottom: .1in; }
