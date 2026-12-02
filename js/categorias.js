@@ -229,19 +229,20 @@
       partidos, _invitados: invitados.length, _fichaCasos: fAll.casos, _fichaAtenciones: fAll.atenciones });
   };
   // Pone en la vista los textos del año del período (conclusiones, objetivos, cuerpo técnico y firma).
-  // v1.9.39: conclusiones y objetivos son de cada categoría. El informe combinado usa los de la categoría que se está viendo; el informe único, los de su categoría.
+  // v1.9.40: conclusiones y objetivos son de cada informe: uno por categoría (Sub 15, Sub 16…) y uno propio del combinado de cada grupo («comb»). Con fichas o resumen comparten el mismo texto.
   // Un informe que aún no tiene textos por categoría parte con el texto de siempre en cada una (así no se pierde nada) y desde ahí cada categoría es independiente.
-  K.catTexto = () => { const m = /^\d+(Res)?$/.test(String(K.ui.alcance || '')) ? parseInt(K.ui.alcance, 10) : 0; return m || K.ui.cat || null; };
+  K.catTexto = () => { if (!K.ui.cat) return null; const b = String(K.ui.alcance || 'comb').replace(/Res$/, ''); return /^\d+$/.test(b) ? Number(b) : 'comb'; };
+  K.catTextoNombre = () => { const k = K.catTexto(), g = K.grupoDe(K.ui.cat); return k === 'comb' ? 'informe combinado ' + (g ? g.nombre : '') : k ? 'Sub ' + k : ''; };
   K.textoCat = (host, anio, campo, cat) => {
     const T = K.textosAnio(host, anio), m = T[campo + 'Cat'];
     if (!cat) return T[campo] || '';
-    if (m && typeof m === 'object') return typeof m[cat] === 'string' ? m[cat] : '';
+    if (m && typeof m === 'object' && typeof m[cat] === 'string') return m[cat];
     return T[campo] || '';
   };
   K.textoCatEscribir = (host, anio, campo, cat, valor) => {
     const T = K.textosAnio(host, anio, true), k = campo + 'Cat';
     if (!cat) { T[campo] = valor; return; }
-    if (!T[k] || typeof T[k] !== 'object') { T[k] = {}; const g = K.grupoDe(cat); (g ? g.cats : [cat]).forEach((c) => { T[k][c] = T[campo] || ''; }); }
+    if (!T[k] || typeof T[k] !== 'object') { T[k] = {}; const g = K.grupoDe(K.ui.cat); (g ? g.cats : []).concat('comb').forEach((c) => { T[k][c] = T[campo] || ''; }); }
     T[k][cat] = valor;
   };
   const conTextos = (v, host, anio, cat) => {
@@ -257,7 +258,7 @@
     const res = /Res$/.test(String(a || '')); if (res) a = a.replace(/Res$/, '');
     const fin = (v) => (res ? Object.assign(v, { _sinFichas: true }) : v);
     const g = K.grupoDe(K.ui.cat);
-    if (!a || a === 'comb') return fin(conTextos(K.vistaPeriodo(inf, g ? g.cats : [K.ui.cat], per, true), inf, anio, K.ui.cat));
+    if (!a || a === 'comb') return fin(conTextos(K.vistaPeriodo(inf, g ? g.cats : [K.ui.cat], per, true), inf, anio, 'comb'));
     const c = Number(a);
     return fin(Object.assign(conTextos(K.vistaPeriodo(inf, [c], per, false), inf, anio, c), { nombre: 'Sub ' + c, categorias: 'Sub ' + c, manuales: [], _unico: true }));
   };

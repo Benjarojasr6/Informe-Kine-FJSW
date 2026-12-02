@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.39';
+  K.version = '1.9.40';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -364,7 +364,7 @@
     const plano = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
     ['conclusiones', 'objetivos', 'conclusionesTodas', 'objetivosTodas', 'firmante', 'firmanteTodas', 'pieTodas'].forEach((c) => { if (inf[c] !== undefined && typeof inf[c] !== 'string') inf[c] = str(inf[c]); });
     // v1.9.39: conclusiones y objetivos por categoría: { '15': 'texto', '16': 'texto' }
-    const mapaCat = (v) => { if (!plano(v)) return undefined; const o = {}; Object.keys(v).forEach((k) => { if (/^\d{1,2}$/.test(k)) o[k] = str(v[k]); }); return o; };
+    const mapaCat = (v) => { if (!plano(v)) return undefined; const o = {}; Object.keys(v).forEach((k) => { if (/^(\d{1,2}|comb)$/.test(k)) o[k] = str(v[k]); }); return o; };
     ['conclusionesCat', 'objetivosCat'].forEach((c) => { if (inf[c] !== undefined) { const o = mapaCat(inf[c]); if (o) inf[c] = o; else delete inf[c]; } });
     ['atencionesPartidos', 'regLesionados', 'lesActuales'].forEach((c) => { if (inf[c] !== undefined && typeof inf[c] !== 'boolean') delete inf[c]; });
     // v1.8.0: qué páginas incluye el informe (botones on/off): { epi: true, fichas: false, … }; solo booleanos

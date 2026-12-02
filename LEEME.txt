@@ -1,7 +1,7 @@
-Informe Kinésico SW · versión 1.9.39 (acumulativa desde la 1.9.21)
+Informe Kinésico SW · versión 1.9.40 (acumulativa desde la 1.9.21)
 
-Qué trae la 1.9.39
-- «Textos del informe» (Conclusiones y objetivos) ahora es propio de cada categoría (Sub 15, 16, 18 y 20): lo que escribes en una no aparece en la otra. Lo que ya estaba escrito quedó copiado en cada categoría del grupo y desde ahí se edita por separado. El informe general Sub 15 a 20 sigue con su propio texto.
+Qué trae la 1.9.40
+- «Textos del informe» (Conclusiones y objetivos) es propio de cada informe: Sub 15, Sub 16, Sub 18, Sub 20 y el informe combinado de cada grupo (Sub 15-16 y Sub 18-20). Lo que escribes o borras en uno no cambia los otros; «con fichas» y «resumen» comparten el texto. Lo que ya estaba escrito quedó copiado en cada uno y desde ahí se edita por separado. El informe general Sub 15 a 20 sigue con su propio texto.
 - Informe combinado (Sub 15-16 y Sub 18-20) y cada informe único (Sub 15, 16, 18 y 20): ahora también «con fichas» o «resumen sin fichas», en «Descargar PDF» y en el selector de informe, como el informe general.
 - Pestaña Informe → «Descargar PDF» → «Solo fichas individuales»: un PDF por categoría (Sub 15, 16, 18 y 20) con una portada («Fichas individuales», categoría y año) y las fichas de sus jugadores. La portada no lleva número y la página 1 es el primer jugador.
 - El año va en el pie de las fichas de ese PDF («… · 2026»); en la portada va en letra más chica que la categoría.
