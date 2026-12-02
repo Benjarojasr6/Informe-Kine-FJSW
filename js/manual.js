@@ -143,6 +143,10 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.39', `<ul>
+      <li><b>Conclusiones y objetivos por categoría:</b> en la pestaña Informe, «Textos del informe» ahora es propio de la categoría que estás viendo (Sub 15, Sub 16, Sub 18 o Sub 20): lo que escribes en una ya no aparece en la otra. El informe combinado usa el texto de la categoría que estás viendo, y el informe único, el de su categoría. Lo que ya estaba escrito quedó copiado en cada categoría del grupo, y desde ahí cada una se edita por separado. El informe general Sub 15 a 20 sigue con su propio texto.</li>
+      <li><b>Con fichas o resumen sin fichas, para cada informe:</b> además del informe general, ahora el <b>informe combinado</b> (Sub 15-16 y Sub 18-20) y cada <b>informe único</b> (Sub 15, 16, 18 y 20) se pueden descargar y ver «con fichas» o «resumen sin fichas». Está en «Descargar PDF» y en el selector de informe de arriba.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.38', `<ul>
       <li><b>Portada de las fichas individuales:</b> el PDF «Solo fichas individuales» parte con una portada que dice <b>Fichas individuales</b>, la <b>categoría</b> y el <b>año</b> (en letra más chica que la categoría). La portada no lleva número: la página 1 es el primer jugador.</li>
       <li><b>El año en cada ficha:</b> el pie de las fichas de ese PDF lleva el año («… · 2026»). Va solo abajo, no en la cabecera.</li>

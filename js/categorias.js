@@ -229,30 +229,49 @@
       partidos, _invitados: invitados.length, _fichaCasos: fAll.casos, _fichaAtenciones: fAll.atenciones });
   };
   // Pone en la vista los textos del año del período (conclusiones, objetivos, cuerpo técnico y firma).
-  const conTextos = (v, host, anio) => {
+  // v1.9.39: conclusiones y objetivos son de cada categoría. El informe combinado usa los de la categoría que se está viendo; el informe único, los de su categoría.
+  // Un informe que aún no tiene textos por categoría parte con el texto de siempre en cada una (así no se pierde nada) y desde ahí cada categoría es independiente.
+  K.catTexto = () => { const m = /^\d+(Res)?$/.test(String(K.ui.alcance || '')) ? parseInt(K.ui.alcance, 10) : 0; return m || K.ui.cat || null; };
+  K.textoCat = (host, anio, campo, cat) => {
+    const T = K.textosAnio(host, anio), m = T[campo + 'Cat'];
+    if (!cat) return T[campo] || '';
+    if (m && typeof m === 'object') return typeof m[cat] === 'string' ? m[cat] : '';
+    return T[campo] || '';
+  };
+  K.textoCatEscribir = (host, anio, campo, cat, valor) => {
+    const T = K.textosAnio(host, anio, true), k = campo + 'Cat';
+    if (!cat) { T[campo] = valor; return; }
+    if (!T[k] || typeof T[k] !== 'object') { T[k] = {}; const g = K.grupoDe(cat); (g ? g.cats : [cat]).forEach((c) => { T[k][c] = T[campo] || ''; }); }
+    T[k][cat] = valor;
+  };
+  const conTextos = (v, host, anio, cat) => {
     const T = K.textosAnio(host, anio);
-    return Object.assign(v, { conclusiones: T.conclusiones || '', objetivos: T.objetivos || '', staff: T.staff || [], firmante: T.firmante, atencionesPartidos: K.atencionesPartidos(host, anio), regLesionados: K.opcInforme(host, anio, 'regLesionados'), lesActuales: K.opcInforme(host, anio, 'lesActuales'), bloques: K.bloquesAnio(host, anio), _anio: anio });
+    return Object.assign(v, { conclusiones: K.textoCat(host, anio, 'conclusiones', cat), objetivos: K.textoCat(host, anio, 'objetivos', cat), staff: T.staff || [], firmante: T.firmante, atencionesPartidos: K.atencionesPartidos(host, anio), regLesionados: K.opcInforme(host, anio, 'regLesionados'), lesActuales: K.opcInforme(host, anio, 'lesActuales'), bloques: K.bloquesAnio(host, anio), _anio: anio });
   };
   K.informeVista = (inf, per) => {
     per = per || K.resolverPeriodo(K.state.periodo);
-    const a = K.ui.alcance, anio = K.anioDePeriodo(per);
+    let a = K.ui.alcance; const anio = K.anioDePeriodo(per);
     if (K.ui.cat && (a === 'todas' || a === 'todasRes')) return Object.assign(K.informeTodas(per), a === 'todasRes' ? { _sinFichas: true } : {}); // “todasRes” = mismo informe general, sin las fichas individuales
     if (!K.ui.cat) return conTextos(Object.assign({}, inf), inf, anio);
+    // v1.9.39: «combRes» y «15Res» = el informe combinado / único de esa categoría, sin las fichas individuales (como el general)
+    const res = /Res$/.test(String(a || '')); if (res) a = a.replace(/Res$/, '');
+    const fin = (v) => (res ? Object.assign(v, { _sinFichas: true }) : v);
     const g = K.grupoDe(K.ui.cat);
-    if (!a || a === 'comb') return conTextos(K.vistaPeriodo(inf, g ? g.cats : [K.ui.cat], per, true), inf, anio);
+    if (!a || a === 'comb') return fin(conTextos(K.vistaPeriodo(inf, g ? g.cats : [K.ui.cat], per, true), inf, anio, K.ui.cat));
     const c = Number(a);
-    return Object.assign(conTextos(K.vistaPeriodo(inf, [c], per, false), inf, anio), { nombre: 'Sub ' + c, categorias: 'Sub ' + c, manuales: [], _unico: true });
+    return fin(Object.assign(conTextos(K.vistaPeriodo(inf, [c], per, false), inf, anio, c), { nombre: 'Sub ' + c, categorias: 'Sub ' + c, manuales: [], _unico: true }));
   };
   K.selectorAlcance = () => {
     const g = K.grupoDe(K.ui.cat); if (!g) return '';
-    const ops = [['comb', 'Informe combinado ' + g.nombre]].concat(g.cats.map((c) => [String(c), 'Informe único Sub ' + c]), [['todas', 'Informe general Sub 15 a Sub 20 · con fichas de cada jugador'], ['todasRes', 'Informe general Sub 15 a Sub 20 · resumen sin fichas']]);
+    const ops = [['comb', 'Informe combinado ' + g.nombre + ' · con fichas'], ['combRes', 'Informe combinado ' + g.nombre + ' · resumen sin fichas']].concat(...g.cats.map((c) => [[String(c), 'Informe único Sub ' + c + ' · con fichas'], [c + 'Res', 'Informe único Sub ' + c + ' · resumen sin fichas']]), [['todas', 'Informe general Sub 15 a Sub 20 · con fichas de cada jugador'], ['todasRes', 'Informe general Sub 15 a Sub 20 · resumen sin fichas']]);
     return `<select data-acc-change="alcance" style="width:auto;min-width:200px" aria-label="Alcance del informe">${K.opts(ops, K.ui.alcance || 'comb')}</select>`;
   };
   // Qué informe se está viendo (siempre visible, para no confundir combinado con único).
   K.vistaTexto = () => {
     const g = K.grupoDe(K.ui.cat); if (!g) return '';
     const a = K.ui.alcance || 'comb';
-    return a === 'comb' ? `Informe combinado ${g.nombre}` : a === 'todas' ? 'Informe general Sub 15 a Sub 20 (con fichas)' : a === 'todasRes' ? 'Informe general Sub 15 a Sub 20 (resumen sin fichas)' : `Informe solo Sub ${a}`;
+    const sf = /Res$/.test(a) && a !== 'todasRes' ? ' (resumen sin fichas)' : '', b = a.replace(/Res$/, '');
+    return a === 'todas' ? 'Informe general Sub 15 a Sub 20 (con fichas)' : a === 'todasRes' ? 'Informe general Sub 15 a Sub 20 (resumen sin fichas)' : b === 'comb' ? `Informe combinado ${g.nombre}${sf}` : `Informe solo Sub ${b}${sf}`;
   };
   K.elegirVista = (cat, alc) => {
     const g = K.grupoDe(cat);
@@ -261,10 +280,10 @@
     K.render(); window.scrollTo(0, 0);
   };
   // Cuerpo técnico: debe elegir explícitamente qué informe ve.
-  K.opcionesVista = () => K.GRUPOS.map((g) => ({ g, ops: g.cats.map((c) => [`${c}|${c}`, `Solo Sub ${c}`]).concat([[`${g.cats[0]}|comb`, `Combinado ${g.nombre}`]]) })).concat([{ g: { nombre: 'Todas las categorías' }, ops: [['16|todas', 'General Sub 15 a Sub 20 · con fichas'], ['16|todasRes', 'General Sub 15 a Sub 20 · resumen sin fichas']] }]);
+  K.opcionesVista = () => K.GRUPOS.map((g) => ({ g, ops: [].concat(...g.cats.map((c) => [[`${c}|${c}`, `Solo Sub ${c}`], [`${c}|${c}Res`, `Solo Sub ${c} · resumen sin fichas`]])).concat([[`${g.cats[0]}|comb`, `Combinado ${g.nombre}`], [`${g.cats[0]}|combRes`, `Combinado ${g.nombre} · resumen sin fichas`]]) })).concat([{ g: { nombre: 'Todas las categorías' }, ops: [['16|todas', 'General Sub 15 a Sub 20 · con fichas'], ['16|todasRes', 'General Sub 15 a Sub 20 · resumen sin fichas']] }]);
   K.selectorVista = () => {
     const g0 = K.grupoDe(K.ui.cat), al = K.ui.alcance || 'comb';
-    const actual = g0 ? (al === 'comb' ? `${g0.cats[0]}|comb` : al === 'todas' ? '16|todas' : al === 'todasRes' ? '16|todasRes' : `${al}|${al}`) : '';
+    const actual = g0 ? (al === 'comb' || al === 'combRes' ? `${g0.cats[0]}|${al}` : al === 'todas' ? '16|todas' : al === 'todasRes' ? '16|todasRes' : `${parseInt(al, 10)}|${al}`) : '';
     return `<select class="sel-cat" data-vista-sel aria-label="Elegir informe"><option value=""${actual ? '' : ' selected'}>Elegir informe…</option>
       ${K.opcionesVista().map(({ g, ops }) => `<optgroup label="${e(g.nombre)}">${ops.map(([v, t]) => `<option value="${v}"${v === actual ? ' selected' : ''}>${e(t)}</option>`).join('')}</optgroup>`).join('')}</select>`;
   };

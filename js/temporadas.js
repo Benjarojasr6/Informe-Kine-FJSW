@@ -203,7 +203,7 @@
 
   /* ---------- Textos por año ---------- */
   // “Vivos” = los de siempre en el informe (pertenecen a inf.anioTexto); los otros años viven en inf.anios[año].
-  K.CAMPOS_ANIO = ['conclusiones', 'objetivos', 'conclusionesTodas', 'objetivosTodas', 'firmante', 'firmanteTodas', 'staff', 'atencionesPartidos', 'regLesionados', 'lesActuales', 'bloques'];
+  K.CAMPOS_ANIO = ['conclusiones', 'objetivos', 'conclusionesCat', 'objetivosCat', 'conclusionesTodas', 'objetivosTodas', 'firmante', 'firmanteTodas', 'staff', 'atencionesPartidos', 'regLesionados', 'lesActuales', 'bloques'];
   // “Incluir los datos de partidos en el informe general” (atencionesPartidos, true/false por año): sin valor guardado, apagada hasta el 2026 y encendida desde el 2027.
   K.ATEN_PARTIDOS_DESDE = 2027;
   // v1.7.0: “Incluir el registro de lesionados / los lesionados actuales en el informe” (true/false por año; sin valor guardado = incluidos)
@@ -231,6 +231,7 @@
     (inf.jugadores || []).forEach((j) => { if (!j.anioTexto) j.anioTexto = viejo; }); // cada jugador conserva el año de sus comentarios
     const previo = inf.anios[anio]; // si ya había algo archivado de ese año, vuelve a ser lo vivo
     VACIAR.forEach((c) => { inf[c] = previo && typeof previo[c] === 'string' ? previo[c] : ''; });
+    ['conclusionesCat', 'objetivosCat'].forEach((c) => { if (previo && previo[c] && typeof previo[c] === 'object') inf[c] = clon(previo[c]); else delete inf[c]; }); // v1.9.39: los textos por categoría también son de cada año
     if (typeof (previo && previo.atencionesPartidos) === 'boolean') inf.atencionesPartidos = previo.atencionesPartidos; else delete inf.atencionesPartidos; // la casilla es de cada año
     ['regLesionados', 'lesActuales'].forEach((c) => { if (typeof (previo && previo[c]) === 'boolean') inf[c] = previo[c]; else delete inf[c]; });
     if (previo && previo.bloques && typeof previo.bloques === 'object') inf.bloques = clon(previo.bloques); else delete inf.bloques; // los botones on/off del informe son de cada año
