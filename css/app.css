@@ -1491,3 +1491,9 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .kc-ley u.hoyl { width: 14px; height: 12px; border-radius: 3px; background: var(--verde); }
 /* v1.9.42: las pestañas de Kine se acomodan en dos filas en celular (antes la última quedaba cortada) */
 .kine-secs { flex-wrap: wrap; overflow-x: visible; }
+/* v1.9.42: Hoy → dos botones grandes (lesión / molestia) y tres botones de acción debajo */
+.hoy-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+.hoy-dos .hoy-grande { min-height: 76px; font-size: 18px; flex-direction: column; gap: 4px; padding: 8px 6px; text-align: center; line-height: 1.15; }
+@media (min-width: 600px) { .hoy-dos .hoy-grande { flex-direction: row; font-size: 20px; gap: 12px; } }
+.hoy-rapidos .btn { min-height: 56px; }
+.hoy-rapidos .btn.sec { font-weight: 700; }

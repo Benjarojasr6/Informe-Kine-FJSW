@@ -143,6 +143,12 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.44', `<ul>
+      <li><b>Hoy:</b> los tres botones de abajo (Nueva activación del seguro, Registrar atención y Atención varios jugadores) tienen el estilo de borde verde de siempre, y el ícono de «Registrar molestia» es de una sola tinta (blanco), sin color.</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.43', `<ul>
+      <li><b>Hoy rediseñado:</b> arriba dos botones grandes, <b>Registrar lesión</b> y <b>Registrar molestia</b>. Debajo, tres botones: <b>Nueva activación del seguro</b>, <b>Registrar atención</b> y <b>Atención varios jugadores</b>.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.42', `<ul>
       <li><b>Datos obligatorios:</b> una lesión o molestia nueva no se guarda sin zona del cuerpo; una lesión nueva tampoco sin tejido, dónde ocurrió y terreno. El campo que falta se marca en rojo y la ventana te lleva hasta él. El partido necesita fecha y la activación del seguro también.</li>
       <li><b>Atenciones:</b> toda atención debe dejar al menos una intervención. Si solo evaluaste o no se hizo nada, usa las nuevas opciones <b>«Solo evaluación»</b> y <b>«Sin intervención»</b> (no cuentan como intervención en los totales). Si guardas una atención igual a otra del mismo jugador y día, la app avisa; si es correcta (por ejemplo, un vendaje en la cancha y otro en el entretiempo), toca Guardar otra vez.</li>
