@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.40';
+  K.version = '1.9.42';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -95,11 +95,14 @@
     { id: 'sangrado', nombre: 'Manejo de sangrado', icono: 'svg:gota', intervencion: true },
     { id: 'evalcancha', nombre: 'Evaluación en cancha', icono: 'svg:atenciones', intervencion: true },
     { id: 'ortopedia', nombre: 'Ortopedia', icono: 'svg:muleta', intervencion: true },
-    { id: 'inmov', nombre: 'Inmovilización', icono: 'svg:hueso', intervencion: true }
+    { id: 'inmov', nombre: 'Inmovilización', icono: 'svg:hueso', intervencion: true },
+    // v1.9.42: para que una atención nunca quede vacía; no cuentan como intervención en los totales
+    { id: 'soloeval', nombre: 'Solo evaluación', icono: 'svg:atenciones', intervencion: false, sinIndicador: true },
+    { id: 'sinint', nombre: 'Sin intervención', icono: 'svg:atenciones', intervencion: false, sinIndicador: true }
   ];
   // v1.9.6: motivo de cada derivación al seguro (una por unidad de «Derivaciones al seguro» en la atención)
   K.MOTIVOS_SEGURO = [['urgencia', 'Urgencia'], ['continuidad', 'Control de continuidad'], ['examen', 'Examen'], ['procedimiento', 'Procedimiento'], ['otro', 'Otro motivo']];
-  K.TRAT_NUEVOS = ['carga', 'farmaco', 'deriv', 'sangrado', 'ortopedia', 'inmov', 'evalcancha'];
+  K.TRAT_NUEVOS = ['carga', 'farmaco', 'deriv', 'sangrado', 'ortopedia', 'inmov', 'evalcancha', 'soloeval', 'sinint'];
   K.INDICADORES_GENERALES = [
     { id: 'i-lesiones', nombre: 'Total de lesiones', fuente: 'lesiones', icono: 'svg:lesion' },
     { id: 'i-molestias', nombre: 'Total de molestias', fuente: 'molestias', icono: 'svg:molestia' },
@@ -186,7 +189,7 @@
     K.TRATAMIENTOS_BASE.forEach(() => {});
     inf.indicadores = K.INDICADORES_GENERALES.map((i) => Object.assign({ grupo: 'general', visible: true }, i)).concat(
       K.TRATAMIENTOS_BASE.map((t) => ({
-        id: 'i-t-' + t.id, nombre: t.nombre, fuente: 'trat:' + t.id, icono: t.icono, grupo: 'tratamiento', visible: true
+        id: 'i-t-' + t.id, nombre: t.nombre, fuente: 'trat:' + t.id, icono: t.icono, grupo: 'tratamiento', visible: !t.sinIndicador
       }))
     );
     if (o.conCalendario) {
@@ -560,6 +563,7 @@
     if (typeof st.ultimoRespaldo !== 'string' || !FECHA_OK.test(st.ultimoRespaldo)) st.ultimoRespaldo = null;
     if (st.fuente && !(K.FUENTES || []).some((f) => f.id === st.fuente)) delete st.fuente;
     if (st.fichaFormato !== undefined && st.fichaFormato !== 'clasica' && st.fichaFormato !== 'nueva') delete st.fichaFormato;
+    if (K.sanearFoco) K.sanearFoco(st);
     if (st.packIconos && !(K.PACKS || []).some((p) => p[0] === st.packIconos)) delete st.packIconos;
     // íconos propios: { estilo: [ { id, nombre, data } ] }; en <img> una imagen (incluso SVG) no puede ejecutar código
     if (st.iconosPropios && typeof st.iconosPropios === 'object' && !Array.isArray(st.iconosPropios)) {
@@ -632,7 +636,7 @@
       K.state = d.estado;
       K.state.periodo = ant.periodo;
       if (!K.state.informes.some((i) => i.id === K.state.activo)) K.state.activo = K.state.informes[0].id;
-      ['packIconos', 'iconosPropios', 'fuente', 'fichaFormato'].forEach((k) => { if (K.state[k] === undefined && ant[k] !== undefined) K.state[k] = ant[k]; });
+      ['packIconos', 'iconosPropios', 'fuente', 'fichaFormato', 'foco'].forEach((k) => { if (K.state[k] === undefined && ant[k] !== undefined) K.state[k] = ant[k]; });
       K.state.ultimoRespaldo = K.state.ultimoRespaldo || ant.ultimoRespaldo || null;
       K.state.informes.forEach((i) => res.reemplazados.push(i.nombre));
     } else {

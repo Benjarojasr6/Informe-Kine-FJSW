@@ -185,8 +185,9 @@
     obj(2, `<< /Type /Pages /Count ${n} /Kids [${paginas.map((_, i) => `${3 + 3 * i} 0 R`).join(' ')}] >>`);
     paginas.forEach((p, i) => {
       const pg = 3 + 3 * i, ct = pg + 1, im = pg + 2;
-      obj(pg, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`);
-      const flujo = 'q 612 0 0 792 0 0 cm /Im0 Do Q';
+      const mw = p.pw || 612, mh = p.ph || 792;
+      obj(pg, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${mw} ${mh}] /Resources << /XObject << /Im0 ${im} 0 R >> >> /Contents ${ct} 0 R >>`);
+      const flujo = `q ${mw} 0 0 ${mh} 0 0 cm /Im0 Do Q`;
       obj(ct, `<< /Length ${flujo.length} >>\nstream\n${flujo}\nendstream`);
       offs[im] = largo;
       emitir(`${im} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpg.length} >>\nstream\n`);
@@ -280,16 +281,18 @@
     limpiarCache() { cache.css = null; },
     modo() { return modoSVG(); },
     // Páginas ya diseñadas en tamaño carta (cada texto HTML es una <section class="pagina">).
-    paginas(htmls, titulo) {
+    // tam (opcional): { w, h } en px de CSS para páginas que no son carta vertical (p. ej. 1440 × 810 horizontal).
+    paginas(htmls, titulo, tam) {
+      const PW = tam && tam.w ? tam.w : LW, PH = tam && tam.h ? tam.h : LH;
       return generar(titulo, async () => {
         const css = await cssEmbebido(), out = [], modo = await modoSVG();
         for (let i = 0; i < htmls.length; i++) {
           if (cancelado) return out;
           progreso(`Página ${i + 1} de ${htmls.length}`, i / htmls.length);
           const body = analizar(htmls[i]); await incrustarImagenes(body);
-          const [c, ctx] = nuevoLienzo(LW, LH);
-          await dibujar(ctx, svgURL(css, aXHTML(body.firstElementChild), LW, LH, ESCALA, 0, '', modo), 0, 0, c.width, c.height);
-          out.push({ jpg: await aJPEG(c), w: c.width, h: c.height });
+          const [c, ctx] = nuevoLienzo(PW, PH);
+          await dibujar(ctx, svgURL(css, aXHTML(body.firstElementChild), PW, PH, ESCALA, 0, '', modo), 0, 0, c.width, c.height);
+          out.push({ jpg: await aJPEG(c), w: c.width, h: c.height, pw: Math.round(PW * 0.75 * 100) / 100, ph: Math.round(PH * 0.75 * 100) / 100 });
           c.width = c.height = 1; await pausa(0);
         }
         return out;

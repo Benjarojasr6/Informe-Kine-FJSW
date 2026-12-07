@@ -9,6 +9,8 @@
     // v1.6.1: ya no existen la evolución (SOAP) ni los tests y criterios de retorno: se borran si vienen de un respaldo anterior
     inf.atenciones.forEach((a) => { if (a && typeof a === 'object') delete a.soap; });
     inf.casos.forEach((c) => { if (c && typeof c === 'object') { delete c.tests; delete c.criterios; } });
+    // v1.9.42: «Josefa Robert V. Benjamín Rojas R.» pasa a llevar un separador entre las dos firmas (vista «todas»)
+    if (typeof inf.firmanteTodas === 'string' && /V\.\s+Benjam/.test(inf.firmanteTodas) && !inf.firmanteTodas.includes('·')) inf.firmanteTodas = inf.firmanteTodas.replace(/(V\.)\s+(Benjam)/, '$1 · $2');
     if (!Array.isArray(inf.plantillas)) inf.plantillas = []; // plantillas de intervenciones (v1.6, uso diario)
     if (K.conmocion) K.conmocion.normalizarInforme(inf); // conmoción cerebral (v1.6): deja válidos scat5, conmocion y rtpConmocion si existen
     if (K.torneos) K.torneos.normalizar(inf); // torneos como ficha propia (v1.6): deja válidos los campos y enlaza los partidos que solo tenían el texto del torneo
@@ -20,7 +22,7 @@
     // Intervenciones nuevas (manejo de carga, farmacología, derivación externa, sangrado, ortopedia, inmovilización)
     K.TRATAMIENTOS_BASE.filter((t) => K.TRAT_NUEVOS.includes(t.id)).forEach((t) => {
       if (!inf.tratamientos.some((x) => x.id === t.id)) inf.tratamientos.push(Object.assign({}, t));
-      if (!inf.indicadores.some((i) => i.fuente === 'trat:' + t.id)) inf.indicadores.push({ id: 'i-t-' + t.id, nombre: t.nombre, fuente: 'trat:' + t.id, icono: t.icono, grupo: 'tratamiento', visible: true });
+      if (!inf.indicadores.some((i) => i.fuente === 'trat:' + t.id)) inf.indicadores.push({ id: 'i-t-' + t.id, nombre: t.nombre, fuente: 'trat:' + t.id, icono: t.icono, grupo: 'tratamiento', visible: !t.sinIndicador });
     });
     // v1.9.4: indicador «Total de procedimientos» en los informes que no lo tenían (queda después de «Total de exámenes»)
     if (!inf.indicadores.some((i) => i.fuente === 'procedimientos')) {

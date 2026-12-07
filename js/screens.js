@@ -40,7 +40,7 @@
       <div class="card">
         <div class="fila wrap gap">
           ${ed ? K.selectorAlcance() : ''}
-          <select data-acc-change="tipoPeriodo" style="width:auto;min-width:150px">${K.opts(K.TIPOS_PERIODO, p.tipo)}</select>
+          <select data-acc-change="tipoPeriodo" aria-label="Período del informe" style="width:auto;min-width:150px">${K.opts(K.TIPOS_PERIODO, p.tipo)}</select>
           <input type="number" inputmode="numeric" style="width:92px" value="${e(p.anio)}" data-acc-change="anio" aria-label="Año">
           ${p.tipo === 'libre' ? `<input type="date" style="width:auto" value="${e(p.desde || '')}" data-acc-change="desde"><span class="suave">a</span><input type="date" style="width:auto" value="${e(p.hasta || '')}" data-acc-change="hasta">` : ''}
         </div>
@@ -60,6 +60,8 @@
         <h3 style="margin:14px 0 4px">Solo fichas individuales</h3><p class="sub" style="margin:0 0 8px">Un PDF por categoría con únicamente las fichas de sus jugadores. La numeración de páginas parte en 1 con el primer jugador.</p>
         <div class="pdf-opc">${K.GRUPOS.map((g) => g.cats).reduce((x, y) => x.concat(y), []).map((c) => `<button class="btn sec" data-acc="pdfFichas" data-fcat="${c}">${K.uiIco('pdf', 18)} <span>Fichas Sub ${c}<small>Solo las fichas de la Sub ${c}</small></span></button>`).join('')}</div>
         <p class="suave" style="margin:8px 0 0">El informe de partidos (por jornada, por categoría o general) se descarga en la pestaña <b>Partidos</b>.</p></div>
+      ${ed && K.pFoco ? `<div class="card"><h2>Jugadores foco ${e(K.anioVista())}</h2><p class="sub">PDF anual en formato horizontal: portada, lectura del año, fichas de los jugadores con más lesiones y de los de molestias musculares recurrentes. Tú eliges los jugadores; la app solo sugiere.</p>
+        <div class="fila gap wrap"><button class="btn sec" data-acc="abrirFoco">${K.uiIco('pdf', 18)} Abrir Jugadores foco</button><button class="btn" data-acc="focoPdf">${K.uiIco('pdf', 18)} Descargar PDF</button></div></div>` : ''}
       ${ed && sinFecha ? `<div class="aviso">${sinFecha} partido(s) no tienen fecha: solo se cuentan en el año ${e(K.anioTexto(inf0))}. Asígnales fecha en <b>Partidos</b> para que semestres, trimestres y otros años se calculen bien.</div>` : ''}
       <div class="card">
         <div class="fila sb"><h2 style="margin:0">Totales del período</h2>${inf._unico || !ed ? '' : `<button class="btn sec chico" data-acc="ajusteManual">${K.uiIco('mas', 16)} Ajuste manual</button>`}</div>
@@ -209,7 +211,7 @@
       cuerpo: `
         <div class="fila gap" style="margin-bottom:12px"><span class="avatar" style="width:64px;height:64px" data-prev>${foto ? `<img src="${foto}" alt="">` : e(iniciales(rec ? rec.nombre : '+'))}</span>
           <div><label class="btn sec chico" style="cursor:pointer">${K.uiIco('camara', 16)} Subir foto<input type="file" accept="image/*" hidden data-foto></label>
-          <button type="button" class="btn sec chico${foto ? '' : ' oculto'}" data-editfoto>Editar foto</button> <button type="button" class="btn ghost chico" data-sinfoto>Quitar</button><div class="suave">${K.rol === 'admin' ? 'Se guarda en la nube y la ve el otro kinesiólogo.' : 'Se guarda solo en este dispositivo.'}</div></div></div>
+          <button type="button" class="btn sec chico${foto ? '' : ' oculto'}" data-editfoto>Editar foto</button> <button type="button" class="btn ghost chico${foto ? '' : ' oculto'}" data-sinfoto>Quitar</button><div class="suave">${K.rol === 'admin' ? 'Se guarda en la nube y la ve el otro kinesiólogo.' : 'Se guarda solo en este dispositivo.'}</div></div></div>
         ${viejo ? '<div class="aviso">Este jugador se guardó con el nombre en un solo campo. Completa sus <b>apellidos</b> cuando puedas (por ahora no es obligatorio).</div>' : ''}
         <label class="campo"><span>Nombres</span><input type="text" name="nombres" value="${e(nombresVal)}" autocomplete="off" placeholder="Ej. Juan Carlos"></label>
         <div class="grid2">
@@ -254,6 +256,14 @@
             if (rec && nPropia && gi && !gi.cats.includes(nPropia) && K.grupoDe(nPropia) && rec.categoria !== propia) {
               K.aviso(`Sub ${nPropia} es del informe ${K.grupoDe(nPropia).nombre}: usa “Cambiar de categoría” en su ficha. Si solo juega ahí a veces, deja su categoría y marca “Sub ${nPropia}” en “También juega en”.`, true); return false;
             }
+            // v1.9.42: un jugador nuevo puede guardarse sin año de nacimiento, posición o pierna, pero pide confirmar 3 veces y queda con la etiqueta «faltan datos»
+            if (!rec) {
+              const falt = [!d.nacimiento && 'año de nacimiento', !String(d.posicion || '').trim() && 'posición', !d.pierna && 'pierna dominante'].filter(Boolean);
+              if (falt.length) {
+                hoja._sinDatos = (hoja._sinDatos || 0) + 1;
+                if (hoja._sinDatos < 3) { K.aviso(`Faltan: ${falt.join(', ')}. Si igual quieres guardarlo, toca Guardar otra vez (${hoja._sinDatos} de 3)`, true); return false; }
+              } else hoja._sinDatos = 0;
+            }
             const ingNuevo = String(d.ingreso || '').trim();
             if (ingNuevo && !fechaOk(ingNuevo)) { K.aviso('Revisa el año de la fecha de ingreso', true); return false; }
             if (ingNuevo && rec && /^\d{4}-\d{2}-\d{2}$/.test(rec.salida || '') && ingNuevo > rec.salida) { K.aviso('La fecha de ingreso es posterior a su fecha de salida (' + K.fechaCorta(rec.salida) + ')', true); return false; }
@@ -294,7 +304,7 @@
           try { const url = await K.fotoADataURL(f, 900); K.editarFoto(url, (nueva) => { foto = nueva; ponerFoto(); }); } catch (x) { K.aviso('No se pudo leer la imagen', true); }
         });
         const bEdit = hoja.querySelector('[data-editfoto]');
-        function ponerFoto() { prev.innerHTML = foto ? `<img src="${foto}" alt="">` : ''; if (!foto) prev.textContent = iniciales(hoja.querySelector('[name=nombre]').value || '+'); bEdit.classList.toggle('oculto', !foto); }
+        function ponerFoto() { prev.innerHTML = foto ? `<img src="${foto}" alt="">` : ''; if (!foto) prev.textContent = iniciales(hoja.querySelector('[name=nombre]').value || '+'); bEdit.classList.toggle('oculto', !foto); const bQ = hoja.querySelector('[data-sinfoto]'); if (bQ) bQ.classList.toggle('oculto', !foto); }
         bEdit.addEventListener('click', () => { if (foto) K.editarFoto(foto, (nueva) => { foto = nueva; ponerFoto(); }); });
         hoja.querySelector('[data-sinfoto]').addEventListener('click', () => { foto = ''; ponerFoto(); });
       }
@@ -442,15 +452,15 @@
     return `
       <div class="titulo-vista"><h1>Jugadores <span class="suave" style="font-family:Inter;font-size:15px;font-weight:400">${K.ui.cat ? 'Sub ' + K.ui.cat + ' · ' : ''}(${K.jugadoresCat(inf).length})</span></h1><div class="fila gap"><button class="btn sec" data-acc="pegarLista">Pegar lista</button><button class="btn" data-acc="nuevoJugador">${K.uiIco('mas', 18)} Agregar</button></div></div>
       <div style="margin-bottom:10px">${pestanas}</div>
-      <div class="fila gap wrap" style="margin-bottom:10px"><button type="button" class="th-chip${solo ? ' on' : ''}" data-acc="soloLes" aria-pressed="${solo}">Solo lesionados <small>${nLes}</small></button></div>
-      ${K.jugadoresCat(inf).length > 6 ? `<input type="search" placeholder="Buscar jugador…" value="${e(K.ui.filtroJ || '')}" data-acc-input="buscarJ" style="margin-bottom:10px">` : ''}
+      <div class="fila gap wrap" style="margin-bottom:10px"><button type="button" class="th-chip${solo ? ' on' : ''}" data-acc="soloLes" aria-pressed="${solo}">Solo lesionados activos <small>${nLes}</small></button></div>
+      ${K.jugadoresCat(inf).length > 6 ? `<input type="search" placeholder="Buscar jugador…" value="${e(K.ui.filtroJ || '')}" data-acc-input="buscarJ" aria-label="Buscar jugador" style="margin-bottom:10px">` : ''}
       ${js.length > 1 && K.puedeEditar() ? `<div class="orden-j" data-orden-j style="margin:0 0 8px"><div class="fila sb wrap gap"><span class="lbl" style="margin:0">Ordenar por</span>${puedeOrdenar || K.ui.ordenarJ ? `<button type="button" class="btn ${ordenando ? '' : 'sec '}chico" data-acc="ordenarJ" aria-pressed="${ordenando}">${ordenando ? 'Listo' : 'Mover a mano'}</button>` : ''}</div>
         <div class="seg" role="group" aria-label="Ordenar jugadores por" style="margin-top:6px">${K.ORDENES_J.map(([k, t]) => `<button type="button" data-acc="ordenJ" data-v="${k}" class="${modoOrden === k ? 'act' : ''}" aria-pressed="${modoOrden === k}">${t}</button>`).join('')}</div>
         <p class="suave" style="margin:6px 2px 0;font-size:13px">${modoOrden === 'manual' ? 'Tu orden manual.' + (ordenando ? ' Arrastra <b>⠿</b> o usa las flechas.' : ' Toca “Mover a mano” para cambiarlo.') : 'Por categoría y ' + (modoOrden === 'apellido' ? 'apellido' : modoOrden === 'posicion' ? 'posición (portero, defensa, volante, delantero)' : 'nombre') + '.'} Las fichas del informe salen en este mismo orden.</p></div>` : ''}
       <div class="card" style="padding:6px 12px">${js.length ? `<div class="lista"${mueve ? ' data-arr="jugadores"' : ''}>${js.map((j) => {
         const c = K.contar(inf, per, j.id).porFuente, z = K.casosJugador(inf, per, j).length;
         const ua = est.ult.get(j.id) || '';
-        return `<div class="item" data-acc="abrirJugador" data-id="${j.id}"${mueve ? ' data-arr-item' : ''}>${mueve ? `<button class="grip" data-grip aria-label="Arrastrar para cambiar el orden" title="Arrastra para cambiar el orden">${K.uiIco('arrastrar', 20)}</button>` : ''}${avatar(j)}<div class="txt"><b>${e(K.nombreVisto(inf, j))}${j.activo === false ? ' <span class="suave">(fuera del informe)</span>' : ''} ${lesionado(j) ? '<i class="chip g-grave etq" data-lesionado>Lesionado</i>' : ''}${lesionado(j) && (est.les.get(j.id) || []).some((c) => c.conmocion) ? '<i class="chip g-grave etq" data-conmocion>Conmoción</i>' : ''}${K.etiquetasJugador(j)}</b><span>${e([j.categoria, j.posicion, K.nacTxt(j)].filter(Boolean).join(' · ') || 'Sin datos')}</span><span class="ult-at">${ua ? 'Últ. atención ' + K.fechaCorta(ua) : 'Sin atenciones'}</span></div>
+        return `<div class="item" data-acc="abrirJugador" data-id="${j.id}"${mueve ? ' data-arr-item' : ''}>${mueve ? `<button class="grip" data-grip aria-label="Arrastrar para cambiar el orden" title="Arrastra para cambiar el orden">${K.uiIco('arrastrar', 20)}</button>` : ''}${avatar(j)}<div class="txt"><b>${e(K.nombreVisto(inf, j))}${j.activo === false ? ' <span class="suave">(fuera del informe)</span>' : ''} ${lesionado(j) ? '<i class="chip g-grave etq" data-lesionado>Lesionado</i>' : ''}${lesionado(j) && (est.les.get(j.id) || []).some((c) => c.conmocion) ? '<i class="chip g-grave etq" data-conmocion>Conmoción</i>' : ''}${K.etiquetasJugador(j)}${j.activo !== false && (!j.nacimiento || !j.posicion || !j.pierna) ? '<i class="chip g-leve etq" data-faltan-datos>Faltan datos</i>' : ''}</b><span>${e([j.categoria, j.posicion, K.nacTxt(j)].filter(Boolean).join(' · ') || 'Sin datos')}</span><span class="ult-at">${ua ? 'Últ. atención ' + K.fechaCorta(ua) : 'Sin atenciones'}</span></div>
           <div style="text-align:right;font-size:13px;color:var(--suave)"><b style="color:var(--verde-2);font-size:15px">${c.atenciones}</b> atenc.${z ? `<br>${z} caso(s)` : ''}</div>${mueve ? `<button class="btn ghost chico" data-acc="subirJ" data-id="${j.id}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="bajarJ" data-id="${j.id}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button>` : ''}</div>`;
       }).join('')}</div>` : `<p class="vacio-msg">${solo && !q ? 'Nadie está lesionado en esta categoría.' : K.vivos(inf).length ? 'Nadie coincide con la búsqueda.' : 'Agrega a tus jugadores para empezar a registrar atenciones y armar sus fichas.'}</p>`}</div>`;
   }
@@ -542,7 +552,7 @@
         <div data-personas>${filas.map(fila).join('')}</div>
         <button type="button" class="btn sec chico" data-mas>${K.uiIco('mas', 16)} Agregar persona</button>`,
       botones: [
-        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmar('¿Eliminar este cargo?', 'Eliminar', () => { quitar(ST(), rec.id); guardar('Cargo eliminado'); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar este cargo?', 'Eliminar', () => { quitar(ST(), rec.id); guardar('Cargo eliminado'); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         {
           txt: 'Guardar',
           fn: (m, hoja) => {
@@ -583,7 +593,7 @@
   Object.assign(K.acciones, {
     subirP(el, ev) { ev.stopPropagation(); moverP(el.dataset.id, -1); },
     bajarP(el, ev) { ev.stopPropagation(); moverP(el.dataset.id, 1); },
-    ordenFecha(el, ev) { if (ev) ev.preventDefault(); const inf = K.inf(); const orden = K.jornadas(inf).sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999')); inf.partidos = [].concat(...orden.map((j) => j.ps)).concat(inf.partidos.filter((p) => !orden.some((j) => j.ps.includes(p)))); inf.ordenPartidos = false; guardar('Orden por fecha restablecido'); },
+    ordenFecha(el, ev) { if (ev) ev.preventDefault(); const inf = K.inf(); K.confirmarEscribiendo('orden', 'Se pierde el orden que armaste a mano y el calendario vuelve a ordenarse por fecha.', 'Volver al orden por fecha', () => { const orden = K.jornadas(inf).sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999')); inf.partidos = [].concat(...orden.map((j) => j.ps)).concat(inf.partidos.filter((p) => !orden.some((j) => j.ps.includes(p)))); inf.ordenPartidos = false; guardar('Orden por fecha restablecido'); }); },
     nuevoCargo() { K.formCargo(); },
     editCargo(el) { K.formCargo(K.textosAnio(K.inf(), K.anioVista(), true).staff.find((s) => s.id === el.dataset.id)); },
     subirC(el, ev) { ev.stopPropagation(); mover(K.textosAnio(K.inf(), K.anioVista(), true).staff, el.dataset.id, -1); guardar(); },
@@ -642,7 +652,7 @@
         <p class="aviso">${auto ? 'Este indicador se calcula solo desde tus registros. Puedes sumarle ajustes manuales desde la pestaña Informe.' : 'Este indicador es manual: se llena con “Ajuste manual” (en Informe o Registrar) y suma por fecha, así respeta los períodos.'}</p>
         <label class="check"><input type="checkbox" name="visible" ${!rec || rec.visible !== false ? 'checked' : ''}><span>Mostrar en el informe</span></label>`,
       botones: [
-        rec && rec.fuente === 'manual' ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmar('¿Eliminar este indicador y sus ajustes?', 'Eliminar', () => { quitar(inf.indicadores, rec.id); inf.manuales = inf.manuales.filter((m) => m.indId !== rec.id); guardar('Indicador eliminado'); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        rec && rec.fuente === 'manual' ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar este indicador y sus ajustes?', 'Eliminar', () => { quitar(inf.indicadores, rec.id); inf.manuales = inf.manuales.filter((m) => m.indId !== rec.id); guardar('Indicador eliminado'); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         {
           txt: 'Guardar',
           fn: (m, hoja) => {
@@ -666,7 +676,7 @@
         <label class="check"><input type="checkbox" name="intervencion" ${!rec || rec.intervencion ? 'checked' : ''}><span>Cuenta como intervención en los totales</span></label>
         <p class="suave">Si lo desmarcas, se registra y se cuenta aparte pero no suma a “Total de intervenciones”.</p>`,
       botones: [
-        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmar('¿Eliminar este tratamiento? Las atenciones ya registradas dejarán de sumarlo.', 'Eliminar', () => { quitar(inf.tratamientos, rec.id); inf.indicadores = inf.indicadores.filter((i) => i.fuente !== 'trat:' + rec.id); guardar('Tratamiento eliminado'); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar este tratamiento? Las atenciones ya registradas dejarán de sumarlo.', 'Eliminar', () => { quitar(inf.tratamientos, rec.id); inf.indicadores = inf.indicadores.filter((i) => i.fuente !== 'trat:' + rec.id); guardar('Tratamiento eliminado'); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         {
           txt: 'Guardar',
           fn: (m, hoja) => {
@@ -696,7 +706,7 @@
         <label class="campo"><span>Título</span><input type="text" name="titulo" value="${e(rec ? rec.titulo : '')}" placeholder="Ej. Antecedentes, Rehabilitación, Altura…"></label>
         <label class="campo"><span>Tipo</span><select name="tipo">${K.opts([['texto', 'Texto libre'], ['lista', 'Lista (una por línea)'], ['numero', 'Número'], ['si-no', 'Sí / No']], rec ? rec.tipo : 'texto')}</select></label>`,
       botones: [
-        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmar('¿Eliminar este campo de todas las fichas?', 'Eliminar', () => { quitar(inf.camposExtra, rec.id); inf.jugadores.forEach((j) => { if (j.extras) delete j.extras[rec.id]; }); guardar('Campo eliminado'); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar este campo de todas las fichas?', 'Eliminar', () => { quitar(inf.camposExtra, rec.id); inf.jugadores.forEach((j) => { if (j.extras) delete j.extras[rec.id]; }); guardar('Campo eliminado'); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         {
           txt: 'Guardar',
           fn: (m, hoja) => {
@@ -746,7 +756,7 @@
       ${K.tarjetaFichaFormato ? K.tarjetaFichaFormato() : ''}
       <div class="card"><h2>Estilo de íconos</h2>
         <p class="sub">Se aplica en toda la app y en el informe. También puedes cambiarlo al elegir un ícono en “Nuevo”.</p>
-        <select data-acc-change="pack" style="max-width:260px">${K.opts(K.PACKS, K.packIconos())}</select></div>
+        <select data-acc-change="pack" aria-label="Estilo de íconos" style="max-width:260px">${K.opts(K.PACKS, K.packIconos())}</select></div>
       <div class="card"><div class="fila sb"><h2 style="margin:0">Campos adicionales de la ficha</h2><button class="btn sec chico" data-acc="nuevoExtra">${K.uiIco('mas', 16)} Nuevo</button></div>
         <p class="sub">Para cualquier dato extra que quieran sumar a cada jugador (lo iremos definiendo).</p>
         ${inf.camposExtra.length ? `<div class="lista">${inf.camposExtra.map((c) => `<div class="item" data-acc="editExtra" data-id="${c.id}"><div class="txt"><b>${e(c.titulo)}</b><span>${({ texto: 'Texto libre', lista: 'Lista', numero: 'Número', 'si-no': 'Sí / No' })[c.tipo]}</span></div></div>`).join('')}</div>` : '<p class="vacio-msg" style="padding:8px">Aún no hay campos adicionales.</p>'}</div>
@@ -793,9 +803,9 @@
     const top = document.getElementById('top');
     document.body.classList.toggle('inicio', !K.ui.cat);
     top.innerHTML = `<img src="img/insignia-512.png" alt=""><div class="tit"><b>Kinesiología Fútbol Joven SW</b><span>${K.ui.cat ? (K.rol === 'tecnico' ? e(K.vistaTexto()) : 'Sub ' + K.ui.cat + ' · informe ' + e(inf.nombre)) + ' · ' + e(per.completo) : 'Inicio'}</span></div>${K.chipNube ? K.chipNube() : ''}${K.botonBuscar ? K.botonBuscar() : ''}${K.rol === 'tecnico' ? K.selectorVista() : K.selectorCat()}`;
-    document.getElementById('nav').innerHTML = K.PANTALLAS.map(([id, t]) => `<button data-nav="${id}" class="${(K.ui.pantalla === 'bitacora' ? 'informe' : K.ui.pantalla === 'temporada' ? 'ajustes' : K.ui.pantalla) === id ? 'act' : ''}" aria-label="${t}">${K.uiIco(id, 24)}<span>${t}</span></button>`).join('');
+    document.getElementById('nav').innerHTML = K.PANTALLAS.map(([id, t]) => `<button data-nav="${id}" class="${(K.ui.pantalla === 'bitacora' || K.ui.pantalla === 'foco' ? 'informe' : K.ui.pantalla === 'temporada' ? 'ajustes' : K.ui.pantalla) === id ? 'act' : ''}" aria-label="${t}">${K.uiIco(id, 24)}<span>${t}</span></button>`).join('');
     if (!K.puedeEditar()) K.ui.pantalla = 'informe';
-    const pant = K.ui.pantalla === 'bitacora' && K.pBitacora ? ['bitacora', 'Registro clínico', K.pBitacora] : K.ui.pantalla === 'temporada' && K.pTemporada ? ['temporada', 'Nueva temporada', K.pTemporada] : K.PANTALLAS.find((p) => p[0] === K.ui.pantalla) || K.PANTALLAS[0];
+    const pant = K.ui.pantalla === 'bitacora' && K.pBitacora ? ['bitacora', 'Registro clínico', K.pBitacora] : K.ui.pantalla === 'foco' && K.pFoco ? ['foco', 'Jugadores foco', K.pFoco] : K.ui.pantalla === 'temporada' && K.pTemporada ? ['temporada', 'Nueva temporada', K.pTemporada] : K.PANTALLAS.find((p) => p[0] === K.ui.pantalla) || K.PANTALLAS[0];
     const y = window.scrollY;
     document.getElementById('view').innerHTML = K.ui.cat ? pant[2]() : K.rol === 'tecnico' ? K.inicioTecnico() : K.inicioHTML();
     K.escalar();

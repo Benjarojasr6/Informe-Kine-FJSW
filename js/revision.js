@@ -27,9 +27,17 @@
     { id: 'alta', t: 'caso', tit: 'Lesión abierta hace más de 60 días', ayuda: 'Sin alta ni semanas estimadas, los días de baja siguen sumando hasta hoy. Pon la fecha de alta o marca «Sigue en curso».', falta: (c) => c.tipo === 'lesion' && !c.alta && (c.semanas === '' || c.semanas == null) && ISO.test(c.inicio || '') && dias(c.inicio, K.hoy()) > 60, ctl: 'fecha', sd: 'Sigue en curso' },
     { id: 'seguro', t: 'at', tit: 'Derivaciones al seguro sin motivo', ayuda: 'En «Uso del seguro» salen como «Sin especificar». Elige el motivo desde aquí o ábrela para editarla; si no lo recuerdas, marca «Sin especificar» y queda así en el informe.', falta: (a) => (Number((a.trat || {}).seguro) || 0) > (a.motSeguro || []).length, ctl: 'sel', op: () => K.MOTIVOS_SEGURO, sd: 'Sin especificar' },
     { id: 'posicion', t: 'jug', tit: 'Jugadores sin posición', ayuda: 'Se usa para agrupar por puesto.', falta: (j) => j.activo !== false && !j.posicion, ctl: 'sel', op: () => POSICIONES.map((x) => [x, x]) },
-    { id: 'nacimiento', t: 'jug', tit: 'Jugadores sin año de nacimiento', ayuda: 'Se usa para calcular la edad.', falta: (j) => j.activo !== false && !j.nacimiento, ctl: 'sel', op: () => anios().map((x) => [x, x]) }
+    { id: 'nacimiento', t: 'jug', tit: 'Jugadores sin año de nacimiento', ayuda: 'Se usa para calcular la edad.', falta: (j) => j.activo !== false && !j.nacimiento, ctl: 'sel', op: () => anios().map((x) => [x, x]) },
+    // v1.9.42: más datos por completar, cada uno con su acceso directo
+    { id: 'pierna', t: 'jug', tit: 'Jugadores sin pierna dominante', ayuda: 'Se usa en la ficha y en el informe del jugador.', falta: (j) => j.activo !== false && !j.pierna, ctl: 'sel', op: () => ['Derecha', 'Izquierda', 'Ambas'].map((x) => [x, x]) },
+    { id: 'apellido', t: 'jug', tit: 'Jugadores con el apellido incompleto («.»)', ayuda: 'Quedaron con un punto en vez del segundo apellido. Ábrelos y escribe el nombre completo.', falta: (j) => /(^|\s)\.(\s|$)/.test(String(j.nombre || '')) || j.apellido2 === '.', ctl: 'editar' },
+    { id: 'atsincaso', t: 'at', tit: 'Atenciones de molestia sin lesión o molestia asociada', ayuda: 'Una atención de molestia debe ir ligada a lo que se está tratando. Elige aquí a cuál pertenece; si no corresponde a ninguna, marca «Sin lesión asociada».', lista: (inf) => (inf.atenciones || []).filter((a) => a.clase === 'molestia'), falta: (a) => !a.casoId, ctl: 'sel', op: (r, inf) => (inf.casos || []).filter((c) => c.jugadorId === r.jugadorId).sort((x, y) => String(y.inicio || '').localeCompare(String(x.inicio || ''))).map((c) => [c.id, `${fh(c.inicio)} · ${c.titulo || 'sin diagnóstico'}`]), set: (r, v) => { r.casoId = v; }, sd: 'Sin lesión asociada' },
+    { id: 'atsintrat', t: 'at', tit: 'Atenciones sin tratamiento ni intervención', ayuda: 'Toda atención debe dejar al menos una intervención. Si solo evaluaste o no se hizo nada, elige la opción que corresponda.', lista: (inf) => inf.atenciones || [], falta: (a) => !Object.keys(a.trat || {}).some((k) => Number(a.trat[k]) > 0), ctl: 'sel', op: () => [['soloeval', 'Solo evaluación'], ['sinint', 'Sin intervención']], set: (r, v) => { r.trat = Object.assign({}, r.trat || {}, { [v]: 1 }); }, sd: 'Dejar así' },
+    { id: 'partsinfecha', t: 'part', tit: 'Partidos sin fecha', ayuda: 'Cada partido necesita fecha para contar en el calendario y en el informe. Ábrelo y ponla.', lista: (inf) => inf.partidos || [], falta: (p) => !p.fecha, ctl: 'editar', sd: 'Dejar así' },
+    { id: 'partpend', t: 'part', tit: 'Partidos con fecha pasada que siguen sin cerrar', ayuda: 'Ábrelo y deja el resultado y los minutos, o elimínalo si no se jugó (por ejemplo, si quedó vacío por error).', lista: (inf) => inf.partidos || [], falta: (p) => !!p.fecha && ISO.test(p.fecha) && p.fecha < K.hoy() && !p.jugado, ctl: 'editar', sd: 'Dejar así' },
+    { id: 'activacion', t: 'seg', tit: 'Activaciones del seguro sin fecha', ayuda: 'La fecha de activación ordena el uso del seguro y sus derivaciones. Pon la fecha aquí mismo.', lista: (inf) => inf.seguros || [], falta: (s) => !s.activacion, ctl: 'fecha', sd: 'Dejar así' }
   ];
-  const lista = (inf, c) => (c.t === 'jug' ? inf.jugadores || [] : c.t === 'at' ? (inf.atenciones || []).filter((a) => Number((a.trat || {}).seguro) > 0) : (inf.casos || []).filter((x) => x.tipo === 'lesion' || x.tipo === 'molestia'));
+  const lista = (inf, c) => c.lista ? c.lista(inf) : (c.t === 'jug' ? inf.jugadores || [] : c.t === 'at' ? (inf.atenciones || []).filter((a) => Number((a.trat || {}).seguro) > 0) : (inf.casos || []).filter((x) => x.tipo === 'lesion' || x.tipo === 'molestia'));
   const nomJ = (inf, id) => { const j = (inf.jugadores || []).find((x) => x.id === id); return j ? j.nombre : 'Jugador'; };
   K.datosPendientes = (inf) => CAMPOS.map((c) => {
     const todos = lista(inf, c).filter((r) => c.falta(r)), items = todos.filter((r) => !tieneSD(r, c.id));
@@ -39,7 +47,7 @@
   });
   const ctlHTML = (c, r) => {
     const base = `data-acc-change="pendSet" data-t="${c.t}" data-id="${r.id}" data-k="${c.id}" aria-label="${e(c.tit)}"`;
-    if (c.ctl === 'sel') return `<select class="pend-ctl" ${base}><option value="">Elegir…</option>${K.opts(c.op(), '')}</select>`;
+    if (c.ctl === 'sel') { const ops = c.op(r, K.inf()); return ops.length ? `<select class="pend-ctl" ${base}><option value="">Elegir…</option>${K.opts(ops, '')}</select>` : '<span class="suave">No tiene casos: ábrela</span>'; }
     if (c.ctl === 'texto') return `<input type="text" class="pend-ctl" ${base} placeholder="Escribe el diagnóstico" maxlength="120" autocomplete="off">`;
     if (c.ctl === 'fecha') return `<input type="date" class="pend-ctl" ${base} min="${e(r.inicio || '')}" max="${e(K.hoy())}">`;
     return '';
@@ -51,7 +59,7 @@
     const cuerpo = gs.filter((g) => g.items.length || g.marcados).map((g) => {
       const c = g.c, abierto = !!ab[c.id], hayItems = g.items.length > 0;
       const filas = g.items.map((r) => {
-        const quien = c.t === 'jug' ? e(r.nombre) : c.t === 'at' ? `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${fh(r.fecha)} · ${(Number((r.trat || {}).seguro) || 0) - (r.motSeguro || []).length > 1 ? (Number((r.trat || {}).seguro) || 0) - (r.motSeguro || []).length + ' derivaciones' : '1 derivación'}</span>` : `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${fh(r.inicio)} · ${e(r.titulo || 'sin diagnóstico')}</span>`;
+        const quien = c.quien ? c.quien(inf, r) : c.t === 'part' ? `${e(r.rival || 'sin rival')} <span class="suave">· ${fh(r.fecha)}${K.etiquetaCatPartido && K.etiquetaCatPartido(r) ? ' · ' + e(K.etiquetaCatPartido(r)) : ''}</span>` : c.t === 'seg' ? `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${e(r.diagnostico || 'sin diagnóstico')}</span>` : c.t === 'jug' ? e(r.nombre) : c.id === 'atsincaso' || c.id === 'atsintrat' ? `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${fh(r.fecha)}${r.notas ? ' · ' + e(String(r.notas).slice(0, 40)) : ''}</span>` : c.t === 'at' ? `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${fh(r.fecha)} · ${(Number((r.trat || {}).seguro) || 0) - (r.motSeguro || []).length > 1 ? (Number((r.trat || {}).seguro) || 0) - (r.motSeguro || []).length + ' derivaciones' : '1 derivación'}</span>` : `${e(nomJ(inf, r.jugadorId))} <span class="suave">· ${fh(r.inicio)} · ${e(r.titulo || 'sin diagnóstico')}</span>`;
         return `<li class="pend-f"><div class="pend-q">${quien}</div><div class="pend-a">${ctlHTML(c, r)}<button type="button" class="btn sec pend-b" data-acc="pendEditar" data-t="${c.t}" data-id="${r.id}">${c.ctl === 'editar' ? 'Abrir caso' : 'Abrir'}</button><button type="button" class="btn ghost pend-b" data-acc="pendSin" data-t="${c.t}" data-id="${r.id}" data-k="${c.id}">${e(c.sd || 'Sin dato')}</button></div></li>`;
       }).join('');
       return `<div class="pend-g"><button type="button" class="pend-h" data-acc="pendAbrir" data-k="${c.id}" aria-expanded="${abierto}"><b>${e(c.tit)}</b><span class="pend-c${hayItems ? '' : ' ok'}">${hayItems ? g.items.length : '✓'}</span></button>
@@ -63,7 +71,7 @@
       <p class="sub">Lo que falta en los registros de <b>${e(inf.nombre)}</b> y sirve para las estadísticas. Complétalo aquí mismo, ábrelo para editarlo, o marca «Sin dato» si no lo recuerdas: queda vacío y deja de aparecer. Nada se borra.</p>
       ${cuerpo || '<p class="suave" style="margin:0">No hay nada por completar. Buen trabajo.</p>'}</div>`;
   };
-  const buscar = (t, id) => { const inf = K.inf(); return (t === 'jug' ? inf.jugadores : t === 'at' ? inf.atenciones || [] : inf.casos || []).find((x) => x.id === id); };
+  const buscar = (t, id) => { const inf = K.inf(); return (t === 'jug' ? inf.jugadores : t === 'at' ? inf.atenciones || [] : t === 'part' ? inf.partidos || [] : t === 'seg' ? inf.seguros || [] : inf.casos || []).find((x) => x.id === id); };
   const campo = (k) => CAMPOS.find((c) => c.id === k);
   const fin = (msg) => { K.guardar(); scrollSeguro(() => K.render()); if (msg) K.aviso(msg); };
   const marcar = (r, k) => { r.sinDato = Array.from(new Set((r.sinDato || []).concat(k))); };
@@ -72,7 +80,7 @@
     pendSet(el) {
       const r = buscar(el.dataset.t, el.dataset.id), k = el.dataset.k, v = String(el.value || '').trim(); if (!r || !v) return;
       if (k === 'alta' && r.inicio && v < r.inicio) { K.aviso('El alta no puede ser antes del inicio', true); el.value = ''; return; }
-      if (k === 'seguro') { if (!K.MOTIVOS_SEGURO.some((m) => m[0] === v)) return; r.motSeguro = (r.motSeguro || []).concat(v); } else r[k] = v;
+      if (campo(k).set) campo(k).set(r, v); else if (k === 'seguro') { if (!K.MOTIVOS_SEGURO.some((m) => m[0] === v)) return; r.motSeguro = (r.motSeguro || []).concat(v); } else r[k] = v;
       if (Array.isArray(r.sinDato)) r.sinDato = r.sinDato.filter((x) => x !== k);
       fin('Guardado');
     },
@@ -82,7 +90,7 @@
       K.confirmar(`¿Marcar ${pl(g.items.length, 'registro', 'registros')} como «${c.sd || 'sin dato'}»? Quedan vacíos y dejan de aparecer aquí; puedes volver a pedirlos cuando quieras.`, 'Marcar', () => { g.items.forEach((r) => marcar(r, c.id)); fin('Marcado'); });
     },
     pendReset(el) { const c = campo(el.dataset.k), inf = K.inf(); lista(inf, c).forEach((r) => { if (tieneSD(r, c.id)) { r.sinDato = r.sinDato.filter((x) => x !== c.id); if (!r.sinDato.length) delete r.sinDato; } }); fin('Listos para completar'); },
-    pendEditar(el) { const r = buscar(el.dataset.t, el.dataset.id); if (!r) return; if (el.dataset.t === 'jug') K.formJugador(r); else if (el.dataset.t === 'at') K.formAtencion({ rec: r }); else K.formCaso({ rec: r }); }
+    pendEditar(el) { const r = buscar(el.dataset.t, el.dataset.id); if (!r) return; if (el.dataset.t === 'jug') K.formJugador(r); else if (el.dataset.t === 'at') K.formAtencion({ rec: r }); else if (el.dataset.t === 'part') K.acciones.editPartido({ dataset: { id: r.id } }); else if (el.dataset.t === 'seg') K.seguroEditar(r.id); else K.formCaso({ rec: r }); }
   });
 
   /* =============== 2) CHEQUEO DE SALUD → REVISAR Y CORREGIR =============== */
@@ -94,7 +102,7 @@
   K.problemasDetalle = () => {
     const J = todosJug(), jopc = () => Array.from(J.values()).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).map((j) => [j.id, j.nombre]);
     const G = {}; const g = (k, tit, ayuda) => (G[k] = G[k] || { tit, ayuda, items: [] });
-    const conf = (msg, fn) => () => K.confirmar(msg, 'Eliminar', fn, true);
+    const conf = (msg, fn) => () => K.confirmarEscribiendo('eliminar', msg, 'Eliminar', fn, true);
     const reasignar = (inf, lista, rec, extra) => ({ txt: 'Asignar a…', sel: true, opciones: jopc(), fn: (v) => { rec.jugadorId = v; if (extra) extra(rec, v); } });
     const elim = (inf, k, rec, txt) => ({ txt: 'Eliminar', peligro: true, conf: txt, fn: () => quitar(inf[k], rec) });
     const nom = K.state.informes.length > 1 ? (inf) => ' · ' + inf.nombre : () => '';
@@ -111,6 +119,7 @@
           g('atCaso', 'Atenciones ligadas a un caso que ya no existe', 'El caso se borró y la atención quedó apuntando a él. «Quitar el vínculo» la deja como atención suelta del jugador (no se pierde); también puedes asociarla a otro caso suyo.').items.push({ q: `${e(nombreDe(J, a.jugadorId))} · ${fh(a.fecha)}`, sub: e(String(a.notas || '').slice(0, 70)) + nom(inf), ops });
         }
       });
+      (inf.asistencias || []).forEach((x) => { if (!J.has(x.jugadorId)) g('asisJ', 'Asistencias de un jugador que ya no existe', 'Quedaron de un jugador que se eliminó o se importó mal. Asígnalas al jugador correcto o elimínalas.').items.push({ q: `${fh(x.fecha)} · ${e(x.t || 'asistencia')}`, sub: nom(inf), ops: [reasignar(inf, 'asistencias', x), elim(inf, 'asistencias', x, '¿Eliminar esta asistencia?')] }); });
       (inf.seguros || []).forEach((s) => { if (!J.has(s.jugadorId)) g('segJ', 'Activaciones de seguro de un jugador que ya no existe', 'Asígnalas al jugador correcto o elimínalas.').items.push({ q: `${fh(s.activacion)} · ${e(s.diagnostico || 'sin diagnóstico')}`, sub: nom(inf), ops: [reasignar(inf, 'seguros', s), elim(inf, 'seguros', s, '¿Eliminar esta activación y sus eventos?')] }); });
       (inf.segEventos || []).forEach((x) => { if (x.seguroId && !segs.has(x.seguroId)) {
         const suyas = (inf.seguros || []).filter((s) => s.jugadorId === x.jugadorId).map((s) => [s.id, `${fh(s.activacion)} · ${s.diagnostico || 'sin diagnóstico'}`]);
@@ -160,11 +169,11 @@
             if (b) {
               const o = gs[+b.dataset.g].items[+b.dataset.i].ops[+b.dataset.o];
               if (o.abrir) { a.cerrar(); setTimeout(() => o.fn(), 250); return; }
-              if (o.conf || o.peligro) return K.confirmar(o.conf || '¿Quitar este registro?', o.txt, () => hecho(o.fn, 'Hecho'), true);
+              if (o.conf || o.peligro) return K.confirmarEscribiendo('eliminar', o.conf || '¿Quitar este registro?', o.txt, () => hecho(o.fn, 'Hecho'), true);
               hecho(o.fn, 'Hecho');
             } else if (t) {
               const g = gs[+t.dataset.g];
-              K.confirmar(`¿${g.masivo} (${pl(g.items.length, 'registro', 'registros')})?`, 'Sí, hacerlo', () => hecho(() => g.items.forEach((it) => it.ops[0].fn()), 'Hecho'));
+              K.confirmarEscribiendo('aplicar', `¿${g.masivo} (${pl(g.items.length, 'registro', 'registros')})?`, 'Sí, hacerlo', () => hecho(() => g.items.forEach((it) => it.ops[0].fn()), 'Hecho'));
             }
           });
           hoja.addEventListener('change', (ev) => {

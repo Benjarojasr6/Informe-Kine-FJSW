@@ -139,7 +139,7 @@
     const resTxt = (j) => j.ps.filter((p) => !K.ui.cat || K.catsPartido(p).length === 0 || K.catsPartido(p).includes(Number(K.ui.cat))).map((p) => (p.res ? p.res : '')).filter(Boolean).join(' · ');
     return `<h3 class="kc-sub" style="margin-top:14px" data-inf-partido>Informe de un partido${cat ? ' · ' + e(cat) : ''}</h3>
       <p class="sub">El informe kinésico de un solo partido${cat ? ' de la ' + e(cat) : ''}: atenciones, minutos jugados y observaciones.</p>
-      <div class="fila gap wrap"><select data-acc-change="partCatSel" style="width:auto;min-width:220px;flex:1">${K.opts(js.map((j) => [j.jid, `${j.rival} · ${j.fecha ? fc(j.fecha) : 'sin fecha'}${resTxt(j) ? ' · ' + resTxt(j) : ''}`]), v)}</select>
+      <div class="fila gap wrap"><select data-acc-change="partCatSel" aria-label="Partido para el informe" style="width:auto;min-width:220px;flex:1">${K.opts(js.map((j) => [j.jid, `${j.rival} · ${j.fecha ? fc(j.fecha) : 'sin fecha'}${resTxt(j) ? ' · ' + resTxt(j) : ''}`]), v)}</select>
         <button class="btn" data-acc="partCatPdf">${K.uiIco('pdf', 16)} Informe del partido${cat ? ' ' + e(cat) : ''}</button></div>
       ${jn.ps.length > 1 ? `<div class="fila gap wrap" style="margin-top:8px"><button class="btn sec chico" data-acc="partCatCombPdf">${K.uiIco('pdf', 16)} Con todas las categorías de ese día (${jn.ps.map((p) => 'Sub ' + p.cat).join(' y ')})</button></div>` : ''}`;
   }
@@ -147,12 +147,12 @@
     const sel = estado().general || 'todas', per = K.resolverPeriodo(K.state.periodo);
     return `<div class="card"><h2>Informe de todos los partidos</h2>
       <p class="sub">Un solo documento con todos los partidos del período (<b>${e(per.completo)}</b>): resultados, atenciones, intervenciones, minutos jugados y lesiones por jugador. Elige la categoría o el informe general.</p>
-      <div class="fila gap wrap"><select data-acc-change="partGenSel" style="width:auto;min-width:220px;flex:1">${K.opts(ALCANCES.map((a) => [a[0], a[1]]), sel)}</select><button class="btn" data-acc="partGenPdf">${K.uiIco('pdf', 16)} Descargar PDF</button></div>
+      <div class="fila gap wrap"><select data-acc-change="partGenSel" aria-label="Categoría del informe de partido" style="width:auto;min-width:220px;flex:1">${K.opts(ALCANCES.map((a) => [a[0], a[1]]), sel)}</select><button class="btn" data-acc="partGenPdf">${K.uiIco('pdf', 16)} Descargar PDF</button></div>
       ${informePartidoCatHTML()}</div>
       ${(() => { const pl = contratados(); return pl.length ? `<div class="card" data-pl-card><h2>Jugadores de plantel</h2><p class="sub">Mismo formato que el informe de todos los partidos, solo con los datos de los jugadores de plantel.</p>
         <button class="btn sec" data-acc="contratoPdf">${K.uiIco('pdf', 16)} Informe de todos los jugadores de plantel</button>
         ${(() => { const js = jornadasJugadas(); if (!js.length) return ''; const v = estado().plPartido || (js[0].inf.id + '|' + js[0].jn.jid); return `<p class="sub" style="margin-top:12px">Informe de un partido en el mismo formato del informe de partido, solo con los jugadores de plantel que jugaron o fueron atendidos.</p>
-        <div class="fila gap wrap"><select data-acc-change="plPartidoSel" style="width:auto;min-width:220px;flex:1">${K.opts(js.map(({ inf, jn }) => [inf.id + '|' + jn.jid, `${jn.rival} · ${jn.fecha ? fc(jn.fecha) : 'sin fecha'} · ${jn.ps.map((p) => (p.cat ? 'Sub ' + p.cat : 'Sin cat.')).join(' / ')}`]), v)}</select><button class="btn sec" data-acc="contratoPartidoPdf">${K.uiIco('pdf', 16)} Informe del partido</button></div>`; })()}
+        <div class="fila gap wrap"><select data-acc-change="plPartidoSel" aria-label="Partido del informe de plantel" style="width:auto;min-width:220px;flex:1">${K.opts(js.map(({ inf, jn }) => [inf.id + '|' + jn.jid, `${jn.rival} · ${jn.fecha ? fc(jn.fecha) : 'sin fecha'} · ${jn.ps.map((p) => (p.cat ? 'Sub ' + p.cat : 'Sin cat.')).join(' / ')}`]), v)}</select><button class="btn sec" data-acc="contratoPartidoPdf">${K.uiIco('pdf', 16)} Informe del partido</button></div>`; })()}
         ${seleccionPlantelHTML()}</div>` : ''; })()}`;
   };
   // Lista con casillas para sacar el informe de jugadores de plantel solo de los partidos elegidos.
@@ -457,6 +457,7 @@
             const d = K.datos(hoja), momento = K.segValor(hoja, 'momento') || 't1';
             if (!d.jugadorId) { K.aviso('Elige un jugador', true); return false; }
             const tr = {}; hoja.querySelectorAll('.contador').forEach((c) => { const n = Number(c.querySelector('[data-n]').value) || 0; if (n > 0) tr[c.dataset.cont] = n; });
+            if (!Object.keys(tr).length) { K.aviso('Marca al menos una intervención. Si solo entraste a evaluarlo, usa «Evaluación en cancha»', true); return false; } // v1.9.42
             const campos = {
               jugadorId: d.jugadorId, momento, minuto: jugando(momento) && d.minuto !== '' ? Number(d.minuto) : '', clase: d.clase, enCancha: K.segValor(hoja, 'enCancha') === 'si', enBanca: K.segValor(hoja, 'enCancha') === 'banca',
               mec: d.mec || 'na', zona: d.zona || '', retiro: retira(momento) && K.segValor(hoja, 'retiro') === 'si', trat: tr, casoId: d.clase === 'molestia' ? d.casoId || '' : '', notas: (d.notas || '').trim()
@@ -698,6 +699,7 @@
     const guardarForm = (hoja, otro) => {
             const d = K.datos(hoja);
             if (!d.rival.trim()) { K.aviso('Escribe el nombre del rival', true); return false; }
+            if (!d.fecha) { K.aviso('Falta la fecha del partido', true); const fe = hoja.querySelector('[name=fecha]'); if (fe) { fe.classList.add('campo-falta'); try { fe.scrollIntoView({ block: 'center', behavior: 'smooth' }); fe.focus({ preventScroll: true }); } catch (x) { /* sin scroll */ } } return false; } // v1.9.42: la fecha es obligatoria
             if (d.fecha && !fechaOk(d.fecha)) { K.aviso('Revisa el año de la fecha', true); return false; }
             const modoComb = puedeComb && !!d.comb, csel = ALLCATS.filter((c) => d['cc' + c]);
             const marcadas = modoComb ? [] : cats.filter((c) => d['c' + c]);
@@ -775,7 +777,7 @@
         ${legacy.map((p) => `<div class="pj-cat"><span class="suave">Este partido no tenía categoría:</span><select name="lg${p.id}"><option value="">— elegir —</option>${cats.map((c) => `<option value="${c}">Sub ${c}</option>`).join('')}</select></div>`).join('')}
         </div>`,
       botones: [
-        jn ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmar('¿Eliminar este partido (todas sus categorías) y sus atenciones registradas? Podrás deshacerlo por unos segundos.', 'Eliminar', () => { K.conDeshacer('Partido eliminado', () => { jn.ps.slice().forEach((p) => K.quitarPartidoYAtenciones(inf, p)); K.ui.partidoId = null; }); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        jn ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar este partido (todas sus categorías) y sus atenciones registradas? Podrás deshacerlo por unos segundos.', 'Eliminar', () => { K.conDeshacer('Partido eliminado', () => { jn.ps.slice().forEach((p) => K.quitarPartidoYAtenciones(inf, p)); K.ui.partidoId = null; }); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         ...(!jn && opt.torneoId ? [{ txt: 'Guardar y agregar otro', cls: 'sec otro', fn: (m, hoja) => { if (guardarForm(hoja, true)) hoja._otro(); return false; } }] : []),
         {
           txt: 'Guardar',
@@ -911,7 +913,7 @@
     vaciarPartidos(el, ev) {
       if (ev) ev.preventDefault();
       const inf = K.inf(), n = K.jornadas(inf).length;
-      K.confirmar(`¿Borrar los ${n} partidos de ${K.esc(inf.nombre)} y las atenciones registradas en ellos? Podrás deshacerlo por unos segundos.`, 'Vaciar calendario', () => { K.conDeshacer('Calendario vaciado', () => { inf.partidos.slice().forEach((p) => K.quitarPartidoYAtenciones(inf, p)); K.ui.partidoId = null; }); });
+      K.confirmarEscribiendo('vaciar', `¿Borrar los ${n} partidos de ${K.esc(inf.nombre)} y las atenciones registradas en ellos? Podrás deshacerlo por unos segundos.`, 'Vaciar calendario', () => { K.conDeshacer('Calendario vaciado', () => { inf.partidos.slice().forEach((p) => K.quitarPartidoYAtenciones(inf, p)); K.ui.partidoId = null; }); });
     },
     nuevoPartido() { K.formPartido(); },
     editPartido(el) { const jn = jornadaPorId(el.dataset.id); if (jn) K.formPartido(jn); },

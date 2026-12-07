@@ -308,7 +308,7 @@
     K.modal({
       titulo: d.titulo || d.tipo,
       cuerpo: `<p class="suave" style="margin:-4px 0 8px">${e(d.tipo)}${d.fecha ? ' · ' + e(fc(d.fecha)) : ''}${caso ? ' · ' + e(caso.titulo) : ''}</p><img class="doc-grande" src="${d.img}" alt="${e(d.titulo || d.tipo)}">`,
-      botones: [{ txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmar('¿Eliminar este documento? No se puede deshacer.', 'Eliminar', () => { inf.documentos = inf.documentos.filter((x) => x.id !== id); K.guardar(); K.aviso('Documento eliminado'); K.render(); }); return true; } }, { txt: 'Cerrar', cls: 'sec' }]
+      botones: [{ txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar este documento? No se puede deshacer.', 'Eliminar', () => { inf.documentos = inf.documentos.filter((x) => x.id !== id); K.guardar(); K.aviso('Documento eliminado'); K.render(); }); return true; } }, { txt: 'Cerrar', cls: 'sec' }]
     });
   }
 

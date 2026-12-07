@@ -357,7 +357,7 @@
   }
   function pedirEliminar(inf, t) {
     const n = partidosDe(inf, t).length;
-    K.confirmar(`¿Eliminar el torneo <b>${e(t.nombre)}</b>? ${n ? `Sus ${n} partido${n === 1 ? '' : 's'} no se borran: quedan sin torneo.` : ''} Podrás deshacerlo por unos segundos.`, 'Eliminar torneo', () => {
+    K.confirmarEscribiendo('eliminar', `¿Eliminar el torneo <b>${e(t.nombre)}</b>? ${n ? `Sus ${n} partido${n === 1 ? '' : 's'} no se borran: quedan sin torneo.` : ''} Podrás deshacerlo por unos segundos.`, 'Eliminar torneo', () => {
       K.conDeshacer('Torneo eliminado', () => { eliminar(inf, t); K.ui.torneoId = null; K.ui.partTab = 'torneos'; });
     });
   }

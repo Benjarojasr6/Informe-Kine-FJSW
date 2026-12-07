@@ -367,15 +367,14 @@
       ${K.avisoTemporada ? K.avisoTemporada() : ''}
       ${!K.vivos(K.inf()).length ? '<div class="aviso">Aún no hay jugadores en este informe. Agrégalos en la pestaña <b>Jugadores</b> y vuelve aquí.</div>' : ''}
       ${ed ? `<button type="button" class="hoy-grande" data-acc="nuevaAtencion"><span class="mini-ico">${K.ico('svg:atenciones')}</span><span>Registrar atención</span></button>
-      <div class="hoy-rapidos"><button type="button" class="btn sec" data-acc="hoyRepetir">${K.uiIco('copiar', 18)} Repetir última</button><button type="button" class="btn sec" data-acc="hoyVarios">${K.uiIco('jugadores', 18)} Varios jugadores</button><button type="button" class="btn sec" data-acc="nuevoCaso">${K.uiIco('mas', 18)} Lesión</button></div>
+      <div class="hoy-rapidos"><button type="button" class="btn sec" data-acc="hoyRepetir">${K.uiIco('copiar', 18)} Repetir última</button><button type="button" class="btn sec" data-acc="hoyVarios">${K.uiIco('jugadores', 18)} Varios jugadores</button></div>
+      <div class="hoy-rapidos"><button type="button" class="btn sec" data-acc="hoyCaso">${K.uiIco('mas', 18)} Lesión o molestia</button><button type="button" class="btn" data-acc="segNuevo" style="min-height:44px">${K.uiIco('mas', 18)} Nueva activación de seguro</button></div>
       <p class="suave hoy-n" data-hoy-n>${d.nAtencionesHoy ? `Hoy llevas <b>${d.nAtencionesHoy}</b> ${d.nAtencionesHoy === 1 ? 'atención' : 'atenciones'} registrada${d.nAtencionesHoy === 1 ? '' : 's'}.` : 'Aún no registras atenciones hoy.'}</p>` : ''}
       ${d.scat.length ? `<div class="card cm-card" data-hoy-scat><h2>SCAT5 pendiente <span class="suave" style="font-weight:400">(${d.scat.length})</span></h2><div class="lista">${d.scat.map((x) => `<div class="item"><div class="txt" data-acc="hoyFicha" data-jid="${e(x.jid)}"><b>${e(x.nombre)}</b><span>${e(x.txt)}</span></div>${ed ? `<button type="button" class="btn chico" data-acc="hoyScat" data-caso="${e(x.casoId)}">Continuar</button>` : ''}</div>`).join('')}</div></div>` : ''}
-      <div class="card" data-hoy-les><div class="fila sb"><h2 style="margin:0">Lesionados activos <span class="suave" style="font-weight:400">(${d.lesionados.length})</span></h2><a href="#" data-acc="hoyKine" class="suave">Ver en Kine</a></div>
+      <div class="card" data-hoy-les><div class="fila sb"><h2 style="margin:0">Lesionados activos hoy <span class="suave" style="font-weight:400">(${d.lesionados.length})</span></h2><a href="#" data-acc="hoyKine" class="suave">Ver en Kine</a></div>
         ${d.lesionados.length ? d.lesionados.map(filaLesionado).join('') : `<p class="vacio-msg">No hay lesionados activos en Sub ${cat}.</p>`}</div>
       ${nCtl ? `<div class="card" data-hoy-ctl><h2>Controles de hoy y vencidos <span class="suave" style="font-weight:400">(${nCtl})</span></h2><p class="sub">Los vencidos son fechas de control, examen o procedimiento que ya pasaron y siguen sin actualizarse en la ficha del lesionado.</p>
         <div class="lista">${d.controles.vencidos.map((x) => filaCtl(x, true)).join('')}${d.controles.hoy.map((x) => filaCtl(x, false)).join('')}</div></div>` : ''}
-      ${d.sinAtencion.length ? `<div class="card" data-hoy-sin><h2>Sin atención hace más de 5 días <span class="suave" style="font-weight:400">(${d.sinAtencion.length})</span></h2>
-        <div class="lista">${d.sinAtencion.map((x) => `<div class="item"><div class="txt" data-acc="hoyFicha" data-jid="${e(x.jid)}"><b>${e(x.nombre)}</b><span>${x.nunca ? 'Sin atenciones desde que se lesionó' : 'Última atención'} · hace ${x.dias} días</span></div>${ed ? `<button type="button" class="btn sec" data-acc="hoyAtender" data-jid="${e(x.jid)}" data-caso="${e(x.casoId)}">Atender</button>` : ''}</div>`).join('')}</div></div>` : ''}
       ${d.partidos.length ? `<div class="card" data-hoy-part><h2>Partidos de hoy y mañana</h2><div class="lista">${d.partidos.map((p) => `<div class="item" data-acc="hoyPartido" data-id="${e(p.id)}"><span class="mini-ico">${K.ico('svg:balon')}</span><div class="txt"><b>${p.hoy ? 'Hoy' : 'Mañana'} · vs ${e(p.rival || '—')}</b><span>${p.cat ? 'Sub ' + p.cat + ' · ' : ''}${p.local ? 'Local' : 'Visita'} · ${e(fc(p.fecha))}</span></div></div>`).join('')}</div></div>` : ''}`;
   };
   K.PANTALLAS.unshift(['hoy', 'Hoy', K.pHoy]);
@@ -390,6 +389,7 @@
     hoyKine(el, ev) { if (ev) ev.preventDefault(); K.ui.pantalla = 'kine'; K.render(); window.scrollTo(0, 0); },
     hoyPartido(el) { K.ui.pantalla = 'calendario'; K.ui.partidoId = el.dataset.id; K.ui.partVista = null; K.render(); window.scrollTo(0, 0); },
     hoyRepetir() { K.formAtencion({ repetir: true, abrirSel: true }); },
+    hoyCaso() { K.formCaso({}); },
     hoyVarios() { K.formAtencion({ varios: true }); }
   });
 })();

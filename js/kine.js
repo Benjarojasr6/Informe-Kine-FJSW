@@ -235,7 +235,7 @@
         <div class="fila gap"><button class="btn ghost chico" data-acc="kineMes" data-d="-1" aria-label="Mes anterior">${K.uiIco('atras', 18)}</button><b class="kc-mes">${MESES[m - 1]} ${y}</b><button class="btn ghost chico" data-acc="kineMes" data-d="1" aria-label="Mes siguiente" style="transform:scaleX(-1)">${K.uiIco('atras', 18)}</button></div></div>
       <div class="kc-modo"><button type="button" class="kc-switch${s.cal === 'prox' ? ' on' : ''}" role="switch" aria-label="Mostrar solo las próximas fechas" aria-checked="${s.cal === 'prox'}" data-acc="kineCalModo"><i></i></button><span>${s.cal === 'prox' ? '<b>Solo próximas fechas</b> (desde hoy en adelante)' : '<b>Todo el histórico</b> (incluye lo ya ocurrido)'}</span></div>
       <div class="kc-grid">${DIAS_SEM.map((d) => `<em>${d}</em>`).join('')}${celdas}</div>
-      <div class="kc-ley"><span><u class="borde"></u>Día con fechas</span><span><u class="c"></u>Próximo control</span><span><u class="x"></u>Próximo examen</span><span><u class="p"></u>Próximo procedimiento</span><span><u class="q"></u>Cirugía</span><span><b class="kc-L inl">L</b>Día de lesión</span><span><b class="kc-R inl">R</b>Inicio del reintegro deportivo</span><span><b class="kc-A inl">A</b>Alta</span></div>
+      <div class="kc-ley"><span><u class="hoyl"></u>Hoy</span><span><u class="borde"></u>Día con fechas</span><span><u class="c"></u>Próximo control</span><span><u class="x"></u>Próximo examen</span><span><u class="p"></u>Próximo procedimiento</span><span><u class="q"></u>Cirugía</span><span><b class="kc-L inl">L</b>Día de lesión</span><span><b class="kc-R inl">R</b>Inicio del reintegro deportivo</span><span><b class="kc-A inl">A</b>Alta</span></div>
       <h3 class="kc-sub">${s.dia ? 'Fechas del ' + e(fc(s.dia)) + ' <a href="#" data-acc="kineDia" data-f="">ver todas</a>' : s.cal === 'prox' ? 'Próximas fechas' : 'Fechas recientes y próximas'}</h3>
       ${s.dia || s.cal === 'prox' ? '' : '<p class="suave kc-nota">Se muestran los 5 días anteriores y los 5 siguientes. <b class="kc-rojo">En rojo</b>: pendiente cuya fecha ya pasó (toca «Ya se hizo» si ya se hizo). En gris: lo que ya ocurrió.</p>'}
       ${filas || `<p class="vacio-msg" style="padding:10px">${s.dia ? 'No hay fechas ese día.' : s.cal === 'prox' ? 'Sin fechas próximas por ahora.' : 'Sin fechas por ahora. Se agregan desde la ficha de cada lesionado (toca su nombre) o al registrar un control, examen o cirugía con fecha futura.'}</p>`}`;
@@ -263,7 +263,7 @@
       filas += filaKine(it);
     });
     return `${calendarioPlegable(todos)}${alerta}
-      <div class="card" data-kine-les><div class="fila sb wrap gap"><h2 style="margin:0">Lesionados <span class="suave" style="font-weight:400">(${les.length})</span></h2>
+      <div class="card" data-kine-les><div class="fila sb wrap gap"><h2 style="margin:0">${s.fecha ? 'Lesionados el ' + e(fc(s.fecha)) : 'Lesionados activos hoy'} <span class="suave" style="font-weight:400">(${les.length})</span></h2>
         <div class="fila gap kf-dia"><button class="btn ghost chico" data-acc="kineFechaMas" data-d="-1" aria-label="Día anterior">${K.uiIco('atras', 18)}</button>
           <input type="date" value="${e(s.fecha)}" data-acc-change="kineFecha" aria-label="Día de asistencia">
           <button class="btn ghost chico" data-acc="kineFechaMas" data-d="1" aria-label="Día siguiente" style="transform:scaleX(-1)">${K.uiIco('atras', 18)}</button>
@@ -502,7 +502,7 @@
   K.pKine = function () {
     const s = ks();
     const cuerpo = s.sec === 'sem' ? pSemanal() : s.sec === 'seguro' ? (K.kineSeguroHTML ? K.kineSeguroHTML() : '') : s.sec === 'anual' ? (K.kineAnualHTML ? K.kineAnualHTML() : '') : pSeguimiento();
-    const btnAdd = s.sec === 'seguro' && K.verPrivado && K.verPrivado() && K.puedeEditar() ? `<button class="btn" data-acc="segNuevo">${K.uiIco('mas', 18)} Nueva activación</button>` : `<button class="btn" data-acc="kineAgregar">${K.uiIco('mas', 18)} Agregar</button>`; // v1.9.13: en Seguro el botón de arriba crea una activación
+    const btnAdd = s.sec === 'seguro' && K.verPrivado && K.verPrivado() && K.puedeEditar() ? `<button class="btn" data-acc="segNuevo">${K.uiIco('mas', 18)} Nueva activación</button>` : ''; // v1.9.42: se quitó «Agregar» de arriba (se registra desde Hoy o desde la ficha); en Seguro queda «Nueva activación»
     return `<div class="titulo-vista"><h1>Kine</h1>${btnAdd}</div>
       <div class="tabs kine-secs">${SECS.map(([id, t]) => `<button class="${s.sec === id ? 'act' : ''}" data-acc="kineSec" data-sec="${id}">${t}</button>`).join('')}</div>
       ${cuerpo}`;

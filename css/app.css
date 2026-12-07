@@ -1483,3 +1483,11 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .bl-fila.bl-sub { margin-left: 22px; border-left: 3px solid #cfe0d5; padding-left: 10px; }
 
 /* v1.9.32 · botonera «Con dato y sin dato» (Informe, arriba) */
+
+/* v1.9.42: campo obligatorio que falta */
+.campo-falta { outline: 2px solid #c0392b; outline-offset: 3px; border-radius: 8px; }
+#view .kc.hoy { background: var(--verde); color: #fff; border: 2px solid var(--verde-2); box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--verde); font-size: 17px; font-weight: 800; z-index: 1; }
+#view .kc.hoy.sel { background: var(--verde-2); }
+.kc-ley u.hoyl { width: 14px; height: 12px; border-radius: 3px; background: var(--verde); }
+/* v1.9.42: las pestañas de Kine se acomodan en dos filas en celular (antes la última quedaba cortada) */
+.kine-secs { flex-wrap: wrap; overflow-x: visible; }

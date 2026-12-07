@@ -109,6 +109,19 @@
     });
   };
 
+  // v1.9.42: acciones que borran o vacían algo piden escribir una palabra para confirmar (así no se borra por un toque equivocado)
+  K.confirmarEscribiendo = function (palabra, msg, okTxt, fn, peligro) {
+    K.modal({
+      titulo: 'Confirmar',
+      cuerpo: `<p>${msg}</p><label class="campo"><span>Para confirmar, escribe <b>${e(palabra)}</b></span><input type="text" data-conf-palabra autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Escribe ${e(palabra)} para confirmar"></label>`,
+      botones: [{ txt: 'Cancelar', cls: 'sec' }, { txt: okTxt || 'Aceptar', cls: peligro === false ? '' : 'peligro', fn: (m, hoja) => {
+        const inp = hoja.querySelector('[data-conf-palabra]');
+        if (!inp || inp.value.trim().toLowerCase() !== String(palabra).toLowerCase()) { K.aviso('Escribe «' + palabra + '» para confirmar', true); if (inp) { inp.classList.add('campo-falta'); inp.focus(); } return false; }
+        fn();
+      } }]
+    });
+  };
+
   /* ---------- Formularios ---------- */
   K.opts = (lista, sel) => lista.map(([v, t]) => `<option value="${e(v)}"${String(v) === String(sel) ? ' selected' : ''}>${e(t)}</option>`).join('');
   K.optsJugadores = (inf, sel, conVacio) =>

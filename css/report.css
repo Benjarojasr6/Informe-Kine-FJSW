@@ -724,3 +724,65 @@ mark.epi-rep { background: #fff200; color: #1f2937; padding: 0 3px; border-radiu
 .p-fcat span { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: #6b776f; }
 .p-fcat b { font-family: Caladea, Georgia, serif; font-size: 54px; font-weight: 700; line-height: 1.05; color: #1d5a33; margin-bottom: 14px; }
 .p-fcat b.p-fanio { font-size: 38px; margin-bottom: 0; }
+
+/* ---------- Jugadores foco (v1.9.41): páginas 16:9 horizontales (1440 × 810 px) ---------- */
+.fo-s { position: relative; width: 1440px; height: 810px; overflow: hidden; background: #f6f8f5; color: #0b3d2b; font-family: Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif; box-sizing: border-box; }
+.fo-s *, .fo-s *::before, .fo-s *::after { box-sizing: border-box; }
+.fo-s.dk { background: #0b3d2b; color: #fff; }
+.fo-lbl { position: absolute; left: 95px; font-size: 16px; letter-spacing: .2em; font-weight: 700; text-transform: uppercase; }
+.fo-h1 { position: absolute; left: 95px; margin: 0; font-weight: 700; color: #fff; line-height: 1.08; font-family: Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif; letter-spacing: 0; }
+.fo-bar { position: absolute; left: 95px; height: 5px; background: #3aa66a; border-radius: 3px; }
+.fo-p { position: absolute; left: 95px; margin: 0; font-size: 24px; line-height: 1.5; color: #fff; }
+.fo-foot { position: absolute; left: 95px; top: 742px; font-size: 15px; letter-spacing: .06em; color: #6b776f; }
+.fo-s.dk .fo-foot { color: #cfe5d6; }
+.fo-card { position: absolute; width: 403px; height: 187px; background: #fff; border: 1.5px solid #dfe6e1; border-radius: 14px; text-align: center; padding: 26px 24px; overflow: hidden; }
+.fo-card h4 { margin: 10px 0 8px; font-size: 21px; color: #0b3d2b; }
+.fo-card p { margin: 0; font-size: 16px; line-height: 1.5; color: #6b776f; }
+.fo-card.d { background: #0b3d2b; border-color: #0b3d2b; }
+.fo-card.d h4 { color: #fff; }
+.fo-card.d p { color: #cfe5d6; }
+.fo-band { position: absolute; left: 0; top: 0; width: 1440px; height: 226px; overflow: hidden; background: url(../img/fondo-ficha.jpg) center/cover no-repeat; }
+.fo-band .t1 { position: absolute; left: 95px; top: 36px; font-size: 16px; letter-spacing: .28em; color: #cfe5d6; }
+.fo-band h2 { position: absolute; left: 95px; top: 60px; margin: 0; font-size: 46px; font-weight: 700; color: #fff; font-family: Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif; line-height: 1.15; letter-spacing: 0; white-space: nowrap; }
+.fo-band .t2 { position: absolute; left: 95px; top: 123px; font-size: 20px; color: #fff; }
+.fo-band .t3 { position: absolute; left: 95px; top: 150px; font-size: 17px; letter-spacing: .1em; color: #cfe5d6; }
+.fo-band .logo { position: absolute; right: 30px; top: 22px; width: 56px; height: 56px; object-fit: contain; z-index: 3; }
+.fo-band .jug { position: absolute; right: 104px; top: 0; height: 268px; width: auto; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); mask-image: linear-gradient(to bottom, #000 80%, transparent 100%); }
+.fo-band .jug.rd { height: 190px; width: 190px; border-radius: 50%; object-fit: cover; top: 18px; right: 150px; border: 3px solid rgba(255,255,255,.7); -webkit-mask-image: none; mask-image: none; }
+.fo-h3 { position: absolute; margin: 0; font-size: 22px; font-weight: 700; color: #0b3d2b; font-family: Inter, system-ui, 'Segoe UI', Roboto, Arial, sans-serif; letter-spacing: 0; }
+.fo-tabla { position: absolute; left: 95px; top: 292px; width: 753px; border-collapse: collapse; table-layout: fixed; font-size: 16px; }
+.fo-tabla th { background: #0b3d2b; color: #fff; text-align: left; font-weight: 400; padding: 0 16px; height: 44px; font-size: 16px; }
+.fo-tabla td { padding: 0 16px; height: 41px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #0b3d2b; }
+.fo-tabla tr:nth-child(odd) td { background: #fff; }
+.fo-tabla tr:nth-child(even) td { background: #ebf0ec; }
+.fo-meta { position: absolute; left: 95px; top: 476px; width: 753px; font-size: 15px; color: #6b776f; line-height: 1.35; }
+.fo-ev { position: absolute; left: 95px; top: 572px; width: 753px; }
+.fo-ev div { display: flex; align-items: center; gap: 10px; font-size: 21px; margin-bottom: 12px; height: 30px; color: #0b3d2b; }
+.fo-ev span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.fo-ev svg { flex: none; }
+.fo-tl { position: absolute; width: 226px; height: 82px; border-radius: 12px; color: #fff; text-align: center; }
+.fo-tl b { display: block; font-size: 30px; margin-top: 11px; line-height: 1.1; }
+.fo-tl span { font-size: 13px; letter-spacing: .04em; text-transform: uppercase; }
+.fo-tl.v { background: #1c7a4d; }
+.fo-tl.a { background: #e6a817; color: #2b1f00; }
+.fo-tl.r { background: #c0392b; }
+.fo-tl.g { background: #e3e8e4; color: #7b877f; border: 1.5px dashed #aab5ad; }
+.fo-foco { position: absolute; left: 878px; top: 510px; width: 465px; max-height: 214px; overflow: hidden; background: #fff; border: 1.5px solid #dfe6e1; border-left: 5px solid #1c7a4d; border-radius: 12px; padding: 14px 18px; font-size: 16px; line-height: 1.45; color: #3b4a41; }
+.fo-foco b { color: #0b3d2b; }
+.fo-foco .vacio { color: #9aa59e; }
+.fo-peso { position: absolute; left: 878px; top: 292px; font-size: 15px; color: #6b776f; }
+
+/* pantalla de Jugadores foco (en la app) */
+.fo-lista { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.fo-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border: 1px solid var(--borde, #dfe6e1); border-radius: 12px; background: #fff; }
+.fo-fila.sel { border-color: #3aa66a; background: #f1f8f3; }
+.fo-fila .check { flex: 1 1 260px; min-width: 0; }
+.fo-fila small { display: block; color: #6b776f; font-size: 13px; }
+.fo-sug { display: inline-block; background: #e6a817; color: #3a2a00; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 99px; }
+.fo-falta { display: inline-block; background: #fbe9e7; color: #8a2a1e; font-size: 13px; padding: 2px 10px; border-radius: 99px; }
+.fo-acc { display: flex; flex-wrap: wrap; gap: 6px; }
+.fo-acc .btn { min-height: 44px; min-width: 44px; }
+.fo-chip { display: inline-block; min-width: 54px; text-align: center; padding: 2px 8px; border-radius: 8px; font-size: 13px; font-weight: 700; color: #fff; background: #9aa59e; }
+.fo-chip.v { background: #1c7a4d; } .fo-chip.a { background: #e6a817; color: #2b1f00; } .fo-chip.r { background: #c0392b; }
+.fo-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; }
+.fo-rowtab { display: grid; grid-template-columns: 1fr 90px 1fr; gap: 8px; margin-bottom: 8px; }

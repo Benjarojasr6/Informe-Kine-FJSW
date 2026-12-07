@@ -66,7 +66,7 @@
   };
   K.formListaQuitar = (campo, de) => {
     const n = K.listaCuenta(campo, de);
-    K.confirmar(`¿Quitar «${de}»? Se borra de ${n} ${n === 1 ? 'registro' : 'registros'} (los registros se mantienen, solo queda ese dato en blanco).`, 'Quitar', () => { const k = K.listaCambiar(campo, de, ''); K.guardar(); K.aviso('Quitado de ' + k + (k === 1 ? ' registro' : ' registros')); K.render(); });
+    K.confirmarEscribiendo('quitar', `¿Quitar «${de}»? Se borra de ${n} ${n === 1 ? 'registro' : 'registros'} (los registros se mantienen, solo queda ese dato en blanco).`, 'Quitar', () => { const k = K.listaCambiar(campo, de, ''); K.guardar(); K.aviso('Quitado de ' + k + (k === 1 ? ' registro' : ' registros')); K.render(); });
   };
   // Lesiones anteriores del mismo jugador en la misma zona (o con el mismo nombre): sirven para sugerir «recidiva».
   K.casosPrevios = (inf, c) => (inf.casos || []).filter((x) => x.id !== c.id && x.jugadorId === c.jugadorId && x.tipo === 'lesion' && (x.inicio || '') < (c.inicio || '9999')
@@ -302,7 +302,17 @@
       const ids = extra.length ? extra : d.jugadorId ? [d.jugadorId] : [];
       if (!ids.length) { K.aviso(hoja._enVarios && hoja._enVarios() ? 'Marca al menos un jugador' : 'Elige al menos un jugador', true); return false; }
       if (!d.fecha) { K.aviso('Falta la fecha', true); return false; }
-      if (!Object.keys(tr).length && !(d.notas || '').trim()) { K.aviso('Agrega al menos una intervención o escribe una nota: no se guarda una atención vacía', true); return false; }
+      if (!Object.keys(tr).length) { K.aviso('Marca al menos una intervención. Si solo evaluaste o no hiciste nada, usa «Solo evaluación» o «Sin intervención»', true); const c0 = hoja.querySelector('.contador'); if (c0) { try { c0.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { /* sin scroll */ } } return false; }
+      // v1.9.42: aviso (no bloqueo) si ya existe una atención igual del mismo jugador y día; se guarda si se toca Guardar otra vez
+      if (!rec) {
+        const firma = JSON.stringify(Object.keys(tr).sort().map((k) => [k, tr[k]]));
+        const rep = ids.map((id) => inf.atenciones.find((a) => a.jugadorId === id && a.fecha === d.fecha && JSON.stringify(Object.keys(a.trat || {}).sort().map((k) => [k, a.trat[k]])) === firma)).filter(Boolean);
+        if (rep.length && hoja._dupFirma !== firma + '|' + d.fecha + '|' + ids.join(',')) {
+          hoja._dupFirma = firma + '|' + d.fecha + '|' + ids.join(',');
+          const quien = rep.length === 1 ? ((K.jugador(inf, rep[0].jugadorId) || {}).nombre || 'El jugador') : rep.length + ' jugadores';
+          K.aviso(`${quien} ya tiene una atención igual el ${K.fechaCorta(d.fecha)}. Si es otra distinta (ej. vendaje en cancha y en el entretiempo), toca Guardar otra vez`, true); return false;
+        }
+      }
       const meta = { origen: K.segValor(hoja, 'origen') || 'ssw', temporada: d.temporada, clase: d.clase };
       if (d.torneoId) meta.torneoId = d.torneoId; else if (rec) delete rec.torneoId;
       const cj = K.catJuegoValor(hoja); if (cj) meta.catJuego = cj; else if (cj === 0 && rec) delete rec.catJuego;
@@ -396,6 +406,23 @@
             const d = K.datos(hoja);
             if (!d.jugadorId) { K.aviso('Elige un jugador', true); return false; }
             if (!d.titulo.trim()) { K.aviso('Escribe qué lesión o molestia es', true); return false; }
+            // v1.9.42: un registro nuevo no se guarda sin zona; una lesión nueva tampoco sin tejido, mecanismo y terreno (al editar no se bloquea: hay registros antiguos)
+            if (!rec) {
+              const tipoNuevo = K.segValor(hoja, 'tipo');
+              const falta = (sel2, msg, abrir) => {
+                const el = hoja.querySelector(sel2);
+                if (abrir) { const det = hoja.querySelector('[data-mas]'); if (det) det.open = true; }
+                if (el) { el.classList.add('campo-falta'); try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { /* sin scroll */ } const f = el.matches('input,select,textarea') ? el : el.querySelector('input,select,textarea'); if (f && !f.matches('[type=checkbox]')) setTimeout(() => f.focus({ preventScroll: true }), 250); }
+                K.aviso(msg, true); return false;
+              };
+              hoja.querySelectorAll('.campo-falta').forEach((x) => x.classList.remove('campo-falta'));
+              if (!sel.size) return falta('[data-mapa]', 'Falta la zona del cuerpo: toca una o varias en el mapa');
+              if (tipoNuevo === 'lesion') {
+                if (!K.tejidosDe({ tejido: K.clinico.leer(hoja).tejido }).length) return falta('[data-tejidos]', 'Falta el tejido afectado: marca al menos uno', true);
+                if (!d.mecanismo) return falta('[name=mecanismo]', 'Falta saber dónde ocurrió (partido, entrenamiento…)', true);
+                if (!d.terreno) return falta('[name=terreno]', 'Falta el terreno de juego', true);
+              }
+            }
             const campos = {
               tipo: K.segValor(hoja, 'tipo'), jugadorId: d.jugadorId, titulo: d.titulo.trim(), contexto: d.contexto.trim(),
               gravedad: K.segValor(hoja, 'gravedad'), zonas: Array.from(sel), inicio: d.inicio, alta: d.alta,

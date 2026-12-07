@@ -35,6 +35,7 @@
       add(cuenta(inf.atenciones || [], (a) => !jug.has(a.jugadorId)), 'atención(es) de un jugador que ya no existe');
       add(cuenta(inf.atenciones || [], (a) => a.casoId && !casos.has(a.casoId)), 'atención(es) ligada(s) a un caso que ya no existe');
       add(cuenta(inf.seguros || [], (s) => !jug.has(s.jugadorId)), 'activación(es) de seguro de un jugador que ya no existe');
+      add(cuenta(inf.asistencias || [], (a) => !jug.has(a.jugadorId)), 'asistencia(s) de un jugador que ya no existe');
       add(cuenta(inf.segEventos || [], (x) => x.seguroId && !segs.has(x.seguroId)), 'evento(s) de seguro sin su activación');
       add(cuenta(inf.antecedentes || [], (x) => !jug.has(x.jugadorId)), 'antecedente(s) de un jugador que ya no existe');
       add(cuenta(inf.documentos || [], (x) => !jug.has(x.jugadorId)), 'documento(s) de un jugador que ya no existe');
@@ -90,6 +91,13 @@
     const prob = K.revisarIntegridad();
     if (prob.length) it.push({ e: 'aviso', t: 'Hay registros que revisar', d: prob.slice(0, 4).join(' · ') + (prob.length > 4 ? ' · …' : '') + '. No se borró nada; son datos sueltos que no aparecen en el informe.', btn: { acc: 'revisarRegistros', txt: 'Revisar y corregir' } });
     else it.push({ e: 'ok', t: 'Datos consistentes', d: 'Ningún registro suelto, ni fechas ilegibles, ni fotos demasiado pesadas.' });
+    // v1.9.42: datos que faltan en jugadores, casos, atenciones, partidos y activaciones (con acceso directo a la lista donde se completan)
+    if (K.datosPendientes) {
+      const tot = {}; let n = 0;
+      K.state.informes.forEach((inf) => K.datosPendientes(inf).forEach((g) => { if (g.items.length) { const k = g.c.tit + (K.state.informes.length > 1 ? ' (' + inf.nombre + ')' : ''); tot[k] = (tot[k] || 0) + g.items.length; n += g.items.length; } }));
+      if (n) { const l = Object.keys(tot).map((k) => tot[k] + ' · ' + k.charAt(0).toLowerCase() + k.slice(1)); it.push({ e: 'aviso', t: pl(n, 'dato por completar', 'datos por completar'), d: l.slice(0, 5).join(' · ') + (l.length > 5 ? ' · …' : '') + '. Se completan desde la tarjeta «Datos por completar», más abajo en Ajustes (muestra el informe en que estás; cambia de categoría para ver el otro).', btn: { acc: 'irPendientes', txt: 'Ir a datos por completar' } }); }
+      else it.push({ e: 'ok', t: 'Datos completos', d: 'No falta ningún dato en jugadores, lesiones, atenciones, partidos ni activaciones.' });
+    }
 
     // 4) Este dispositivo (se completa en segundo plano)
     it.push({ e: 'info', t: 'Este dispositivo', d: 'Revisando…', id: 'disp' });
@@ -168,6 +176,12 @@
       c.querySelector('[data-salud-res]').innerHTML = resumenTxt(it);
       dispositivo(); seguroNube();
       if (silencioso !== true) K.aviso('Revisado');
+    },
+    irPendientes() {
+      const ab = K.ui.pendAbierto || (K.ui.pendAbierto = {});
+      K.datosPendientes(K.inf()).forEach((g) => { if (g.items.length) ab[g.c.id] = true; });
+      K.render();
+      setTimeout(() => { const t = document.querySelector('.pend-card'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
     },
     async protegerDatos() {
       let ok = false;

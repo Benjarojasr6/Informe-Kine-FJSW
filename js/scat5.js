@@ -628,7 +628,7 @@
           if ((b = t.closest('[data-sc-edit]'))) { const x = evs.find((y) => y.id === b.dataset.scEdit); if (x) { x.estado = 'borrador'; x.paso = 0; vista = { t: 'mom', id: x.id }; persistir(); pintar(); } return; }
           if ((b = t.closest('[data-sc-del]'))) {
             const id = b.dataset.scDel;
-            K.confirmar('¿Eliminar esta evaluación? No se puede deshacer.', 'Eliminar', () => { evs = evs.filter((x) => x.id !== id); persistir(true); vista = { t: 'entrada' }; pintar(); K.aviso('Evaluación eliminada'); });
+            K.confirmarEscribiendo('eliminar', '¿Eliminar esta evaluación? No se puede deshacer.', 'Eliminar', () => { evs = evs.filter((x) => x.id !== id); persistir(true); vista = { t: 'entrada' }; pintar(); K.aviso('Evaluación eliminada'); });
             return;
           }
           if (t.closest('[data-sc-volver]')) { vista = vista.volverA || { t: 'entrada' }; pintar(); return; }

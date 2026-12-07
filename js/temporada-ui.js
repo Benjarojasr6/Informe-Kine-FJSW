@@ -220,7 +220,7 @@
         const c = hoja.querySelector('[data-corr-hist]');
         if (c) c.addEventListener('click', () => {
           m.cerrar();
-          setTimeout(() => K.confirmar(`Se borra el historial de cambios de categoría de <b>${e(j.nombre)}</b> (${e(K.textoHistorialCat(j))}). Quedará como <b>${e(j.categoria)}</b> de siempre. No se borra nada de lo registrado: todo se contará como ${e(j.categoria)}.`, 'Corregir historial', () => {
+          setTimeout(() => K.confirmarEscribiendo('borrar', `Se borra el historial de cambios de categoría de <b>${e(j.nombre)}</b> (${e(K.textoHistorialCat(j))}). Quedará como <b>${e(j.categoria)}</b> de siempre. No se borra nada de lo registrado: todo se contará como ${e(j.categoria)}.`, 'Corregir historial', () => {
             const gl = K.jugadorGlobal(j.id);
             if (gl && K.corregirHistorialCat(gl.j)) { K.guardar(); K.render(); K.aviso(`Historial corregido: ${gl.j.nombre} es ${gl.j.categoria} de siempre`); }
           }, false), 220);

@@ -168,7 +168,7 @@
           <p class="suave" style="margin:4px 0 0">Marca los que se hicieron por esta activación. Quedan combinados con el seguro y se cuentan una sola vez; sigues editándolos en Kine.</p></div>
         <p class="suave">Estos datos son privados: solo los ven los administradores y no salen en el informe.</p>`,
       botones: [
-        ya ? { txt: 'Quitar', cls: 'peligro', fn: () => { K.confirmar('¿Quitar esta activación del seguro? También se borran sus eventos.', 'Quitar', () => { const evs = evsDe(ya.inf, s).map((x) => x.id); ya.inf.seguros = ya.inf.seguros.filter((x) => x.id !== s.id); ya.inf.segEventos = (ya.inf.segEventos || []).filter((x) => !evs.includes(x.id)); K.guardar(); K.aviso('Quitado'); K.render(); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        ya ? { txt: 'Quitar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('quitar', '¿Quitar esta activación del seguro? También se borran sus eventos.', 'Quitar', () => { const evs = evsDe(ya.inf, s).map((x) => x.id); ya.inf.seguros = ya.inf.seguros.filter((x) => x.id !== s.id); ya.inf.segEventos = (ya.inf.segEventos || []).filter((x) => !evs.includes(x.id)); K.guardar(); K.aviso('Quitado'); K.render(); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         {
           txt: 'Guardar',
           fn: (m, hoja) => {
@@ -176,6 +176,7 @@
             const campos = { diagnostico: (d.diagnostico || '').trim(), rut: fmtRut(d.rut), fechaNac: d.fechaNac || '', comuna: (d.comuna || '').trim(), activacion: d.activacion || '', clinica: (d.clinica || '').trim(), nClinica: (d.nClinica || '').trim(), valor: Number(K.segDigitos(d.valor)) || 0, prevision: d.prevision || '', previsionDetalle: d.prevision ? (d.previsionDetalle || '').trim() : '' };
             { const pa = (d.pais || '').trim().slice(0, 80), po = (d.poliza || '').trim().slice(0, 60); if (pa) campos.pais = pa; if (K.COBERTURAS_SEGURO.includes(d.cobertura)) campos.cobertura = d.cobertura; if (po) campos.poliza = po; }
             if (!campos.diagnostico) { K.aviso('Escribe el diagnóstico o motivo de esta activación', true); return false; }
+            if (!campos.activacion) { K.aviso('Falta la fecha de activación del seguro', true); const fa = hoja.querySelector('[name=activacion]'); if (fa) { fa.classList.add('campo-falta'); try { fa.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { /* sin scroll */ } } return false; }
             let act = ya ? s : null, derivNueva = false;
             if (!(campos.valor > 0)) delete campos.valor;
             if (ya) { ['pais', 'cobertura', 'poliza', 'valor'].forEach((k) => { if (!(k in campos)) delete s[k]; }); Object.assign(s, campos); }
@@ -268,7 +269,7 @@
         <label class="campo"><span>Valor de este registro en el informe del seguro (opcional)</span><input type="text" inputmode="numeric" name="valor" data-miles value="${x.valor ? K.segMiles(x.valor) : ''}" placeholder="$ (vacío = usa el valor por nombre o el general)" autocomplete="off"></label>
         ${ev.tipo === 'examen' || ev.tipo === 'procedimiento' ? `<label class="check"><input type="checkbox" name="urgChk"${x.urg || x.deUrg ? ' checked' : ''}><span>Fue en la sala de urgencia de esta activación${act && act.activacion ? ' (' + e(fc(act.activacion)) + ')' : ''}</span></label>` : ''}`,
       botones: [
-        { txt: 'Quitar del seguro', cls: 'peligro', fn: () => { K.confirmar('¿Quitar este registro del seguro? El registro de Kine se mantiene.', 'Quitar', () => { K.desvincularSeguro(inf, ev.id); K.guardar(); K.aviso('Quitado del seguro'); K.render(); }); return true; } },
+        { txt: 'Quitar del seguro', cls: 'peligro', fn: () => { K.confirmarEscribiendo('quitar', '¿Quitar este registro del seguro? El registro de Kine se mantiene.', 'Quitar', () => { K.desvincularSeguro(inf, ev.id); K.guardar(); K.aviso('Quitado del seguro'); K.render(); }); return true; } },
         { txt: 'Editar en Kine', cls: 'sec', fn: () => { setTimeout(() => K.enInforme(inf, j, () => K.formEvento(ev.tipo, { rec: ev })), 240); } },
         { txt: 'Guardar', fn: (m, hoja) => {
           const c = hoja.querySelector('[name=urgChk]'), n = (hoja.querySelector('[name=nAsist]').value || '').trim().slice(0, 40);
@@ -315,7 +316,7 @@
         <p class="suave" style="margin:-4px 0 8px;font-size:13px">Si es por <b>continuidad de tratamiento</b>, el seguro te da un N.º de asistencia nuevo para este control, examen o procedimiento: anótalo aquí. Si aún no lo tienes, déjalo vacío y lo completas después.</p>
         <label class="check oculto" data-blq="urg"><input type="checkbox" name="urgChk"${rec && (rec.urg || rec.deUrg) || (!rec && opt.urg) ? ' checked' : ''}><span>Fue dentro de la sala de urgencia de esta activación (${e(fc(r.s.activacion || ''))}), sin N.º de asistencia propio</span></label>`,
       botones: [
-        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmar('¿Eliminar este evento?', 'Eliminar', () => { inf.segEventos = inf.segEventos.filter((x) => x.id !== rec.id); K.guardar(); K.aviso('Eliminado'); K.render(); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar este evento?', 'Eliminar', () => { inf.segEventos = inf.segEventos.filter((x) => x.id !== rec.id); K.guardar(); K.aviso('Eliminado'); K.render(); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         {
           txt: 'Guardar',
           fn: (m, hoja) => {
@@ -381,7 +382,7 @@
         <label class="campo"><span>N.º de asistencia (opcional)</span><input type="text" name="nAsist" value="${e(rec ? rec.nAsist || '' : '')}" autocomplete="off"></label>
         <p class="suave">No necesita una activación del seguro: cuenta en los totales, en el calendario anual y en el informe del seguro.</p>`,
       botones: [
-        ya ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmar('¿Eliminar esta hospitalización?', 'Eliminar', () => { ya.inf.segEventos = ya.inf.segEventos.filter((x) => x.id !== rec.id); K.guardar(); K.aviso('Eliminada'); K.render(); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        ya ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar esta hospitalización?', 'Eliminar', () => { ya.inf.segEventos = ya.inf.segEventos.filter((x) => x.id !== rec.id); K.guardar(); K.aviso('Eliminada'); K.render(); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         {
           txt: 'Guardar',
           fn: (m, hoja) => {
