@@ -91,8 +91,8 @@
       const jug = Object.keys(p.minutos || {}).filter((id) => ids.has(id) && Number(p.minutos[id]) > 0);
       if (inf._soloCat && !jug.length) return;
       const base = [['Condición', p.local ? 'Local' : 'Visita']];
-      if (p.res) base.push(['Resultado', p.res]);
-      base.push(['Jugado', p.jugado === false ? 'No' : 'Sí'], ['Duración', (p.duracion || 90) + ' min']);
+      if (K.resTxt(p)) base.push(['Resultado', K.resTxt(p)]);
+      base.push(['Jugado', p.jugado === false ? 'No' : 'Sí'], ['Duración', K.duracionTotal(p) + ' min']);
       if (f.agrupar === 'jugador') {
         jug.forEach((id) => out.push({ f: p.fecha || '', j: id, k: 'partidos', tag: 'Partido', cls: 'pa', titulo: 'vs ' + p.rival, det: base.concat([['Minutos jugados', p.minutos[id] + ' min']]), notas: p.notas || '' }));
       } else {

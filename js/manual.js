@@ -143,6 +143,21 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.47', `<ul>
+      <li><b>Atención en cancha tipo molestia:</b> toda atención de partido de tipo «Molestia» queda también como molestia del jugador (con su zona, y el contexto «partido vs X · min NN'»). Si alguna quedó sin su molestia (por ejemplo porque después se borró), la app la vuelve a crear sola al abrirse y avisa cuántas creó.</li>
+      <li><b>Se distinguen en las listas:</b> en los selectores de «lesión o molestia asociada», en el historial y en «Datos por completar», la molestia que nació en un partido muestra entre paréntesis el partido, por ejemplo «Molestia tobillo derecho · 21-11-2026 (partido vs Universidad Católica - Playoff 1/4F · min 65')».</li>
+      <li><b>Al borrar una molestia de partido</b> no se vuelve a crear sola; si luego editas esa atención y guardas, sí se crea de nuevo.</li>
+    </ul>`],
+    ['Novedades de la versión 1.9.46', `<ul>
+      <li><b>Partido suspendido:</b> en el partido, «Tiempo agregado, tiempo extra o suspensión» → marca «El partido se suspendió» y anota el minuto (0 si no alcanzó a empezar). Los minutos de los jugadores y los porcentajes se calculan hasta ese minuto.</li>
+      <li><b>Tiempo agregado y tiempo extra (2 × 15):</b> se anotan en el mismo bloque y se suman a la duración para los minutos jugados. Aparecen bajo el título del partido y en el informe.</li>
+      <li><b>Penales:</b> si el resultado es empate aparecen los campos de penales; el informe muestra «2-2 · penales 4-3 (ganó Wanderers)».</li>
+      <li><b>Partidos sin cerrar:</b> un partido con fecha pasada que sigue «por jugar» se avisa arriba en Partidos y en Hoy.</li>
+      <li><b>Equipos rivales (Ajustes):</b> lista de equipos con nombre y escudo. Al escribir el rival de un partido nuevo el escudo se pone solo. Si cambias el nombre o el escudo se actualizan sus partidos (pide confirmar); si dos nombres son el mismo equipo (por ejemplo «Deportes Recoleta» y «Recoleta») puedes unirlos.</li>
+      <li><b>Atención en cancha → molestia:</b> el contexto de la molestia dice «partido vs X · min NN'».</li>
+      <li><b>Informe:</b> cuando un jugador se lesiona jugando en otra categoría, la lesión cuenta donde ocurrió y en el informe se lee «jugador de Sub X (ocurrió en Sub Y)»; su ficha queda en su categoría.</li>
+      <li><b>Evaluación en cancha:</b> una intervención de partido necesita al menos una intervención marcada; si solo lo evaluaste usa «Evaluación en cancha».</li>
+    </ul>`],
     ['Novedades de la versión 1.9.45', `<ul>
       <li><b>Hoy:</b> «Registrar lesión» lleva su ícono de una sola tinta (blanco) en la misma fila que el texto, y «Registrar molestia» no lleva ícono.</li>
     </ul>`],

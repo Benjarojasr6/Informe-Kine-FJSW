@@ -754,6 +754,7 @@
         <p class="sub">Cambia la letra de toda la app y del informe en PDF. Se guarda para los dos kinesiólogos.</p>
         ${K.selectorFuentes()}</div>
       ${K.tarjetaFichaFormato ? K.tarjetaFichaFormato() : ''}
+      ${K.tarjetaEquipos ? K.tarjetaEquipos() : ''}
       <div class="card"><h2>Estilo de íconos</h2>
         <p class="sub">Se aplica en toda la app y en el informe. También puedes cambiarlo al elegir un ícono en “Nuevo”.</p>
         <select data-acc-change="pack" aria-label="Estilo de íconos" style="max-width:260px">${K.opts(K.PACKS, K.packIconos())}</select></div>

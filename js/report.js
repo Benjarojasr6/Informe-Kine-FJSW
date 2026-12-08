@@ -51,7 +51,7 @@
   function tarjetaPartido(j) {
     const logo = j.logoData ? `<img src="${e(j.logoData)}" alt="">` : j.logo ? `<img src="img/rivales/${e(j.logo)}.png" alt="">` : `<span class="sin-logo">${e((j.rival || '?').slice(0, 1))}</span>`;
     const fecha = j.fecha ? K.fechaCorta(j.fecha).slice(0, 5) : '';
-    const res = j.ps.filter((p) => p.res || j.ps.length > 1).map((p) => `<small>${K.etiquetaCatPartido(p) ? K.etiquetaCatPartido(p) + ' · ' : ''}${e(p.res || '—')}</small>`).join('');
+    const res = j.ps.filter((p) => K.resTxt(p) || j.ps.length > 1).map((p) => `<small>${K.etiquetaCatPartido(p) ? K.etiquetaCatPartido(p) + ' · ' : ''}${e(K.resTxt(p) || '—')}</small>`).join('');
     return `<div class="partido${j.jugado ? '' : ' pendiente'}">${logo}<div class="p-txt"><b>${e(j.rival)}</b><span>${j.local ? 'LOCAL' : 'VISITA'}${fecha ? ' · ' + fecha : ''}</span>${res}</div></div>`;
   }
   function filaStaff(s) {
@@ -549,7 +549,7 @@
         const j = K.jugador(inf, c.jugadorId), a = K.asistenciaKine(inf, j.id, { desde: c.inicio > per.desde ? c.inicio : per.desde, hasta: per.hasta });
         const est = c.alta ? 'Alta ' + K.fechaCorta(c.alta) : K.kineEstadoTxt(c);
         const cir = c.cirugia === true || inf.eventos.some((x) => x.tipo === 'cirugia' && x.casoId === c.id);
-        return `<tr><td><b>${e(j.nombre)}</b><small>${e(j.categoria || '')}</small></td><td>${e(c.titulo)}${e(conLado(c))}${e(K.tagTorneo(inf, c))}<small>${e(K.fechaCorta(c.inicio))}</small></td><td class="n">${K.diasBajaCaso(c, per)}</td>
+        return `<tr><td><b>${e(j.nombre)}</b><small>${e(j.categoria || '')}</small></td><td>${e(c.titulo)}${e(conLado(c))}${e(K.tagTorneo(inf, c))}<small>${e(K.fechaCorta(c.inicio))}${(() => { const g = K.catRegistro ? K.catRegistro(c) : null, h = K.catNum(j); return g && h && g !== h ? ' · jugador de Sub ' + h + ' (ocurrió en Sub ' + g + ')' : ''; })()}</small></td><td class="n">${K.diasBajaCaso(c, per)}</td>
           <td>${e(est)}${c.estadoNota ? `<small>${e(K.kineNotaTxt(c))}</small>` : ''}</td><td class="n">${a.pct == null ? '--' : `<span class="kn-pct ${K.kineSemaforo(a.pct)}">${a.pct}%</span>`}</td><td class="n">${cir ? 'Sí' : 'No'}</td><td class="n">${c.recidiva === true ? 'Sí' : 'No'}</td></tr>`;
       };
       // v1.9.0: primero «Lesionados actuales» y después el registro. v1.6.11: dos listas distintas. 1) Registro de todos los lesionados del período (con o sin alta). 2) Lesionados actuales: los del período que aún no tienen alta.

@@ -6,7 +6,7 @@
   const casosOpts = (inf, jid, sel) =>
     '<option value="">— sin asociar —</option>' +
     inf.casos.filter((c) => c.jugadorId === jid).sort((a, b) => (b.inicio || '').localeCompare(a.inicio || ''))
-      .map((c) => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${e(c.titulo)} (${c.tipo === 'lesion' ? 'lesión' : 'molestia'})${c.inicio ? ' · ' + e(K.fechaCorta(c.inicio)) : ''}</option>`).join('');
+      .map((c) => `<option value="${c.id}"${c.id === sel ? ' selected' : ''}>${e(c.titulo)} (${c.tipo === 'lesion' ? 'lesión' : 'molestia'})${c.inicio ? ' · ' + e(K.fechaCorta(c.inicio)) : ''}${e(K.casoPartidoTxt(c))}</option>`).join('');
   /* v1.9.7 · Listas que se van aprendiendo (centros médicos, médicos, centros kinésicos): una lista desplegable con lo ya usado + «Agregar nuevo…».
      K.valoresUsados(campo) junta lo escrito en todos los registros (eventos, eventos del seguro, asistencias, activaciones); K.campoLista arma el campo; K.valorLista lo lee. */
   const FUENTES_LISTA = {
@@ -77,7 +77,7 @@
   // La que más se parece (misma zona o mismo nombre) y que empezó antes o el mismo día
   K.relacionSugerida = (inf, c) => K.lesionesRelacionables(inf, c).find((x) => (!c.inicio || !x.inicio || x.inicio <= c.inicio)
     && ((x.zonas || []).some((z) => (c.zonas || []).includes(z)) || (x.titulo || '').trim().toLowerCase() === (c.titulo || '').trim().toLowerCase())) || null;
-  const optsRelacion = (lista, sel) => `<option value="">No, ninguna</option>` + lista.map((x) => `<option value="${e(x.id)}"${x.id === sel ? ' selected' : ''}>${e(x.titulo)} · ${e(K.fechaCorta(x.inicio))}${x.alta ? ' · alta ' + e(K.fechaCorta(x.alta)) : ' · en curso'}</option>`).join('');
+  const optsRelacion = (lista, sel) => `<option value="">No, ninguna</option>` + lista.map((x) => `<option value="${e(x.id)}"${x.id === sel ? ' selected' : ''}>${e(x.titulo)} · ${e(K.fechaCorta(x.inicio))}${e(K.casoPartidoTxt(x))}${x.alta ? ' · alta ' + e(K.fechaCorta(x.alta)) : ' · en curso'}</option>`).join('');
   K.avisoRecidiva = (previas, marcada) => (previas.length ? `Este jugador ya tuvo ${previas.length === 1 ? 'una lesión parecida' : previas.length + ' lesiones parecidas'} (${previas.map((x) => x.titulo + ' · ' + K.fechaCorta(x.inicio)).join('; ')}). ${marcada ? 'Quedó marcada como recidiva; desmárcala si no lo es.' : '¿Es una recidiva?'}` : '');
   const quitar = (arr, id) => { const i = arr.findIndex((x) => x.id === id); if (i >= 0) arr.splice(i, 1); };
   const sinJugadores = () => { K.aviso('Primero agrega jugadores a la lista.', true); K.formLista && K.formLista(); };
@@ -399,7 +399,7 @@
         ${K.clinico.html(rec || {}, { sinFechas: conv, sinAltas: grav === 'nolimitante' })}
         </div></details>`,
       botones: [
-        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.conDeshacer('Registro eliminado (las atenciones asociadas se conservan)', () => { quitar(inf.casos, rec.id); K.state.informes.forEach((i) => i.casos.forEach((c) => { if (c.convertidaA === rec.id) delete c.convertidaA; })); inf.atenciones.forEach((a) => { if (a.casoId === rec.id) a.casoId = ''; }); }); } } : { txt: 'Cancelar', cls: 'sec' },
+        rec ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.conDeshacer('Registro eliminado (las atenciones asociadas se conservan)', () => { quitar(inf.casos, rec.id); K.state.informes.forEach((i) => i.casos.forEach((c) => { if (c.convertidaA === rec.id) delete c.convertidaA; })); inf.atenciones.forEach((a) => { if (a.casoId === rec.id) a.casoId = ''; }); K.state.informes.forEach((i) => (i.partidos || []).forEach((p) => (p.incidencias || []).forEach((n) => { if (n && (n.casoId === rec.id || n.casoAutoId === rec.id)) { if (n.casoId === rec.id) n.casoId = ''; if (n.casoAutoId === rec.id) n.casoAutoId = ''; n.sinMolestia = true; } }))); }); } } : { txt: 'Cancelar', cls: 'sec' },
         {
           txt: 'Guardar',
           fn: (m, hoja) => {

@@ -131,8 +131,34 @@
     const jugados = K.partidosJugados(inf, per);
     const conMin = jugados.filter((p) => (Number(p.minutos[j.id]) || 0) > 0);
     const minutos = jugados.reduce((s, p) => s + (Number(p.minutos[j.id]) || 0), 0);
-    const maxMin = jugados.reduce((s, p) => s + (Number(p.duracion) || 90), 0);
+    const maxMin = jugados.reduce((s, p) => s + K.duracionTotal(p), 0);
     return { partidos: conMin.length, totalPartidos: jugados.length, minutos, maxMin };
+  };
+
+  /* v1.9.46 · datos del partido: tiempo agregado (p.agregado), tiempo extra 2 × 15 (p.extra), suspendido en el minuto X (p.susp, p.suspMin) y penales (p.pen = «Wanderers-rival»). */
+  K.duracionTotal = (p) => {
+    if (!p) return 90;
+    if (p.susp && Number(p.suspMin) >= 0 && p.suspMin !== '' && p.suspMin != null) return Number(p.suspMin);
+    return (Number(p.duracion) || 90) + (Number(p.agregado) || 0) + (p.extra ? 30 : 0);
+  };
+  // Resultado listo para mostrar: «2-2 · penales 4-3 (ganó Wanderers)». Sin penales es el texto del resultado tal cual.
+  K.resTxt = (p) => {
+    if (!p) return '';
+    const r = String(p.res || '').trim(), pen = String(p.pen || '').trim();
+    if (!pen) return r;
+    const m = /^(\d+)\s*[-–:]\s*(\d+)$/.exec(pen);
+    const gan = m ? (Number(m[1]) > Number(m[2]) ? ' (ganó Wanderers)' : Number(m[1]) < Number(m[2]) ? ' (ganó ' + (p.rival || 'el rival') + ')' : '') : '';
+    return (r ? r + ' · ' : '') + 'penales ' + pen + gan;
+  };
+  // Suspendido / tiempo extra / tiempo agregado, en una línea (vacía si no hay nada).
+  K.detalleTxt = (p) => {
+    if (!p) return '';
+    const l = [];
+    if (p.susp) l.push('Suspendido' + (p.suspMin !== '' && p.suspMin != null ? ' en el minuto ' + Number(p.suspMin) : ''));
+    if (p.susp) return l.join(' · ');
+    if (p.extra) l.push('Con tiempo extra (2 × 15 min)');
+    if (Number(p.agregado) > 0) l.push('Tiempo agregado: ' + Number(p.agregado) + ' min');
+    return l.join(' · ');
   };
 
   // Casos del jugador dentro del período (por fecha de inicio o por estar activos en él).
@@ -199,6 +225,8 @@
   K.PARTES_LIMITE = [['fisica', 'Solo parte física'], ['tecnica', 'Solo parte técnica'], ['completo', 'Entrenamiento completo']];
   // Molestia que limita el entrenamiento: "1 día · solo parte física" (vacío si no limita).
   // Molestia que terminó siendo lesión: la molestia se conserva y la lesión guarda de cuál viene.
+  // v1.9.47: molestia/lesión que nació de una atención en un partido → texto « (partido vs X · min 20')» para listas y selectores
+  K.casoPartidoTxt = (c) => (c && c.partidoId ? ` (${c.contexto || 'en un partido'})` : '');
   K.buscarCaso = (id) => { for (const i of K.state.informes) { const c = i.casos.find((x) => x.id === id); if (c) return c; } return null; };
   K.origenCasoTxt = (c) => {
     if (!c) return '';

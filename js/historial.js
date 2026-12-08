@@ -109,9 +109,9 @@
       const lineas = incs.map((x) => [MOM[x.momento] || 'Incidencia', [x.minuto !== '' && x.minuto != null ? `min ${x.minuto}'` : '', K.nombreClase(x.clase), x.zona ? K.nombreZona(x.zona) : '', x.enCancha ? 'atendido en cancha' : x.enBanca ? 'atendido en banca' : '', x.retiro ? 'se retiró' : ''].filter(Boolean).join(' · ')]);
       const conm = K.conmocion ? incs.filter((x) => x.scat5) : []; // sospechas de conmoción cerebral (SCAT5) de este partido
       conm.forEach((x) => lineas.push(['Conmoción cerebral (SCAT5)', K.conmocion.resumenTxt(x.scat5)]));
-      const sub = [min > 0 ? `${min}'` : '', p.cat ? 'Sub ' + p.cat : '', p.torneo || '', p.local ? 'Local' : 'Visita', p.res || '', incs.length ? `${incs.length} incidencia${incs.length === 1 ? '' : 's'}` : '', conm.length ? 'sospecha de conmoción cerebral' : ''].filter(Boolean).join(' · ');
+      const sub = [min > 0 ? `${min}'` : '', p.cat ? 'Sub ' + p.cat : '', p.torneo || '', p.local ? 'Local' : 'Visita', K.resTxt(p) || '', incs.length ? `${incs.length} incidencia${incs.length === 1 ? '' : 's'}` : '', conm.length ? 'sospecha de conmoción cerebral' : ''].filter(Boolean).join(' · ');
       items.push(nuevo({ id: 'p' + p.id, f: FECHA.test(p.fecha || '') ? p.fecha : '', k: 'partido', tag: 'Partido', cls: 'pa', titulo: 'vs ' + (p.rival || '—'), sub, zonas: incs.filter((x) => x.zona).map((x) => x.zona),
-        det: [['Condición', p.local ? 'Local' : 'Visita']].concat(p.torneo ? [['Torneo', p.torneo]] : [], p.cat ? [['Categoría', 'Sub ' + p.cat]] : [], p.res ? [['Resultado', p.res]] : [], min > 0 ? [['Minutos jugados', min + ' min']] : [], lineas), notas: '', pmin: min, pjug: p.jugado !== false }));
+        det: [['Condición', p.local ? 'Local' : 'Visita']].concat(p.torneo ? [['Torneo', p.torneo]] : [], p.cat ? [['Categoría', 'Sub ' + p.cat]] : [], K.resTxt(p) ? [['Resultado', K.resTxt(p)]] : [], min > 0 ? [['Minutos jugados', min + ' min']] : [], lineas), notas: '', pmin: min, pjug: p.jugado !== false }));
     }));
     // ---- club y categoría
     const ch = (Array.isArray(j.catHist) ? j.catHist : []).filter((x) => x && Number.isFinite(Number(x.cat)) && (x.desde === '' || x.desde == null || FECHA.test(x.desde))).map((x) => ({ cat: Number(x.cat), desde: x.desde || '' })).sort((a, b) => (a.desde < b.desde ? -1 : a.desde > b.desde ? 1 : 0));
@@ -196,7 +196,7 @@
     const chips = [`<button type="button" class="th-chip${s.tipos.length ? '' : ' on'}" data-acc="histChip" data-v="" aria-pressed="${!s.tipos.length}">Todo <small>${data.items.length}</small></button>`]
       .concat(TIPOS.filter(([k]) => data.cuenta[k]).map(([k, t]) => `<button type="button" class="th-chip${s.tipos.includes(k) ? ' on' : ''}" data-acc="histChip" data-v="${k}" aria-pressed="${s.tipos.includes(k)}">${e(t)} <small>${data.cuenta[k]}</small></button>`)).join('');
     const sel = (k, rotulo, ops, val) => `<label class="campo"><span>${rotulo}</span><select data-acc-change="histSel" data-k="${k}">${ops}</select></label>`;
-    const opCaso = '<option value="">Todas</option>' + data.casos.map((c) => `<option value="${e(c.id)}"${s.caso === c.id ? ' selected' : ''}>${e(c.titulo)} · ${e(c.tipo === 'lesion' ? 'lesión' : 'molestia')} · ${e(fc(c.inicio))}</option>`).join('');
+    const opCaso = '<option value="">Todas</option>' + data.casos.map((c) => `<option value="${e(c.id)}"${s.caso === c.id ? ' selected' : ''}>${e(c.titulo)} · ${e(c.tipo === 'lesion' ? 'lesión' : 'molestia')} · ${e(fc(c.inicio))}${e(K.casoPartidoTxt(c))}</option>`).join('');
     const opZona = '<option value="">Todas</option>' + data.zonas.map((z) => `<option${s.zona === z ? ' selected' : ''}>${e(z)}</option>`).join('');
     const opAnio = '<option value="">Todas</option>' + data.anios.map((a) => `<option${s.anio === a ? ' selected' : ''}>${e(a)}</option>`).join('');
     const opPer = '<option value="">Todos</option>' + data.periodos.map(([k, t]) => `<option value="${k}"${s.per === k ? ' selected' : ''}>${e(t)}</option>`).join('');

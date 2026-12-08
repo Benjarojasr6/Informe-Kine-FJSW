@@ -89,7 +89,14 @@
     const n = Object.keys(porFecha).filter((f) => f.startsWith(`${anio}-${K.pad(m)}`)).reduce((a, f) => a + porFecha[f].length, 0);
     return `<div class="pmes${n ? '' : ' sin'}"><h4>${MESES[m - 1]}${n ? ` <small>${n} partido${n === 1 ? '' : 's'}</small>` : ''}</h4><div class="pgrid">${DIAS.map((d) => `<em>${d}</em>`).join('')}${c}</div></div>`;
   }
-  const resChips = (jn) => { const l = jn.ps.map((p) => (catTxt(p) && p.res ? catTxt(p) + ' · ' + p.res : catTxt(p) || p.res || '')).filter(Boolean); return l.length ? `<em class="pj-chips">${l.map((t) => `<i class="chip">${e(t)}</i>`).join('')}</em>` : ''; };
+  // v1.9.46: partidos con fecha pasada que nadie cerró (ni «ya se jugó» ni suspendido)
+  K.partidosSinCerrar = (inf, cat) => K.jornadas(inf, cat).filter((jn) => jn.fecha && jn.fecha < K.hoy() && !jn.jugado && !jn.ps.some((p) => p.susp)).sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const avisoSinCerrar = (inf) => {
+    const l = K.partidosSinCerrar(inf); if (!l.length) return '';
+    return `<div class="aviso" data-aviso-sin-cerrar style="margin:8px 0"><b>${l.length === 1 ? '1 partido con fecha pasada sin cerrar' : l.length + ' partidos con fecha pasada sin cerrar'}</b> <span class="suave">(ábrelo y márcalo como jugado, o elimínalo si no se jugó)</span>
+      <div class="lista">${l.slice(0, 8).map((j) => `<div class="item pl-it" data-acc="partInforme" data-id="${e(j.p0.id)}"><div class="txt"><b>${e(j.rival)}</b><span>${e(fc(j.fecha))}${j.ps.some((p) => catTxt(p)) ? ' · ' + e(j.ps.map(catTxt).filter(Boolean).join(' / ')) : ''}</span></div></div>`).join('')}${l.length > 8 ? `<p class="suave" style="margin:4px 0 0">…y ${l.length - 8} más</p>` : ''}</div></div>`;
+  };
+  const resChips = (jn) => { const l = jn.ps.map((p) => (catTxt(p) && K.resTxt(p) ? catTxt(p) + ' · ' + K.resTxt(p) : catTxt(p) || K.resTxt(p) || '')).filter(Boolean); return l.length ? `<em class="pj-chips">${l.map((t) => `<i class="chip">${e(t)}</i>`).join('')}</em>` : ''; };
   K.partidosCalendarioHTML = function (inf) {
     const s = estado(), anio = anioPer();
     const meses = s.sem === '1' ? [1, 2, 3, 4, 5, 6] : s.sem === '2' ? [7, 8, 9, 10, 11, 12] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -99,6 +106,7 @@
     const sin = K.jornadas(inf).filter((j) => !j.fecha).length;
     return `<div class="card"><div class="fila sb wrap gap"><h2 style="margin:0">Calendario de partidos</h2><button class="btn sec chico" data-acc="nuevoPartido">${K.uiIco('mas', 16)} Agregar partido</button></div>
       <div style="margin:8px 0 10px">${seg}</div>
+      ${avisoSinCerrar(inf)}
       <div class="pcal">${meses.map((m) => mesHTML(m, anio, porFecha)).join('')}</div>
       ${(() => { const v = meses.filter((m) => !Object.keys(porFecha).some((f) => f.startsWith(`${anio}-${K.pad(m)}`))); return v.length && v.length < meses.length ? `<p class="suave pmes-sin">Meses sin partidos: ${v.map((m) => MESES[m - 1]).join(', ')}.</p>` : ''; })()}
       <div class="kc-ley" style="margin-top:8px"><span><u class="pj-u jug"></u>Jugado</span><span><u class="pj-u"></u>Por jugar</span></div>
@@ -136,7 +144,7 @@
     const js = partidosDeCat(), cat = K.ui.cat ? 'Sub ' + K.ui.cat : '';
     if (!js.length) return `<h3 class="kc-sub" style="margin-top:14px">Informe de un partido${cat ? ' · ' + e(cat) : ''}</h3><p class="sub">Aún no hay partidos jugados${cat ? ' de la ' + e(cat) : ''}.</p>`;
     const v = estado().partCat && js.some((j) => j.jid === estado().partCat) ? estado().partCat : js[0].jid, jn = js.find((j) => j.jid === v) || js[0];
-    const resTxt = (j) => j.ps.filter((p) => !K.ui.cat || K.catsPartido(p).length === 0 || K.catsPartido(p).includes(Number(K.ui.cat))).map((p) => (p.res ? p.res : '')).filter(Boolean).join(' · ');
+    const resTxt = (j) => j.ps.filter((p) => !K.ui.cat || K.catsPartido(p).length === 0 || K.catsPartido(p).includes(Number(K.ui.cat))).map((p) => (K.resTxt(p) ? K.resTxt(p) : '')).filter(Boolean).join(' · ');
     return `<h3 class="kc-sub" style="margin-top:14px" data-inf-partido>Informe de un partido${cat ? ' · ' + e(cat) : ''}</h3>
       <p class="sub">El informe kinésico de un solo partido${cat ? ' de la ' + e(cat) : ''}: atenciones, minutos jugados y observaciones.</p>
       <div class="fila gap wrap"><select data-acc-change="partCatSel" aria-label="Partido para el informe" style="width:auto;min-width:220px;flex:1">${K.opts(js.map((j) => [j.jid, `${j.rival} · ${j.fecha ? fc(j.fecha) : 'sin fecha'}${resTxt(j) ? ' · ' + resTxt(j) : ''}`]), v)}</select>
@@ -233,7 +241,7 @@
   const THEAD_PL = '<thead><tr><th>Nombre</th><th>Categoría</th><th class="n">Minutos jugados</th><th class="n">Atenciones</th><th>Intervención y comentarios</th><th class="n">Se retiró</th></tr></thead>';
   function cabPartidoPl(x, cont) {
     const jn = x.jn, src = logoSrc(jn), td = K.torneoDePartido && K.torneoDePartido(x.inf, jn.p0), res = resultadosTxt(jn);
-    const sub = [jn.fecha ? dia(jn.fecha) + ' ' + fc(jn.fecha) : 'sin fecha', jn.local ? 'Local' : 'Visita', td ? td.txt : jn.torneo, res].filter(Boolean);
+    const sub = [jn.fecha ? dia(jn.fecha) + ' ' + fc(jn.fecha) : 'sin fecha', jn.local ? 'Local' : 'Visita', td ? td.txt : jn.torneo, res, K.detalleTxt(jn.p0)].filter(Boolean);
     return `<div class="pl-ph"><div class="vs-logos"><img class="sw-vs" src="img/escudo-sw-vs.png" alt=""><b class="vs-t">vs</b>${src ? `<img class="rv-logo" src="${e(src)}" alt="">` : `<span class="rv-ini">${e((jn.rival || '?').slice(0, 1))}</span>`}</div><div class="pl-pt"><h3>${e(jn.rival)}${cont ? ' <small>(continuación)</small>' : ''}</h3><p>${sub.map(e).join(' · ')}</p></div></div>`;
   }
   // Bloques: el resumen y los encabezados son indivisibles ({ html }); la tabla de cada partido ({ x }) se parte solo entre filas completas.
@@ -369,7 +377,7 @@
     const c = K.ui.cat ? String(K.ui.cat) : '';
     return cats.includes(c) ? c : 'comb';
   }
-  const resultadosTxt = (jn) => jn.ps.map((p) => (p.res ? (jn.ps.length > 1 && catTxt(p) ? catTxt(p) + ' ' : '') + p.res : '')).filter(Boolean).join(' · ');
+  const resultadosTxt = (jn) => jn.ps.map((p) => (K.resTxt(p) ? (jn.ps.length > 1 && catTxt(p) ? catTxt(p) + ' ' : '') + K.resTxt(p) : '')).filter(Boolean).join(' · ');
   // Paso previo del partido: quiénes están citados + atajo de “Evaluación en cancha rápida”.
   function citadosCard(p, ed) {
     const cit = citadosDe(p), n = cit ? cit.length : 0;
@@ -388,7 +396,7 @@
           <div class="txt"><b>${e(nomJ(i.jugadorId))}${vista === 'comb' && i._cat ? ` <span class="suave">· Sub ${i._cat}</span>` : ''}</b><span>${minCorrido(i) != null ? `${e(minCorrido(i))}' del partido · ` : ''}${e(K.nombreClase(i.clase))}${i.zona ? ' · ' + e(zonaTxt(i.zona)) : ''} · ${i.enCancha ? 'atendido en cancha' : i.enBanca ? 'atendido en banca' : 'atendido fuera de la cancha'}${tratTxt(inf, i) ? ' · ' + e(tratTxt(inf, i)) : ''}</span>${i.scat5 ? `<div class="cm-chips"><span class="chip g-grave" data-conmocion>Conmoción</span>${i.retiro ? '<span class="chip g-grave">Se retiró</span>' : ''}</div>` : ''}${!i.scat5 && i.reemplazo && i.reemplazo.hecho ? '<div class="cm-chips"><span class="chip g-moderada" data-reemplazo-chip>Reemplazo por lesión</span></div>' : ''}</div>${i.scat5 ? '' : i.retiro ? '<span class="chip g-grave">Se retiró</span>' : ''}</div>`;
     const conm = K.conmocion ? K.conmocion.filas(ps) : [];
     const minutos = vista !== 'comb' ? (() => {
-      const cit = citadosDe(p), js = listaMin(inf, p), dur = p.duracion || 90;
+      const cit = citadosDe(p), js = listaMin(inf, p), dur = K.duracionTotal(p);
       return `<div class="card" data-min-card><div class="fila sb wrap gap"><h2 style="margin:0">Minutos jugados${e(sufCat(p))}</h2>${ed ? `<button class="btn sec chico" data-acc="partMinTodos" data-id="${e(p.id)}">Completar con ${dur} a los citados sin minutos</button>` : ''}</div>
         <p class="sub">${cit ? 'Anota los minutos de los citados (déjalo vacío si no jugó). Si jugó alguien que no estaba citado, agrégalo abajo.' : 'Anota los minutos de cada jugador (déjalo vacío si no jugó).'} Sirven para el informe de partidos; no salen en la ficha del jugador.${cit ? '' : ' Este partido no tiene citados definidos: cuentan todos los jugadores de la categoría.'}</p>
         ${js.length ? `<div class="lista">${js.map(({ j, visitante, noCitado }) => `<div class="contador"><span>${e(j.nombre)}${visitante ? ` <small class="suave">(${e(j.categoria || '')}, juega también aquí)</small>` : ''}${noCitado ? ' <small class="suave">(no estaba citado)</small>' : ''}</span><div class="step"><input type="number" inputmode="numeric" min="0" max="130" ${ed ? '' : 'disabled'} data-acc-change="partMin" data-id="${e(p.id)}" data-j="${e(j.id)}" aria-label="Minutos de ${e(j.nombre)}" value="${e((p.minutos || {})[j.id] != null ? p.minutos[j.id] : '')}" placeholder="0"><span class="suave">min</span></div></div>`).join('')}</div>` : cit ? `<p class="vacio-msg">No hay citados en este partido.${ed ? ' Elige los citados arriba.' : ''}</p>` : '<p class="vacio-msg">No hay jugadores de esta categoría. Agrégalos en la pestaña Jugadores.</p>'}
@@ -402,7 +410,7 @@
       : `<div class="card" style="margin-top:12px"><h2>Observaciones del partido</h2>${ps.map((x) => `<p class="sub" style="margin:8px 0 4px"><b>${e(catTxt(x) || 'Partido')}</b></p>${lineas(x.observaciones).length ? vinetas(x.observaciones) : '<p class="suave">Sin observaciones.</p>'}`).join('')}</div>`;
     return `<div class="titulo-vista"><div class="fila gap"><button class="btn sec chico" data-acc="partVolver">${K.uiIco('atras', 16)} ${K.ui.torneoId ? 'Torneo' : 'Partidos'}</button></div>
         <div class="fila gap wrap"><button class="btn sec chico" data-acc="partPdf" data-id="${e(p.id)}">${K.uiIco('pdf', 16)} PDF</button>${ed && vista !== 'comb' && K.conmocion ? `<button class="btn cm-btn" data-acc="partConmocion" data-id="${e(p.id)}">${K.uiIco('alerta', 18)} Sospecha de conmoción</button>` : ''}${ed && vista !== 'comb' ? `<button class="btn" data-acc="partIncNueva" data-id="${e(p.id)}">${K.uiIco('mas', 18)} Agregar atención</button>` : ''}</div></div>
-      <div class="fila gap" style="margin-bottom:10px"><span class="vs-logos"><span class="mini-ico" style="width:52px;height:52px"><img src="img/escudo-sw-vs.png" alt=""></span><b class="vs-t">vs</b><span class="mini-ico" style="width:52px;height:52px">${logo(jn) || `<span class="sin-logo">${e((jn.rival || '?').slice(0, 1))}</span>`}</span></span><div><h1 style="font-family:Caladea,serif;font-size:23px;color:var(--verde-2)">Informe Kinésico · Partido · vs ${e(jn.rival)}</h1><div class="suave">${jn.fecha ? e(dia(jn.fecha)) + ' ' + e(fc(jn.fecha)) + ' · ' : ''}${jn.local ? 'Local' : 'Visita'}${resultadosTxt(jn) ? ' · ' + e(resultadosTxt(jn)) : ''}${jn.jugado ? '' : ' · por jugar'}${(() => { const td = K.torneoDePartido && K.torneoDePartido(inf, jn.p0); return td ? ` · <a href="#" data-acc="torneoAbrir" data-id="${e(td.t.id)}">${e(td.txt)}</a>` : jn.torneo ? ' · ' + e(jn.torneo) : ''; })()}</div></div></div>
+      <div class="fila gap" style="margin-bottom:10px"><span class="vs-logos"><span class="mini-ico" style="width:52px;height:52px"><img src="img/escudo-sw-vs.png" alt=""></span><b class="vs-t">vs</b><span class="mini-ico" style="width:52px;height:52px">${logo(jn) || `<span class="sin-logo">${e((jn.rival || '?').slice(0, 1))}</span>`}</span></span><div><h1 style="font-family:Caladea,serif;font-size:23px;color:var(--verde-2)">Informe Kinésico · Partido · vs ${e(jn.rival)}</h1><div class="suave">${jn.fecha ? e(dia(jn.fecha)) + ' ' + e(fc(jn.fecha)) + ' · ' : ''}${jn.local ? 'Local' : 'Visita'}${resultadosTxt(jn) ? ' · ' + e(resultadosTxt(jn)) : ''}${K.detalleTxt(jn.p0) ? ' · ' + e(K.detalleTxt(jn.p0)) : ''}${jn.jugado ? '' : jn.p0.susp ? '' : ' · por jugar'}${(() => { const td = K.torneoDePartido && K.torneoDePartido(inf, jn.p0); return td ? ` · <a href="#" data-acc="torneoAbrir" data-id="${e(td.t.id)}">${e(td.txt)}</a>` : jn.torneo ? ' · ' + e(jn.torneo) : ''; })()}</div></div></div>
       ${tabs}
       ${vista === 'comb' ? '<p class="suave" style="margin:0 0 10px">Informe combinado: todas las categorías de este día juntas. Para agregar atenciones, minutos u observaciones elige una categoría arriba.</p>' : ''}
       ${vista !== 'comb' ? citadosCard(p, ed) : ''}
@@ -425,7 +433,7 @@
     const trat = rec ? rec.trat || {} : {}, mom0 = rec ? rec.momento : 't1';
     const citP = citadosDe(p), principal = citP ? Array.from(new Set(citP.concat(jugaronDe(p)))) : null; // con citados, el selector muestra primero a los citados y a quienes jugaron
     const lbl = (t) => `<span class="lbl">${t}</span>`;
-    const casosDe = (jid, sel) => { const g = K.jugadorGlobal(jid); return '<option value="">—</option>' + (g ? g.inf.casos.filter((c) => c.jugadorId === jid).sort((a, b) => (b.inicio || '').localeCompare(a.inicio || '')).map((c) => `<option value="${c.id}"${sel === c.id ? ' selected' : ''}>${e(c.titulo)} · ${e(fc(c.inicio))}</option>`).join('') : ''); };
+    const casosDe = (jid, sel) => { const g = K.jugadorGlobal(jid); return '<option value="">—</option>' + (g ? g.inf.casos.filter((c) => c.jugadorId === jid).sort((a, b) => (b.inicio || '').localeCompare(a.inicio || '')).map((c) => `<option value="${c.id}"${sel === c.id ? ' selected' : ''}>${e(c.titulo)} · ${e(fc(c.inicio))}${e(K.casoPartidoTxt(c))}</option>`).join('') : ''); };
     K.modal({
       titulo: (rec ? 'Editar atención' : 'Atención en partido') + ' · ' + p.rival + (p.cat ? ' · Sub ' + p.cat : ''),
       cuerpo: `
@@ -643,7 +651,7 @@
       if (c && K.jugadorGlobal(c.jugadorId) && c.jugadorId !== inc.jugadorId) { quitarAuto(inc); c = null; }
       const campos = {
         jugadorId: inc.jugadorId, tipo: conm ? 'lesion' : 'molestia', titulo: conm ? K.conmocion.TITULO : inc.zona ? 'Molestia ' + zonaTxt(inc.zona).toLowerCase() : 'Molestia en partido',
-        contexto: `partido vs ${p.rival}`, gravedad: (c && c.gravedad) || 'pordefinir', zonas: conm ? ['cabeza'] : inc.zona ? [inc.zona] : [], inicio: fecha,
+        contexto: `partido vs ${p.rival}` + (() => { const mc = minCorrido(inc, p), mn = mc != null ? mc : (jugando(inc.momento) && inc.minuto !== '' && inc.minuto != null ? Number(inc.minuto) : null); return mn != null ? ` · min ${Math.round(mn)}'` : ''; })(), gravedad: (c && c.gravedad) || 'pordefinir', zonas: conm ? ['cabeza'] : inc.zona ? [inc.zona] : [], inicio: fecha,
         mecanismo: 'partido', momento: MOM_CASO[inc.momento] || '', abandono: retira(inc.momento) ? (inc.retiro ? 'si' : 'no') : '',
         limita: conm ? '' : (c && c.limita === 'si' ? 'si' : 'no'), catJuego: p.cat ? Number(p.cat) : null, partidoId: p.id, incId: inc.id, auto: true
       };
@@ -651,7 +659,7 @@
       campos.tituloAuto = campos.titulo;
       if (c && c.titulo && c.tituloAuto && c.titulo !== c.tituloAuto) campos.titulo = c.titulo; // el nombre que le diste se respeta
       if (tor) campos.torneoId = tor.id;
-      if (c) { Object.assign(c, campos); if (!tor) delete c.torneoId; } else { c = Object.assign({ id: K.uid(), alta: '', semanas: '', notas: '' }, campos); g.inf.casos.push(c); inc.casoAutoId = c.id; }
+      if (c) { Object.assign(c, campos); if (!tor) delete c.torneoId; } else { c = Object.assign({ id: inc.id ? 'm' + inc.id : K.uid(), alta: '', semanas: '', notas: '' }, campos); delete inc.sinMolestia; g.inf.casos.push(c); inc.casoAutoId = c.id; }
       if (conm) K.conmocion.rtpIniciar(c, inc.scat5.rtpInicio); // la fecha del plan de retorno gradual va en la etapa 1
       casoId = c.id;
     } else quitarAuto(inc);
@@ -668,6 +676,29 @@
     quitarAuto(inc);
     if (inc.atencionId) K.state.informes.forEach((i) => { i.atenciones = i.atenciones.filter((a) => a.id !== inc.atencionId); });
   }
+  /* v1.9.47 · Toda atención de molestia hecha en un partido debe tener su molestia (con «partido vs X · min NN»).
+     Si la molestia nunca se creó o se borró después (la incidencia quedó apuntando a una que ya no existe), se vuelve a crear sola. */
+  K.reparaMolestiasPartido = function () {
+    let n = 0;
+    K.state.informes.forEach((inf) => (inf.partidos || []).forEach((p) => incs(p).forEach((inc) => {
+      if (!inc || inc.clase !== 'molestia' || inc.sinMolestia || !K.jugadorGlobal(inc.jugadorId)) return;
+      if ((inc.casoId && K.buscarCaso(inc.casoId)) || (inc.casoAutoId && K.buscarCaso(inc.casoAutoId))) return;
+      inc.casoId = ''; inc.casoAutoId = ''; sincronizar(p, inc); n++;
+    })));
+    return n;
+  };
+  K.molestiasPartidoFaltan = () => { let n = 0; K.state.informes.forEach((inf) => (inf.partidos || []).forEach((p) => incs(p).forEach((inc) => { if (inc && inc.clase === 'molestia' && !inc.sinMolestia && K.jugadorGlobal(inc.jugadorId) && !((inc.casoId && K.buscarCaso(inc.casoId)) || (inc.casoAutoId && K.buscarCaso(inc.casoAutoId)))) n++; }))); return n; };
+  const render1 = K.render;
+  K.render = function () {
+    try {
+      const listo = !K.nubeActiva || !K.nubeActiva() || (K.nube && K.nube.estado && K.nube.estado().listo);
+      if (listo && K.state && K.state.informes && K.state.informes.length && K.puedeEditar && K.puedeEditar()) {
+        const n = K.reparaMolestiasPartido();
+        if (n) { K.guardar(); setTimeout(() => K.aviso(`Se crearon ${n} molestia${n === 1 ? '' : 's'} que faltaban de atenciones hechas en partidos`), 700); }
+      }
+    } catch (x) { /* nunca rompe el dibujo */ }
+    return render1.apply(this, arguments);
+  };
   K.part = { logo, resChips, catTxt, incs, sincronizar, quitar, mitad, jugando, retira, citadosDe, jugaronDe, MOMENTOS, momTxt };
   K.quitarPartidoYAtenciones = (inf, p) => {
     K.state.informes.forEach((i) => { i.atenciones = i.atenciones.filter((a) => a.partidoId !== p.id); i.casos = i.casos.filter((c) => !(c.auto && c.partidoId === p.id)); });
@@ -680,6 +711,84 @@
   const torneosGuardados = () => { const s = new Set(); K.state.informes.forEach((i) => (i.partidos || []).forEach((p) => { if (p.torneo) s.add(p.torneo); })); return [...s].sort((a, b) => a.localeCompare(b, 'es')); };
   K.torneosGuardados = torneosGuardados;
   const puedeCrearTorneo = () => !!K.formTorneo;
+  /* ---------- Equipos rivales (Ajustes): nombre y escudo; se usan al elegir el rival de un partido ---------- */
+  K.equipos = () => {
+    const base = K.state.equipos ? K.state.equipos : K.CALENDARIO_BASE.map((b) => ({ n: b[0], l: b[1], d: '' }));
+    const mapa = new Map();
+    base.forEach((x) => mapa.set(K.norm(x.n), { n: x.n, l: x.l || '', d: x.d || '' }));
+    K.state.informes.forEach((i) => (i.partidos || []).forEach((p) => {
+      const k = K.norm(p.rival); if (!k) return;
+      const x = mapa.get(k);
+      if (!x) mapa.set(k, { n: p.rival, l: p.logo || '', d: p.logoData || '', auto: true });
+      else if (x.auto && !x.l && !x.d && (p.logo || p.logoData)) { x.l = p.logo || ''; x.d = p.logoData || ''; }
+    }));
+    return [...mapa.values()].sort((a, b) => a.n.localeCompare(b.n, 'es'));
+  };
+  const equipoDe = (nombre) => { const k = K.norm(nombre); return k ? K.equipos().find((x) => K.norm(x.n) === k) : null; };
+  const eqSrc = (x) => (x.d ? x.d : x.l ? `img/rivales/${x.l}.png` : '');
+  const partidosDeEquipo = (nombre) => { const k = K.norm(nombre), r = []; K.state.informes.forEach((i) => (i.partidos || []).forEach((p) => { if (K.norm(p.rival) === k) r.push(p); })); return r; };
+  K.tarjetaEquipos = () => {
+    const ls = K.equipos();
+    return `<div class="card" data-equipos><h2>Equipos rivales</h2>
+      <p class="sub">Los equipos con su escudo. Al crear un partido y escribir el rival, el escudo se pone solo. Si cambias el nombre o el escudo de un equipo, también se actualiza en sus partidos ya registrados.</p>
+      <div class="lista">${ls.map((x) => `<div class="item" data-acc="equipoEd" data-n="${e(x.n)}"><span class="mini-ico">${eqSrc(x) ? `<img src="${e(eqSrc(x))}" alt="">` : ''}</span><div class="txt"><b>${e(x.n)}</b><span>${partidosDeEquipo(x.n).length ? partidosDeEquipo(x.n).length + ' partido' + (partidosDeEquipo(x.n).length === 1 ? '' : 's') + ' registrado' + (partidosDeEquipo(x.n).length === 1 ? '' : 's') : 'Sin partidos'}${eqSrc(x) ? '' : ' · sin escudo'}</span></div></div>`).join('')}</div>
+      <div class="fila gap wrap" style="margin-top:10px"><button class="btn sec" data-acc="equipoNuevo">${K.uiIco('mas', 16)} Agregar equipo</button></div></div>`;
+  };
+  K.formEquipo = function (nombre) {
+    const ex = nombre ? equipoDe(nombre) : null;
+    let dataImg = ex ? ex.d || '' : '';
+    K.modal({
+      titulo: ex ? 'Equipo · ' + ex.n : 'Nuevo equipo',
+      cuerpo: `<label class="campo"><span>Nombre del equipo</span><input type="text" name="n" value="${e(ex ? ex.n : '')}" autocomplete="off"></label>
+        <div class="grid2">
+          <label class="campo"><span>Escudo</span><select name="l"><option value="">Sin escudo</option>${K.opts(LOGOS, ex ? ex.l : '')}</select></label>
+          <div class="campo"><span style="display:block;font-size:13px;font-weight:600;color:var(--suave);margin-bottom:4px">…o sube uno propio</span><label class="btn sec chico" style="cursor:pointer">${K.uiIco('subir', 16)} Elegir imagen<input type="file" accept="image/*" hidden data-eq-logo></label><span data-eq-ok class="sub">${dataImg ? ' ✓ escudo propio' : ''}</span></div>
+        </div>
+        ${ex && partidosDeEquipo(ex.n).length ? `<p class="sub">Tiene ${partidosDeEquipo(ex.n).length} partido(s) registrado(s); los cambios también se aplican ahí.</p>` : ''}`,
+      botones: [
+        { txt: 'Cancelar', cls: 'sec' },
+        ...(ex && !partidosDeEquipo(ex.n).length ? [{ txt: 'Quitar', cls: 'sec', fn: () => {
+          K.state.equipos = K.equipos().filter((x) => K.norm(x.n) !== K.norm(ex.n)).map(({ n, l, d }) => ({ n, l, d }));
+          K.guardar(); K.render(); K.aviso('Equipo quitado');
+        } }] : []),
+        { txt: 'Guardar', fn: (m, hoja) => {
+          const nom = hoja.querySelector('[name=n]').value.trim(), l = hoja.querySelector('[name=l]').value;
+          if (!nom) { K.aviso('Escribe el nombre del equipo', true); return false; }
+          const otro = K.equipos().find((x) => K.norm(x.n) === K.norm(nom) && (!ex || K.norm(x.n) !== K.norm(ex.n)));
+          if (otro && !ex) { K.aviso('Ya existe un equipo con ese nombre', true); return false; }
+          if (otro) { // unir: «Deportes Recoleta» y «Recoleta» son el mismo equipo
+            const n = partidosDeEquipo(ex.n).length;
+            K.confirmar(`Ya existe «${e(otro.n)}». ¿Unir «${e(ex.n)}» con «${e(otro.n)}»? ${n ? `Sus ${n} partido${n === 1 ? '' : 's'} pasarán a «${e(otro.n)}» con su escudo.` : ''}`, 'Unir', () => {
+              K.state.equipos = K.equipos().filter((x) => K.norm(x.n) !== K.norm(ex.n)).map(({ n: nn, l: ll, d: dd }) => ({ n: nn, l: ll, d: dd }));
+              partidosDeEquipo(ex.n).forEach((p) => { p.rival = otro.n; p.logo = otro.l; p.logoData = otro.d; });
+              K.guardar(); K.render(); K.aviso(`Equipos unidos${n ? ` · ${n} partido${n === 1 ? '' : 's'} actualizado${n === 1 ? '' : 's'}` : ''}`);
+            }, false);
+            return true;
+          }
+          const d = dataImg;
+          const aplicar = () => {
+            const lista = K.equipos().filter((x) => !ex || K.norm(x.n) !== K.norm(ex.n)).map(({ n, l: ll, d: dd }) => ({ n, l: ll, d: dd }));
+            lista.push({ n: nom, l: d ? '' : l, d });
+            K.state.equipos = lista;
+            let cambiados = 0;
+            if (ex) partidosDeEquipo(ex.n).forEach((p) => { p.rival = nom; p.logo = d ? '' : l; p.logoData = d; cambiados++; });
+            K.guardar(); K.render(); K.aviso('Equipo guardado' + (cambiados ? ` · ${cambiados} partido${cambiados === 1 ? '' : 's'} actualizado${cambiados === 1 ? '' : 's'}` : ''));
+          };
+          const n = ex ? partidosDeEquipo(ex.n).length : 0;
+          const cambia = ex && (K.norm(ex.n) !== K.norm(nom) || ex.n !== nom || (ex.l || '') !== (d ? '' : l) || (ex.d || '') !== d);
+          if (n && cambia) { K.confirmar(`Se actualizarán ${n} partido${n === 1 ? '' : 's'} de «${e(ex.n)}» con el nombre y escudo nuevos. ¿Continuar?`, 'Actualizar', aplicar, false); return true; }
+          aplicar(); return true;
+        } }
+      ],
+      alMontar: (m, hoja) => {
+        hoja.querySelector('[data-eq-logo]').addEventListener('change', async (ev) => {
+          const f = ev.target.files && ev.target.files[0]; if (!f) return;
+          try { dataImg = await K.fotoADataURL(f, 220, true); hoja.querySelector('[data-eq-ok]').textContent = ' ✓ cargado'; } catch (x) { K.aviso('No se pudo leer la imagen', true); }
+        });
+        hoja.querySelector('[name=l]').addEventListener('change', () => { dataImg = ''; hoja.querySelector('[data-eq-ok]').textContent = ''; });
+      }
+    });
+  };
   K.formPartido = function (jn, opt) {
     opt = opt || {};
     const inf = K.inf(), g = K.grupoDe(K.ui.cat), cats = (g ? g.cats : [15, 16, 18, 20]).slice().sort((a, b) => b - a), rec = jn ? jn.p0 : null;
@@ -701,19 +810,23 @@
             if (!d.rival.trim()) { K.aviso('Escribe el nombre del rival', true); return false; }
             if (!d.fecha) { K.aviso('Falta la fecha del partido', true); const fe = hoja.querySelector('[name=fecha]'); if (fe) { fe.classList.add('campo-falta'); try { fe.scrollIntoView({ block: 'center', behavior: 'smooth' }); fe.focus({ preventScroll: true }); } catch (x) { /* sin scroll */ } } return false; } // v1.9.42: la fecha es obligatoria
             if (d.fecha && !fechaOk(d.fecha)) { K.aviso('Revisa el año de la fecha', true); return false; }
+            if (d.susp && (d.suspMin === '' || !(Number(d.suspMin) >= 0) || Number(d.suspMin) > 150)) { K.aviso('Anota el minuto en que se suspendió el partido (0 si no alcanzó a empezar)', true); const fs = hoja.querySelector('[name=suspMin]'); if (fs) { fs.classList.add('campo-falta'); try { fs.scrollIntoView({ block: 'center', behavior: 'smooth' }); fs.focus({ preventScroll: true }); } catch (x) { /* sin scroll */ } } return false; }
+            const penOk = (v) => { v = String(v || '').trim(); if (!v) return ''; const m = /^(\d+)\s*[-–:]\s*(\d+)$/.exec(v); return m ? m[1] + '-' + m[2] : null; };
+            const penBad = ['pnc'].concat(cats.map((c) => 'pn' + c)).find((k) => d[k] !== undefined && penOk(d[k]) === null);
+            if (penBad) { K.aviso('Escribe los penales como 4-3 (Wanderers primero)', true); const fp = hoja.querySelector('[name=' + penBad + ']'); if (fp) { fp.classList.remove('oculto'); fp.classList.add('campo-falta'); fp.focus(); } return false; }
             const modoComb = puedeComb && !!d.comb, csel = ALLCATS.filter((c) => d['cc' + c]);
             const marcadas = modoComb ? [] : cats.filter((c) => d['c' + c]);
             if (!modoComb && !marcadas.length && !legacy.length) { K.aviso('Marca al menos una categoría', true); return false; }
             const tSel = d.torneoId === '__texto' ? null : K.torneos.buscar(inf, d.torneoId), conservaTexto = d.torneoId === '__texto';
-            const comunes = { rival: d.rival.trim(), logo: d.logo, logoData, local: K.segValor(hoja, 'local') === '1', fecha: d.fecha, duracion: Number(d.duracion) || 90 };
+            const comunes = { rival: d.rival.trim(), logo: d.logo, logoData, local: K.segValor(hoja, 'local') === '1', fecha: d.fecha, duracion: Number(d.duracion) || 90, agregado: Math.max(0, Math.min(30, Number(d.agregado) || 0)), extra: !!d.extra, susp: !!d.susp, suspMin: d.susp ? Number(d.suspMin) : '' };
             if (conservaTexto) comunes.torneo = rec.torneo; // el torneo escrito a mano (sin ficha) no se toca
             const jid = jn ? jn.jid : K.uid(); let bloqueo = '';
             legacy.forEach((p) => { const c = Number(d['lg' + p.id]); if (c) p.cat = c; });
             if (modoComb) {
               // un solo registro: marcador, citados y minutos del combinado
               let pc = jn ? jn.ps[0] : null;
-              if (pc) { Object.assign(pc, comunes); pc.cat = null; pc.cats = csel; pc.res = (d.rc || '').trim(); pc.jugado = !!d.jc; }
-              else { pc = Object.assign({ id: K.uid(), jid, cat: null, cats: csel, minutos: {}, notas: '', incidencias: [], observaciones: '', res: (d.rc || '').trim(), jugado: !!d.jc, torneo: '' }, comunes); inf.partidos.push(pc); }
+              if (pc) { Object.assign(pc, comunes); pc.cat = null; pc.cats = csel; pc.res = (d.rc || '').trim(); pc.pen = penOk(d.pnc) || ''; pc.jugado = !!d.jc || (d.susp && Number(d.suspMin) > 0); }
+              else { pc = Object.assign({ id: K.uid(), jid, cat: null, cats: csel, minutos: {}, notas: '', incidencias: [], observaciones: '', res: (d.rc || '').trim(), pen: penOk(d.pnc) || '', jugado: !!d.jc || (d.susp && Number(d.suspMin) > 0), torneo: '' }, comunes); inf.partidos.push(pc); }
               huerfanos.forEach((q) => K.quitarPartidoYAtenciones(inf, q));
               if (!conservaTexto) K.torneos.aplicarAPartido(inf, pc, tSel ? tSel.id : '', tSel ? d.fase || '' : '');
               const fuera0 = tSel && d.fecha && ((tSel.desde && d.fecha < tSel.desde) || (tSel.hasta && d.fecha > tSel.hasta));
@@ -732,11 +845,11 @@
                 if (incs(p).length || Object.keys(p.minutos || {}).length || p.observaciones) { bloqueo = `Sub ${p.cat} tiene datos; no se quitó.`; return; }
                 K.quitarPartidoYAtenciones(inf, p); return;
               }
-              p.res = (d['r' + p.cat] || '').trim(); p.jugado = !!d['j' + p.cat];
+              p.res = (d['r' + p.cat] || '').trim(); p.pen = penOk(d['pn' + p.cat]) || ''; p.jugado = !!d['j' + p.cat] || (d.susp && Number(d.suspMin) > 0);
             });
             marcadas.forEach((c) => {
               if (existentes.some((p) => Number(p.cat) === c)) return;
-              const np = Object.assign({ id: K.uid(), jid, cat: c, minutos: {}, notas: '', incidencias: [], observaciones: '', res: (d['r' + c] || '').trim(), jugado: !!d['j' + c], torneo: '' }, comunes);
+              const np = Object.assign({ id: K.uid(), jid, cat: c, minutos: {}, notas: '', incidencias: [], observaciones: '', res: (d['r' + c] || '').trim(), pen: penOk(d['pn' + c]) || '', jugado: !!d['j' + c] || (d.susp && Number(d.suspMin) > 0), torneo: '' }, comunes);
               inf.partidos.push(np); nuevos.push(np);
             });
             if (!conservaTexto) inf.partidos.filter((p) => p.jid === jid || existentes.includes(p) || nuevos.includes(p)).forEach((p) => K.torneos.aplicarAPartido(inf, p, tSel ? tSel.id : '', tSel ? d.fase || '' : ''));
@@ -748,7 +861,7 @@
     K.modal({
       titulo: jn ? 'Partido' : 'Nuevo partido',
       cuerpo: `
-        <label class="campo"><span>Rival</span><input type="text" name="rival" value="${e(rec ? rec.rival : '')}" autocomplete="off"></label>
+        <label class="campo"><span>Rival</span><input type="text" name="rival" value="${e(rec ? rec.rival : '')}" autocomplete="off" list="dl-equipos"><datalist id="dl-equipos">${K.equipos().map((x) => `<option value="${e(x.n)}"></option>`).join('')}</datalist></label>
         <div class="grid2">
           <label class="campo"><span>Escudo</span><select name="logo"><option value="">Sin escudo</option>${K.opts(LOGOS, rec ? rec.logo : '')}</select></label>
           <div class="campo"><span style="display:block;font-size:13px;font-weight:600;color:var(--suave);margin-bottom:4px">…o sube uno propio</span><label class="btn sec chico" style="cursor:pointer">${K.uiIco('subir', 16)} Elegir imagen<input type="file" accept="image/*" hidden data-logo></label><span class="suave" data-logo-ok>${logoData ? ' ✓ cargado' : ''}</span></div>
@@ -763,17 +876,24 @@
           <label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${e(rec ? rec.fecha || '' : '')}"></label>
           <label class="campo"><span>Duración (minutos)</span><input type="number" inputmode="numeric" name="duracion" value="${e(rec ? rec.duracion || 90 : 90)}"></label>
         </div>
+        <details class="mas-det" data-det-partido${rec && (rec.agregado || rec.extra || rec.susp) ? ' open' : ''}><summary>Tiempo agregado, tiempo extra o suspensión</summary><div class="mas-cuerpo">
+          <label class="campo"><span>Tiempo agregado (minutos)</span><input type="number" inputmode="numeric" min="0" max="30" name="agregado" value="${e(rec && rec.agregado ? rec.agregado : '')}" placeholder="Ej. 5"></label>
+          <label class="check"><input type="checkbox" name="extra" ${rec && rec.extra ? 'checked' : ''}><span>Hubo tiempo extra (2 × 15 minutos)</span></label>
+          <label class="check"><input type="checkbox" name="susp" data-susp ${rec && rec.susp ? 'checked' : ''}><span>El partido se suspendió</span></label>
+          <label class="campo ${rec && rec.susp ? '' : 'oculto'}" data-susp-min><span>Minuto en que se suspendió (0 si no alcanzó a empezar)</span><input type="number" inputmode="numeric" min="0" max="150" name="suspMin" value="${e(rec && rec.susp && rec.suspMin !== '' && rec.suspMin != null ? rec.suspMin : '')}"></label>
+          <p class="suave" style="margin:0">Los minutos de los jugadores y los porcentajes usan la duración total (${'duración + agregado + tiempo extra'}; si se suspendió, hasta ese minuto). Los penales se anotan junto al resultado cuando hay empate.</p>
+        </div></details>
         ${puedeComb ? `<label class="check" style="margin:2px 0 8px"><input type="checkbox" name="comb" data-comb ${comb0 ? 'checked' : ''}><span><b>Partido combinado</b> <small class="suave">varias categorías juntas, con un solo marcador (por ejemplo un amistoso)</small></span></label>` : ''}
         <div data-modo-comb class="${puedeComb && comb0 ? '' : 'oculto'}">
           <h3 style="margin:8px 0 4px;font-size:15px">Categorías que participan</h3>
           <p class="suave" style="margin:0 0 6px">Marca las categorías que jugaron juntas. Hay un solo resultado, un solo grupo de citados y un solo registro de minutos para todo el equipo. Si no marcas ninguna, el partido queda sin categoría y no se muestra como una categoría.</p>
           <div class="fila gap wrap" style="margin-bottom:8px">${ALLCATS.map((c) => `<label class="check"><input type="checkbox" name="cc${c}" ${cats0.includes(c) ? 'checked' : ''}><span><b>Sub ${c}</b></span></label>`).join('')}</div>
-          <div class="pj-cat"><span class="suave">Resultado</span><input type="text" name="rc" value="${e(comb0 ? jn.ps[0].res || '' : '')}" placeholder="Resultado (2-1)" aria-label="Resultado del partido combinado"><label class="check"><input type="checkbox" name="jc" ${comb0 ? (jn.ps[0].jugado ? 'checked' : '') : !delTorneo ? 'checked' : ''}><span>Ya se jugó</span></label></div>
+          <div class="pj-cat"><span class="suave">Resultado</span><input type="text" name="rc" value="${e(comb0 ? jn.ps[0].res || '' : '')}" placeholder="Resultado (2-1)" aria-label="Resultado del partido combinado"><input type="text" name="pnc" class="${comb0 && jn.ps[0].pen ? '' : 'oculto'}" data-pen value="${e(comb0 ? jn.ps[0].pen || '' : '')}" placeholder="Penales (4-3)" aria-label="Penales del partido combinado: Wanderers primero" maxlength="9"><label class="check"><input type="checkbox" name="jc" ${comb0 ? (jn.ps[0].jugado ? 'checked' : '') : !delTorneo ? 'checked' : ''}><span>Ya se jugó</span></label></div>
         </div>
         <div data-modo-normal class="${puedeComb && comb0 ? 'oculto' : ''}">
         <h3 style="margin:8px 0 4px;font-size:15px">Categorías que juegan contra este rival</h3>
         <p class="suave" style="margin:0 0 6px">Normalmente juegan una tras otra (Sub 20 y Sub 18, o Sub 16 y Sub 15). Marca las que corresponden y anota el resultado de cada una.</p>
-        ${cats.map((c) => { const p = por(c); return `<div class="pj-cat"><label class="check"><input type="checkbox" name="c${c}" ${p || (!jn && (!catTor || catTor.has(c))) || (comb0 && cats0.includes(c) && cats.includes(c)) ? 'checked' : ''}><span><b>Sub ${c}</b></span></label><input type="text" name="r${c}" value="${e(p ? p.res || '' : '')}" placeholder="Resultado (2-1)" aria-label="Resultado Sub ${c}"><label class="check"><input type="checkbox" name="j${c}" ${p ? (p.jugado ? 'checked' : '') : !jn && !delTorneo ? 'checked' : ''}><span>Ya se jugó</span></label></div>`; }).join('')}
+        ${cats.map((c) => { const p = por(c); return `<div class="pj-cat"><label class="check"><input type="checkbox" name="c${c}" ${p || (!jn && (!catTor || catTor.has(c))) || (comb0 && cats0.includes(c) && cats.includes(c)) ? 'checked' : ''}><span><b>Sub ${c}</b></span></label><input type="text" name="r${c}" value="${e(p ? p.res || '' : '')}" placeholder="Resultado (2-1)" aria-label="Resultado Sub ${c}"><input type="text" name="pn${c}" class="${p && p.pen ? '' : 'oculto'}" data-pen value="${e(p ? p.pen || '' : '')}" placeholder="Penales (4-3)" aria-label="Penales Sub ${c}: Wanderers primero" maxlength="9"><label class="check"><input type="checkbox" name="j${c}" ${p ? (p.jugado ? 'checked' : '') : !jn && !delTorneo ? 'checked' : ''}><span>Ya se jugó</span></label></div>`; }).join('')}
         ${legacy.map((p) => `<div class="pj-cat"><span class="suave">Este partido no tenía categoría:</span><select name="lg${p.id}"><option value="">— elegir —</option>${cats.map((c) => `<option value="${c}">Sub ${c}</option>`).join('')}</select></div>`).join('')}
         </div>`,
       botones: [
@@ -785,6 +905,15 @@
         }
       ],
       alMontar: (m, hoja) => {
+        // suspensión: pide el minuto; penales: aparece el campo cuando el resultado es empate
+        const cbS = hoja.querySelector('[data-susp]'), bS = hoja.querySelector('[data-susp-min]');
+        if (cbS) cbS.addEventListener('change', () => { bS.classList.toggle('oculto', !cbS.checked); if (cbS.checked) bS.querySelector('input').focus(); });
+        const empate = (v) => { const m2 = /^\s*(\d+)\s*[-–:]\s*(\d+)\s*$/.exec(v || ''); return !!m2 && m2[1] === m2[2]; };
+        hoja.querySelectorAll('[data-pen]').forEach((pen) => {
+          const res = pen.parentElement.querySelector('input[name^=r]');
+          if (res) res.addEventListener('input', () => { if (empate(res.value)) pen.classList.remove('oculto'); else if (!pen.value) pen.classList.add('oculto'); });
+          if (res && empate(res.value)) pen.classList.remove('oculto');
+        });
         hoja.querySelector('[data-logo]').addEventListener('change', async (ev) => {
           const f = ev.target.files[0]; if (!f) return;
           try { logoData = await K.fotoADataURL(f, 220, true); hoja.querySelector('[data-logo-ok]').textContent = ' ✓ cargado'; } catch (x) { K.aviso('No se pudo leer la imagen', true); }
@@ -806,6 +935,13 @@
         // en un partido nuevo, la fecha decide si ya se jugó (hoy o antes) o está por jugar (futura)
         const fe = hoja.querySelector('[name=fecha]');
         if (!jn) fe.addEventListener('change', () => { if (!fe.value) return; hoja.querySelectorAll('input[type=checkbox][name^=j]').forEach((c) => { c.checked = fe.value <= hoyISO; }); });
+        // al elegir un equipo de la lista, el escudo se pone solo (si el partido aún no tiene uno)
+        const rv = hoja.querySelector('[name=rival]'), selL = hoja.querySelector('[name=logo]');
+        const autoEscudo = () => {
+          const x = equipoDe(rv.value); if (!x || selL.value || logoData) return;
+          if (x.d) { logoData = x.d; hoja.querySelector('[data-logo-ok]').textContent = ' ✓ escudo del equipo'; } else if (x.l) selL.value = x.l;
+        };
+        rv.addEventListener('change', autoEscudo); rv.addEventListener('blur', autoEscudo);
         hoja._otro = () => {
           hoja.querySelector('[name=rival]').value = ''; hoja.querySelector('[name=logo]').value = ''; logoData = ''; hoja.querySelector('[data-logo-ok]').textContent = '';
           hoja.querySelectorAll('input[type=text][name^=r]').forEach((i) => { i.value = ''; });
@@ -829,17 +965,17 @@
       const conMin = Object.keys(p.minutos || {}).filter((id) => Number(p.minutos[id]) > 0 && K.jugadorGlobal(id)).sort((a, b) => nomJ(a).localeCompare(nomJ(b), 'es'));
       const pares = []; for (let k = 0; k < conMin.length; k += 2) pares.push([conMin[k], conMin[k + 1]]);
       const cel = (id) => (id ? `<td>${e(nomJ(id))}</td><td class="n">${p.minutos[id]}'</td>` : '<td></td><td></td>');
-      return `<div class="pt-sec">${ps.length > 1 ? `<h2 class="bit-h2">${e(catTxt(p) || 'Partido')}${p.res ? ' · Resultado ' + e(p.res) : ''}</h2>` : ''}
+      return `<div class="pt-sec">${ps.length > 1 ? `<h2 class="bit-h2">${e(catTxt(p) || 'Partido')}${K.resTxt(p) ? ' · Resultado ' + e(K.resTxt(p)) : ''}</h2>` : ''}
         ${ps.length > 1 ? `<p class="pt-kp"><b>${r.n}</b> atenciones · <b>${r.jugadores}</b> jugadores atendidos · <b>${r.enCancha}</b> atendidos en cancha${r.enBanca ? ` · <b>${r.enBanca}</b> en banca` : ''} · <b>${r.retiros}</b> se retiraron${citadosDe(p) ? ' · ' + e(citTxt(p)) : ''}</p>` : citadosDe(p) ? `<p class="pt-kp">${e(citTxt(p))}</p>` : ''}
         ${r.n ? `<table class="kt"><thead><tr><th>Momento</th><th>Jugador</th><th>Tipo</th><th>Atendido en cancha</th><th>Intervención y comentarios</th><th>Se retiró</th></tr></thead><tbody>${filas}</tbody></table>` : '<p>Sin atenciones registradas en este partido.</p>'}
         ${conMin.length ? `<h2 class="bit-h2">Minutos jugados${ps.length > 1 ? e(sufCat(p)) : ''}</h2><table class="kt kt-min"><thead><tr><th>Jugador</th><th>Min</th><th>Jugador</th><th>Min</th></tr></thead><tbody>${pares.map(([a, b]) => `<tr>${cel(a)}${cel(b)}</tr>`).join('')}</tbody></table>` : ''}
         ${lineas(p.observaciones).length ? `<h2 class="bit-h2">Observaciones${ps.length > 1 ? e(sufCat(p)) : ''}</h2>${vinetas(p.observaciones)}` : ''}</div>`;
     }).join('');
     const catsTxt = ps.length > 1 ? ps.map((p) => catTxt(p)).filter(Boolean).join(' y ') : (catTxt(ps[0]) || inf.nombre);
-    const sub = [o.plantel ? 'Jugadores de plantel · ' + catsTxt : catsTxt, jn.fecha ? fc(jn.fecha) : '', jn.local ? 'Local' : 'Visita', ps.length === 1 && ps[0].res ? 'Resultado ' + ps[0].res : ''].filter(Boolean);
+    const sub = [o.plantel ? 'Jugadores de plantel · ' + catsTxt : catsTxt, jn.fecha ? fc(jn.fecha) : '', jn.local ? 'Local' : 'Visita', ps.length === 1 && K.resTxt(ps[0]) ? 'Resultado ' + K.resTxt(ps[0]) : '', K.detalleTxt(ps[0])].filter(Boolean);
     const src = logoSrc(jn);
     return `<div class="bit-print kine-print"><header><div class="vs-logos"><img class="sw-vs" src="img/escudo-sw-vs.png" alt=""><b class="vs-t">vs</b>${src ? `<img class="rv-logo" src="${e(src)}" alt="">` : `<span class="rv-ini">${e((jn.rival || '?').slice(0, 1))}</span>`}</div><div style="flex:1"><h1>Informe Kinésico · Partido · vs ${e(jn.rival)}</h1><p>Santiago Wanderers · ${e(sub.join(' · '))}</p>${por ? `<p>Informe realizado por: <b>${e(por)}</b></p>` : ''}</div></header>
-      ${ps.length > 1 ? `<p style="margin:0 0 6px">${ps.map((p) => `<b>${e(catTxt(p) || 'Partido')}</b>${p.res ? ' ' + e(p.res) : ''}`).join(' · ')}</p>` : ''}
+      ${ps.length > 1 ? `<p style="margin:0 0 6px">${ps.map((p) => `<b>${e(catTxt(p) || 'Partido')}</b>${K.resTxt(p) ? ' ' + e(K.resTxt(p)) : ''}`).join(' · ')}</p>` : ''}
       <div class="bd-kpis">${kpi(rTodo.n, 'atenciones')}${kpi(rTodo.jugadores, 'jugadores atendidos')}${kpi(rTodo.enCancha, 'atendidos en cancha')}${rTodo.enBanca ? kpi(rTodo.enBanca, 'atendidos en banca') : ''}${kpi(rTodo.retiros, 'se retiraron del partido')}${K.conmocion ? K.conmocion.kpiHTML(conm.length) : ''}</div>
       ${rTodo.n ? `<div class="bd-g" style="margin:10px 0"><section class="bd-p"><h4>Cuándo ocurrió</h4>${hbar(rTodo.porMom)}</section><section class="bd-p"><h4>Tipo de atención</h4>${hbar(rTodo.porClase, '#2f7a4a')}</section></div>` : ''}
       ${secciones}${K.conmocion ? K.conmocion.seccionHTML(conm, { partido: ps.length > 1, breve: true }) : ''}</div>`;
@@ -853,6 +989,8 @@
   const jornadaPorId = (id) => K.jornadas(K.inf()).find((j) => j.jid === id || j.ps.some((p) => p.id === id));
   const aTodos = (p, f) => { const jn = jornadaPorId(p.id); (jn ? jn.ps : [p]).forEach(f); };
   Object.assign(K.acciones, {
+    equipoEd(el) { K.formEquipo(el.dataset.n); },
+    equipoNuevo() { K.formEquipo(null); },
     partInforme(el) { K.ui.partidoId = el.dataset.id; K.ui.partVista = null; K.render(); window.scrollTo(0, 0); },
     partVolver() { K.ui.partidoId = null; K.render(); },
     partIncNueva(el) { const p = buscar(el.dataset.id); if (p) formInc(p); },
@@ -865,7 +1003,7 @@
     partMinTodos(el) {
       const p = buscar(el.dataset.id); if (!p) return; p.minutos = p.minutos || {};
       const cit = citadosDe(p), ids = cit ? cit.filter((id) => K.jugadorGlobal(id)) : K.jugadoresDePartido(K.inf(), p).map(({ j }) => j.id);
-      let n = 0; ids.forEach((id) => { if (p.minutos[id] == null || p.minutos[id] === '') { p.minutos[id] = p.duracion || 90; n++; } });
+      let n = 0; ids.forEach((id) => { if (p.minutos[id] == null || p.minutos[id] === '') { p.minutos[id] = K.duracionTotal(p); n++; } });
       K.guardar(); K.aviso(n ? 'Minutos completados' + (cit ? ' para ' + n + (n === 1 ? ' citado' : ' citados') : '') : 'Todos los citados ya tienen minutos'); K.render();
     },
     partCitados(el) { const p = buscar(el.dataset.id); if (p) formCitados(p); },

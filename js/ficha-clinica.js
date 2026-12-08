@@ -265,7 +265,7 @@
       cuerpo: `<label class="campo"><span>Título</span><input type="text" name="titulo" maxlength="120" placeholder="Ej. RNM rodilla derecha" autocomplete="off"></label>
         <div class="grid2"><label class="campo"><span>Tipo</span><select name="tipo">${K.opts(K.TIPOS_DOC.map((t) => [t, t]), 'Examen')}</select></label>
           <label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${e(K.hoy())}"></label></div>
-        <label class="campo"><span>Lesión asociada (opcional)</span><select name="casoId"><option value="">— sin asociar —</option>${casosDe(inf, jid).map((c) => `<option value="${c.id}">${e(c.titulo)} (${c.tipo === 'lesion' ? 'lesión' : 'molestia'})${c.inicio ? ' · ' + e(fc(c.inicio)) : ''}</option>`).join('')}</select></label>
+        <label class="campo"><span>Lesión asociada (opcional)</span><select name="casoId"><option value="">— sin asociar —</option>${casosDe(inf, jid).map((c) => `<option value="${c.id}">${e(c.titulo)} (${c.tipo === 'lesion' ? 'lesión' : 'molestia'})${c.inicio ? ' · ' + e(fc(c.inicio)) : ''}${e(K.casoPartidoTxt(c))}</option>`).join('')}</select></label>
         <div class="campo"><span class="lbl">Foto o imagen del documento</span>
           <div class="fila gap wrap"><button type="button" class="btn sec chico" data-doc-cam>Tomar foto</button><button type="button" class="btn sec chico" data-doc-gal>Elegir imagen</button></div>
           <input type="file" accept="image/*" capture="environment" class="oculto" data-doc-file="cam"><input type="file" accept="image/*" class="oculto" data-doc-file="gal">

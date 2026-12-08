@@ -34,7 +34,7 @@
     const orden = T.ordenados(inf, t), P = K.part;
     const fila = (x) => {
       const jn = x.jn, rs = K.resumenPartidos(inf, jn.ps), jug = jn.ps.some((p) => p.jugado);
-      const res = jn.ps.map((p) => (p.res ? (jn.ps.length > 1 && p.cat ? 'Sub ' + p.cat + ' ' : '') + p.res : '')).filter(Boolean).join(' · ') || (jug ? '—' : 'Por jugar');
+      const res = jn.ps.map((p) => (K.resTxt(p) ? (jn.ps.length > 1 && p.cat ? 'Sub ' + p.cat + ' ' : '') + K.resTxt(p) : '')).filter(Boolean).join(' · ') || (jug ? '—' : 'Por jugar');
       const ad = jn.ps.filter((p) => p.antidopaje && p.antidopaje.hubo);
       return filaTxt(td(x.fecha ? e(corto(x.fecha)) : 'Sin fecha'), td(`<b>${e(jn.rival)}</b><small>${jn.local ? 'Local' : 'Visita'}${jn.ps.length > 1 ? ' · ' + jn.ps.map((p) => 'Sub ' + p.cat).join(' y ') : jn.ps[0].cat ? ' · Sub ' + jn.ps[0].cat : ''}</small>`), td(e(res)),
         td(x.dias == null ? '—' : x.dias === 0 ? 'Mismo día' : x.dias, { n: true }), td(rs.n, { n: true }), td(rs.retiros, { n: true }), td(ad.length ? 'Sí' : '—', { n: true }));

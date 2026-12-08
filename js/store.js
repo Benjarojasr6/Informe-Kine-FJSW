@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.45';
+  K.version = '1.9.47';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -636,7 +636,7 @@
       K.state = d.estado;
       K.state.periodo = ant.periodo;
       if (!K.state.informes.some((i) => i.id === K.state.activo)) K.state.activo = K.state.informes[0].id;
-      ['packIconos', 'iconosPropios', 'fuente', 'fichaFormato', 'foco'].forEach((k) => { if (K.state[k] === undefined && ant[k] !== undefined) K.state[k] = ant[k]; });
+      ['packIconos', 'iconosPropios', 'fuente', 'fichaFormato', 'foco', 'equipos'].forEach((k) => { if (K.state[k] === undefined && ant[k] !== undefined) K.state[k] = ant[k]; });
       K.state.ultimoRespaldo = K.state.ultimoRespaldo || ant.ultimoRespaldo || null;
       K.state.informes.forEach((i) => res.reemplazados.push(i.nombre));
     } else {

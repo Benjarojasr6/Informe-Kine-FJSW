@@ -340,7 +340,7 @@
     partidos.sort((a, b) => a.fecha.localeCompare(b.fecha));
     // conmociones con el SCAT5 pendiente (falta el camarín o más de 24 h sin seguimiento)
     const scat = K.scat5 ? lesAll.filter((it) => it.c.conmocion === true).map((it) => { const pd = K.scat5.pendiente(it.c); return pd ? { jid: it.j.id, nombre: it.j.nombre, casoId: it.c.id, tipo: pd.tipo, txt: pd.txt } : null; }).filter(Boolean) : [];
-    return { hoy, man, cat, lesionados, controles: ctl, sinAtencion: sinAt, partidos, nAtencionesHoy: nHoy, scat };
+    return { hoy, man, cat, lesionados, controles: ctl, sinAtencion: sinAt, partidos, partidosPend: K.partidosSinCerrar ? K.partidosSinCerrar(K.inf(), cat) : [], nAtencionesHoy: nHoy, scat };
   };
 
   const btnAsis = (l, v, ico, txt, on, extra) => `<button type="button" class="hoy-as ${v}${on ? ' on' : ''}" data-acc="hoyAsis" data-caso="${e(l.casoId)}" data-v="${v}" aria-pressed="${!!on}" aria-label="${e(txt)}: ${e(l.nombre)}">${K.uiIco(ico, 24)}<span>${txt}</span></button>`;
@@ -374,6 +374,7 @@
         ${d.lesionados.length ? d.lesionados.map(filaLesionado).join('') : `<p class="vacio-msg">No hay lesionados activos en Sub ${cat}.</p>`}</div>
       ${nCtl ? `<div class="card" data-hoy-ctl><h2>Controles de hoy y vencidos <span class="suave" style="font-weight:400">(${nCtl})</span></h2><p class="sub">Los vencidos son fechas de control, examen o procedimiento que ya pasaron y siguen sin actualizarse en la ficha del lesionado.</p>
         <div class="lista">${d.controles.vencidos.map((x) => filaCtl(x, true)).join('')}${d.controles.hoy.map((x) => filaCtl(x, false)).join('')}</div></div>` : ''}
+      ${d.partidosPend.length ? `<div class="card" data-hoy-pend><h2>Partidos sin cerrar <span class="suave" style="font-weight:400">(${d.partidosPend.length})</span></h2><p class="sub">Su fecha ya pasó y siguen «por jugar». Ábrelos y márcalos como jugados (o elimínalos si no se jugaron).</p><div class="lista">${d.partidosPend.slice(0, 6).map((j) => `<div class="item" data-acc="hoyPartido" data-id="${e(j.p0.id)}"><span class="mini-ico">${K.ico('svg:balon')}</span><div class="txt"><b>vs ${e(j.rival || '—')}</b><span>${e(fc(j.fecha))}</span></div></div>`).join('')}</div></div>` : ''}
       ${d.partidos.length ? `<div class="card" data-hoy-part><h2>Partidos de hoy y mañana</h2><div class="lista">${d.partidos.map((p) => `<div class="item" data-acc="hoyPartido" data-id="${e(p.id)}"><span class="mini-ico">${K.ico('svg:balon')}</span><div class="txt"><b>${p.hoy ? 'Hoy' : 'Mañana'} · vs ${e(p.rival || '—')}</b><span>${p.cat ? 'Sub ' + p.cat + ' · ' : ''}${p.local ? 'Local' : 'Visita'} · ${e(fc(p.fecha))}</span></div></div>`).join('')}</div></div>` : ''}`;
   };
   K.PANTALLAS.unshift(['hoy', 'Hoy', K.pHoy]);
