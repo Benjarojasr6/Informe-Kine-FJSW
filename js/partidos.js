@@ -27,7 +27,7 @@
   const catTxt = (p) => K.etiquetaCatPartido(p); // vacío si el partido no tiene categoría (no se muestra como una categoría)
   const sufCat = (p, sep) => (catTxt(p) ? (sep || ' · ') + catTxt(p) : '');
   // El minuto se anota "del tiempo" (0-45). En el 2.º tiempo se muestra también el minuto corrido del partido: 2.º tiempo · min 38' (83' del partido).
-  const mitad = (p) => ((p && Number(p.duracion)) || 90) / 2;
+  const mitad = (p) => (p && Number(p.t1) > 0 ? Number(p.t1) : ((p && Number(p.duracion)) || 90) / 2);
   const minCorrido = (i, p) => (i.momento === 't2' && i.minuto !== '' && i.minuto != null ? mitad(p || i._p) + Number(i.minuto) : null);
   const momTxt = (i, p) => { const mc = minCorrido(i, p); return (MOM_TXT[i.momento] || '') + (jugando(i.momento) && i.minuto !== '' && i.minuto != null ? ` · min ${i.minuto}'` + (mc != null ? ` (${mc}' del partido)` : '') : ''); };
   const tratTxt = (inf, i) => Object.keys(i.trat || {}).filter((id) => i.trat[id] > 0).map((id) => `${(K.trat(inf, id) || { nombre: id }).nombre}${i.trat[id] > 1 ? ' ×' + i.trat[id] : ''}`).join(', ');
@@ -241,7 +241,7 @@
   const THEAD_PL = '<thead><tr><th>Nombre</th><th>Categoría</th><th class="n">Minutos jugados</th><th class="n">Atenciones</th><th>Intervención y comentarios</th><th class="n">Se retiró</th></tr></thead>';
   function cabPartidoPl(x, cont) {
     const jn = x.jn, src = logoSrc(jn), td = K.torneoDePartido && K.torneoDePartido(x.inf, jn.p0), res = resultadosTxt(jn);
-    const sub = [jn.fecha ? dia(jn.fecha) + ' ' + fc(jn.fecha) : 'sin fecha', jn.local ? 'Local' : 'Visita', td ? td.txt : jn.torneo, res, K.detalleTxt(jn.p0)].filter(Boolean);
+    const sub = [jn.fecha ? dia(jn.fecha) + ' ' + fc(jn.fecha) : 'sin fecha', jn.local ? 'Local' : 'Visita', td ? td.txt : jn.torneo, K.etapaTxt(jn.p0), res, K.detalleTxt(jn.p0)].filter(Boolean);
     return `<div class="pl-ph"><div class="vs-logos"><img class="sw-vs" src="img/escudo-sw-vs.png" alt=""><b class="vs-t">vs</b>${src ? `<img class="rv-logo" src="${e(src)}" alt="">` : `<span class="rv-ini">${e((jn.rival || '?').slice(0, 1))}</span>`}</div><div class="pl-pt"><h3>${e(jn.rival)}${cont ? ' <small>(continuación)</small>' : ''}</h3><p>${sub.map(e).join(' · ')}</p></div></div>`;
   }
   // Bloques: el resumen y los encabezados son indivisibles ({ html }); la tabla de cada partido ({ x }) se parte solo entre filas completas.
@@ -410,7 +410,7 @@
       : `<div class="card" style="margin-top:12px"><h2>Observaciones del partido</h2>${ps.map((x) => `<p class="sub" style="margin:8px 0 4px"><b>${e(catTxt(x) || 'Partido')}</b></p>${lineas(x.observaciones).length ? vinetas(x.observaciones) : '<p class="suave">Sin observaciones.</p>'}`).join('')}</div>`;
     return `<div class="titulo-vista"><div class="fila gap"><button class="btn sec chico" data-acc="partVolver">${K.uiIco('atras', 16)} ${K.ui.torneoId ? 'Torneo' : 'Partidos'}</button></div>
         <div class="fila gap wrap"><button class="btn sec chico" data-acc="partPdf" data-id="${e(p.id)}">${K.uiIco('pdf', 16)} PDF</button>${ed && vista !== 'comb' && K.conmocion ? `<button class="btn cm-btn" data-acc="partConmocion" data-id="${e(p.id)}">${K.uiIco('alerta', 18)} Sospecha de conmoción</button>` : ''}${ed && vista !== 'comb' ? `<button class="btn" data-acc="partIncNueva" data-id="${e(p.id)}">${K.uiIco('mas', 18)} Agregar atención</button>` : ''}</div></div>
-      <div class="fila gap" style="margin-bottom:10px"><span class="vs-logos"><span class="mini-ico" style="width:52px;height:52px"><img src="img/escudo-sw-vs.png" alt=""></span><b class="vs-t">vs</b><span class="mini-ico" style="width:52px;height:52px">${logo(jn) || `<span class="sin-logo">${e((jn.rival || '?').slice(0, 1))}</span>`}</span></span><div><h1 style="font-family:Caladea,serif;font-size:23px;color:var(--verde-2)">Informe Kinésico · Partido · vs ${e(jn.rival)}</h1><div class="suave">${jn.fecha ? e(dia(jn.fecha)) + ' ' + e(fc(jn.fecha)) + ' · ' : ''}${jn.local ? 'Local' : 'Visita'}${resultadosTxt(jn) ? ' · ' + e(resultadosTxt(jn)) : ''}${K.detalleTxt(jn.p0) ? ' · ' + e(K.detalleTxt(jn.p0)) : ''}${jn.jugado ? '' : jn.p0.susp ? '' : ' · por jugar'}${(() => { const td = K.torneoDePartido && K.torneoDePartido(inf, jn.p0); return td ? ` · <a href="#" data-acc="torneoAbrir" data-id="${e(td.t.id)}">${e(td.txt)}</a>` : jn.torneo ? ' · ' + e(jn.torneo) : ''; })()}</div></div></div>
+      <div class="fila gap" style="margin-bottom:10px"><span class="vs-logos"><span class="mini-ico" style="width:52px;height:52px"><img src="img/escudo-sw-vs.png" alt=""></span><b class="vs-t">vs</b><span class="mini-ico" style="width:52px;height:52px">${logo(jn) || `<span class="sin-logo">${e((jn.rival || '?').slice(0, 1))}</span>`}</span></span><div><h1 style="font-family:Caladea,serif;font-size:23px;color:var(--verde-2)">Informe Kinésico · Partido · vs ${e(jn.rival)}</h1><div class="suave">${jn.fecha ? e(dia(jn.fecha)) + ' ' + e(fc(jn.fecha)) + ' · ' : ''}${jn.local ? 'Local' : 'Visita'}${resultadosTxt(jn) ? ' · ' + e(resultadosTxt(jn)) : ''}${K.etapaTxt(jn.p0) ? ' · ' + e(K.etapaTxt(jn.p0)) : ''}${K.detalleTxt(jn.p0) ? ' · ' + e(K.detalleTxt(jn.p0)) : ''}${jn.jugado ? '' : jn.p0.susp ? '' : ' · por jugar'}${(() => { const td = K.torneoDePartido && K.torneoDePartido(inf, jn.p0); return td ? ` · <a href="#" data-acc="torneoAbrir" data-id="${e(td.t.id)}">${e(td.txt)}</a>` : jn.torneo ? ' · ' + e(jn.torneo) : ''; })()}</div></div></div>
       ${tabs}
       ${vista === 'comb' ? '<p class="suave" style="margin:0 0 10px">Informe combinado: todas las categorías de este día juntas. Para agregar atenciones, minutos u observaciones elige una categoría arriba.</p>' : ''}
       ${vista !== 'comb' ? citadosCard(p, ed) : ''}
@@ -665,7 +665,7 @@
     } else quitarAuto(inc);
     const a = Object.assign({ id: inc.atencionId || K.uid() }, previa || {}, {
       fecha, jugadorId: inc.jugadorId, casoId, trat: Object.assign({}, inc.trat), origen: tor && tor.viaje ? 'gira' : 'ssw', clase: inc.clase, partidoId: p.id, incId: inc.id, catJuego: p.cat ? Number(p.cat) : null,
-      temporada: (previa && previa.temporada) || K.ui.ultTemporada || (Number(fecha.slice(5, 7)) <= 6 ? 'camp1' : 'camp2'),
+      temporada: (previa && previa.temporada) || (p.etapa ? 'playoff' : '') || K.ui.ultTemporada || (Number(fecha.slice(5, 7)) <= 6 ? 'camp1' : 'camp2'),
       notas: `Partido vs ${p.rival}${p.cat ? ' (Sub ' + p.cat + ')' : ''} · ${momTxt(inc, p)}${inc.enCancha ? ' · en cancha' : inc.enBanca ? ' · en banca (ya reemplazado)' : ''}${inc.retiro ? ' · se retiró del partido' : ''}${conm ? ' · sospecha de conmoción cerebral' : ''}${inc.notas ? ' · ' + inc.notas : ''}`
     });
     if (tor) a.torneoId = tor.id; else delete a.torneoId;
@@ -804,6 +804,8 @@
     const puedeComb = !jn || jn.ps.length === 1;
     const legacy = jn && !comb0 ? jn.ps.filter((p) => !p.cat) : [];
     const huerfanos = jn ? inf.partidos.filter((p) => (p.jid || p.id) === jn.jid && !jn.ps.includes(p) && K.partidoHuerfano(p)) : [];
+    const dur0 = rec ? Number(rec.duracion) || 90 : 90, ag0 = rec ? Number(rec.agregado) || 0 : 0;
+    const t1v = rec && Number(rec.t1) > 0 ? Number(rec.t1) : Math.floor(dur0 / 2), t2v = rec && Number(rec.t2) > 0 ? Number(rec.t2) : dur0 - Math.floor(dur0 / 2) + ag0;
     const fechaOk = (v) => v === '' || (/^\d{4}-\d{2}-\d{2}$/.test(v) && Number(v.slice(0, 4)) >= 1990);
     const guardarForm = (hoja, otro) => {
             const d = K.datos(hoja);
@@ -812,21 +814,32 @@
             if (d.fecha && !fechaOk(d.fecha)) { K.aviso('Revisa el año de la fecha', true); return false; }
             if (d.susp && (d.suspMin === '' || !(Number(d.suspMin) >= 0) || Number(d.suspMin) > 150)) { K.aviso('Anota el minuto en que se suspendió el partido (0 si no alcanzó a empezar)', true); const fs = hoja.querySelector('[name=suspMin]'); if (fs) { fs.classList.add('campo-falta'); try { fs.scrollIntoView({ block: 'center', behavior: 'smooth' }); fs.focus({ preventScroll: true }); } catch (x) { /* sin scroll */ } } return false; }
             const penOk = (v) => { v = String(v || '').trim(); if (!v) return ''; const m = /^(\d+)\s*[-–:]\s*(\d+)$/.exec(v); return m ? m[1] + '-' + m[2] : null; };
-            const penBad = ['pnc'].concat(cats.map((c) => 'pn' + c)).find((k) => d[k] !== undefined && penOk(d[k]) === null);
+            const t1n = Math.round(Number(d.t1)), t2n = Math.round(Number(d.t2));
+            if (!(t1n >= 1 && t1n <= 120) || !(t2n >= 1 && t2n <= 120)) { K.aviso('Anota la duración de cada tiempo en minutos (por ejemplo 45)', true); const ft = hoja.querySelector(!(t1n >= 1 && t1n <= 120) ? '[name=t1]' : '[name=t2]'); if (ft) { ft.classList.add('campo-falta'); try { ft.scrollIntoView({ block: 'center', behavior: 'smooth' }); ft.focus({ preventScroll: true }); } catch (x) { /* sin scroll */ } } return false; }
+            const penBad = d.penales ? ['pnc'].concat(cats.map((c) => 'pn' + c)).find((k) => d[k] !== undefined && penOk(d[k]) === null) : null;
             if (penBad) { K.aviso('Escribe los penales como 4-3 (Wanderers primero)', true); const fp = hoja.querySelector('[name=' + penBad + ']'); if (fp) { fp.classList.remove('oculto'); fp.classList.add('campo-falta'); fp.focus(); } return false; }
             const modoComb = puedeComb && !!d.comb, csel = ALLCATS.filter((c) => d['cc' + c]);
             const marcadas = modoComb ? [] : cats.filter((c) => d['c' + c]);
             if (!modoComb && !marcadas.length && !legacy.length) { K.aviso('Marca al menos una categoría', true); return false; }
+            if (d.penales) { // penales marcados: cada resultado empatado necesita su marcador de penales
+              const emp = (v) => { const m2 = /^\s*(\d+)\s*[-–:]\s*(\d+)\s*$/.exec(v || ''); return !!m2 && m2[1] === m2[2]; };
+              const falta = modoComb ? (emp(d.rc) && !penOk(d.pnc) ? 'pnc' : '') : (marcadas.map((c) => 'pn' + c).find((k) => emp(d['r' + k.slice(2)]) && !penOk(d[k])) || '');
+              if (falta) { K.aviso('Anota los penales (por ejemplo 4-3, Wanderers primero) o desmarca «penales»', true); const fp = hoja.querySelector('[name=' + falta + ']'); if (fp) { fp.classList.remove('oculto'); fp.classList.add('campo-falta'); fp.focus(); } return false; }
+            }
             const tSel = d.torneoId === '__texto' ? null : K.torneos.buscar(inf, d.torneoId), conservaTexto = d.torneoId === '__texto';
-            const comunes = { rival: d.rival.trim(), logo: d.logo, logoData, local: K.segValor(hoja, 'local') === '1', fecha: d.fecha, duracion: Number(d.duracion) || 90, agregado: Math.max(0, Math.min(30, Number(d.agregado) || 0)), extra: !!d.extra, susp: !!d.susp, suspMin: d.susp ? Number(d.suspMin) : '' };
+            const comunes = { rival: d.rival.trim(), logo: d.logo, logoData, local: K.segValor(hoja, 'local') === '1', fecha: d.fecha, duracion: t1n + t2n, t1: t1n, t2: t2n, agregado: 0, etapa: tSel || conservaTexto ? '' : d.etapa || '' };
+            // tiempo extra y suspensión: cada categoría juega su propio partido, así que pueden aplicarse solo a algunas (casillas «Aplica a»)
+            const tev = (k) => Math.max(0, Math.min(60, d[k] === '' ? 15 : Math.round(Number(d[k])) || 0));
+            const exs = (ap) => ({ extra: !!d.extra && ap, te1: d.extra && ap ? tev('te1') : '', te2: d.extra && ap ? tev('te2') : '', susp: !!d.susp && ap, suspMin: d.susp && ap ? Number(d.suspMin) : '' });
+            const suspJ = (ap) => !!d.susp && ap && Number(d.suspMin) > 0;
             if (conservaTexto) comunes.torneo = rec.torneo; // el torneo escrito a mano (sin ficha) no se toca
             const jid = jn ? jn.jid : K.uid(); let bloqueo = '';
             legacy.forEach((p) => { const c = Number(d['lg' + p.id]); if (c) p.cat = c; });
             if (modoComb) {
               // un solo registro: marcador, citados y minutos del combinado
               let pc = jn ? jn.ps[0] : null;
-              if (pc) { Object.assign(pc, comunes); pc.cat = null; pc.cats = csel; pc.res = (d.rc || '').trim(); pc.pen = penOk(d.pnc) || ''; pc.jugado = !!d.jc || (d.susp && Number(d.suspMin) > 0); }
-              else { pc = Object.assign({ id: K.uid(), jid, cat: null, cats: csel, minutos: {}, notas: '', incidencias: [], observaciones: '', res: (d.rc || '').trim(), pen: penOk(d.pnc) || '', jugado: !!d.jc || (d.susp && Number(d.suspMin) > 0), torneo: '' }, comunes); inf.partidos.push(pc); }
+              if (pc) { Object.assign(pc, comunes, exs(true)); pc.cat = null; pc.cats = csel; pc.res = (d.rc || '').trim(); pc.pen = (d.penales ? penOk(d.pnc) || '' : ''); pc.jugado = !!d.jc || suspJ(true); }
+              else { pc = Object.assign({ id: K.uid(), jid, cat: null, cats: csel, minutos: {}, notas: '', incidencias: [], observaciones: '', res: (d.rc || '').trim(), pen: (d.penales ? penOk(d.pnc) || '' : ''), jugado: !!d.jc || suspJ(true), torneo: '' }, comunes, exs(true)); inf.partidos.push(pc); }
               huerfanos.forEach((q) => K.quitarPartidoYAtenciones(inf, q));
               if (!conservaTexto) K.torneos.aplicarAPartido(inf, pc, tSel ? tSel.id : '', tSel ? d.fase || '' : '');
               const fuera0 = tSel && d.fecha && ((tSel.desde && d.fecha < tSel.desde) || (tSel.hasta && d.fecha > tSel.hasta));
@@ -839,17 +852,17 @@
             huerfanos.forEach((q) => K.quitarPartidoYAtenciones(inf, q));
             const existentes = jn ? jn.ps.slice() : [], nuevos = [];
             existentes.forEach((p) => {
-              Object.assign(p, comunes);
+              Object.assign(p, comunes, exs(!p.cat || !!d['ap' + p.cat]));
               if (!p.cat) return;
               if (!d['c' + p.cat]) {
                 if (incs(p).length || Object.keys(p.minutos || {}).length || p.observaciones) { bloqueo = `Sub ${p.cat} tiene datos; no se quitó.`; return; }
                 K.quitarPartidoYAtenciones(inf, p); return;
               }
-              p.res = (d['r' + p.cat] || '').trim(); p.pen = penOk(d['pn' + p.cat]) || ''; p.jugado = !!d['j' + p.cat] || (d.susp && Number(d.suspMin) > 0);
+              p.res = (d['r' + p.cat] || '').trim(); p.pen = (d.penales ? penOk(d['pn' + p.cat]) || '' : ''); p.jugado = !!d['j' + p.cat] || suspJ(!!d['ap' + p.cat]);
             });
             marcadas.forEach((c) => {
               if (existentes.some((p) => Number(p.cat) === c)) return;
-              const np = Object.assign({ id: K.uid(), jid, cat: c, minutos: {}, notas: '', incidencias: [], observaciones: '', res: (d['r' + c] || '').trim(), pen: penOk(d['pn' + c]) || '', jugado: !!d['j' + c] || (d.susp && Number(d.suspMin) > 0), torneo: '' }, comunes);
+              const np = Object.assign({ id: K.uid(), jid, cat: c, minutos: {}, notas: '', incidencias: [], observaciones: '', res: (d['r' + c] || '').trim(), pen: (d.penales ? penOk(d['pn' + c]) || '' : ''), jugado: !!d['j' + c] || suspJ(!!d['ap' + c]), torneo: '' }, comunes, exs(!!d['ap' + c]));
               inf.partidos.push(np); nuevos.push(np);
             });
             if (!conservaTexto) inf.partidos.filter((p) => p.jid === jid || existentes.includes(p) || nuevos.includes(p)).forEach((p) => K.torneos.aplicarAPartido(inf, p, tSel ? tSel.id : '', tSel ? d.fase || '' : ''));
@@ -874,14 +887,24 @@
         <div class="fila gap wrap" style="margin-bottom:10px">${K.seg('local', [['1', 'Local'], ['0', 'Visita']], rec ? (rec.local ? '1' : '0') : '1')}</div>
         <div class="grid2">
           <label class="campo"><span>Fecha</span><input type="date" name="fecha" value="${e(rec ? rec.fecha || '' : '')}"></label>
-          <label class="campo"><span>Duración (minutos)</span><input type="number" inputmode="numeric" name="duracion" value="${e(rec ? rec.duracion || 90 : 90)}"></label>
+          <label class="campo ${tor0 || textoSolo ? 'oculto' : ''}" data-bloque-etapa><span>Etapa del campeonato</span><select name="etapa"><option value="">Temporada regular</option>${K.ETAPAS.map((x) => `<option value="${e(x)}"${rec && rec.etapa === x ? ' selected' : ''}>Playoff · ${e(x)}</option>`).join('')}</select></label>
         </div>
-        <details class="mas-det" data-det-partido${rec && (rec.agregado || rec.extra || rec.susp) ? ' open' : ''}><summary>Tiempo agregado, tiempo extra o suspensión</summary><div class="mas-cuerpo">
-          <label class="campo"><span>Tiempo agregado (minutos)</span><input type="number" inputmode="numeric" min="0" max="30" name="agregado" value="${e(rec && rec.agregado ? rec.agregado : '')}" placeholder="Ej. 5"></label>
-          <label class="check"><input type="checkbox" name="extra" ${rec && rec.extra ? 'checked' : ''}><span>Hubo tiempo extra (2 × 15 minutos)</span></label>
+        <div class="grid2">
+          <label class="campo"><span>Duración 1.er tiempo + minutos agregados</span><input type="number" inputmode="numeric" min="1" max="120" name="t1" value="${e(t1v)}"></label>
+          <label class="campo"><span>Duración 2.º tiempo + minutos agregados</span><input type="number" inputmode="numeric" min="1" max="120" name="t2" value="${e(t2v)}"></label>
+        </div>
+        <p class="suave" data-dur-total style="margin:0 0 8px"></p>
+        <details class="mas-det" data-det-partido${rec && (rec.extra || rec.susp || (jn && jn.ps.some((p) => p.pen))) ? ' open' : ''}><summary>Tiempo extra, suspensión, penales</summary><div class="mas-cuerpo">
+          <label class="check"><input type="checkbox" name="extra" data-extra ${rec && rec.extra ? 'checked' : ''}><span>El partido se jugó con tiempo extra</span></label>
+          <div class="grid2 ${rec && rec.extra ? '' : 'oculto'}" data-extra-campos>
+            <label class="campo"><span>1.er tiempo extra + agregados (min)</span><input type="number" inputmode="numeric" min="0" max="60" name="te1" value="${e(rec && rec.extra && rec.te1 !== '' && rec.te1 != null ? rec.te1 : 15)}"></label>
+            <label class="campo"><span>2.º tiempo extra + agregados (min)</span><input type="number" inputmode="numeric" min="0" max="60" name="te2" value="${e(rec && rec.extra && rec.te2 !== '' && rec.te2 != null ? rec.te2 : 15)}"></label>
+          </div>
           <label class="check"><input type="checkbox" name="susp" data-susp ${rec && rec.susp ? 'checked' : ''}><span>El partido se suspendió</span></label>
-          <label class="campo ${rec && rec.susp ? '' : 'oculto'}" data-susp-min><span>Minuto en que se suspendió (0 si no alcanzó a empezar)</span><input type="number" inputmode="numeric" min="0" max="150" name="suspMin" value="${e(rec && rec.susp && rec.suspMin !== '' && rec.suspMin != null ? rec.suspMin : '')}"></label>
-          <p class="suave" style="margin:0">Los minutos de los jugadores y los porcentajes usan la duración total (${'duración + agregado + tiempo extra'}; si se suspendió, hasta ese minuto). Los penales se anotan junto al resultado cuando hay empate.</p>
+          <label class="campo ${rec && rec.susp ? '' : 'oculto'}" data-susp-min><span>Minuto en que se suspendió (0 si se suspendió antes de jugarse)</span><input type="number" inputmode="numeric" min="0" max="150" name="suspMin" value="${e(rec && rec.susp && rec.suspMin !== '' && rec.suspMin != null ? rec.suspMin : '')}"></label>
+          <div class="fila gap wrap oculto" data-aplica><span class="suave">Aplica a:</span>${cats.map((c) => { const p = por(c); return `<label class="check" data-ap-c="${c}"><input type="checkbox" name="ap${c}" ${!p || !(jn && jn.ps.some((q) => q.extra || q.susp)) || p.extra || p.susp ? 'checked' : ''}><span>Sub ${c}</span></label>`; }).join('')}</div>
+          <label class="check"><input type="checkbox" name="penales" data-penales ${jn && jn.ps.some((p) => p.pen) ? 'checked' : ''}><span>El partido se definió por penales</span></label>
+          <p class="suave" style="margin:0">Marca «penales» solo si el partido se definió así (en el campeonato regular un empate queda empate). Al marcarlo aparece el campo de penales junto al resultado. Los minutos de los jugadores y los porcentajes usan la duración total; si se suspendió, hasta ese minuto.</p>
         </div></details>
         ${puedeComb ? `<label class="check" style="margin:2px 0 8px"><input type="checkbox" name="comb" data-comb ${comb0 ? 'checked' : ''}><span><b>Partido combinado</b> <small class="suave">varias categorías juntas, con un solo marcador (por ejemplo un amistoso)</small></span></label>` : ''}
         <div data-modo-comb class="${puedeComb && comb0 ? '' : 'oculto'}">
@@ -905,15 +928,29 @@
         }
       ],
       alMontar: (m, hoja) => {
-        // suspensión: pide el minuto; penales: aparece el campo cuando el resultado es empate
+        // suspensión: pide el minuto; tiempo extra: pide sus minutos; penales: solo aparece el campo si marcas la casilla
         const cbS = hoja.querySelector('[data-susp]'), bS = hoja.querySelector('[data-susp-min]');
-        if (cbS) cbS.addEventListener('change', () => { bS.classList.toggle('oculto', !cbS.checked); if (cbS.checked) bS.querySelector('input').focus(); });
-        const empate = (v) => { const m2 = /^\s*(\d+)\s*[-–:]\s*(\d+)\s*$/.exec(v || ''); return !!m2 && m2[1] === m2[2]; };
-        hoja.querySelectorAll('[data-pen]').forEach((pen) => {
-          const res = pen.parentElement.querySelector('input[name^=r]');
-          if (res) res.addEventListener('input', () => { if (empate(res.value)) pen.classList.remove('oculto'); else if (!pen.value) pen.classList.add('oculto'); });
-          if (res && empate(res.value)) pen.classList.remove('oculto');
-        });
+        const cbE = hoja.querySelector('[data-extra]'), bE = hoja.querySelector('[data-extra-campos]'), cbP = hoja.querySelector('[data-penales]');
+        const totalTxt = () => {
+          const v = (n) => { const x = hoja.querySelector('[name=' + n + ']'); return x ? Number(x.value) || 0 : 0; };
+          const reg = v('t1') + v('t2'), ex = cbE.checked ? (hoja.querySelector('[name=te1]').value === '' ? 15 : v('te1')) + (hoja.querySelector('[name=te2]').value === '' ? 15 : v('te2')) : 0;
+          const tot = reg + ex, el = hoja.querySelector('[data-dur-total]');
+          el.innerHTML = cbS.checked && hoja.querySelector('[name=suspMin]').value !== '' ? `Duración total del partido: <b>${v('suspMin')} min</b> (suspendido en el minuto ${v('suspMin')}; completo habría sido ${tot} min)` : `Duración total del partido: <b>${tot} min</b>${ex ? ` (${reg} + ${ex} de tiempo extra)` : ''}`;
+        };
+        if (cbS) cbS.addEventListener('change', () => { bS.classList.toggle('oculto', !cbS.checked); if (cbS.checked) bS.querySelector('input').focus(); totalTxt(); });
+        if (cbE) cbE.addEventListener('change', () => { bE.classList.toggle('oculto', !cbE.checked); totalTxt(); });
+        const pintaPen = () => hoja.querySelectorAll('[data-pen]').forEach((pen) => { pen.classList.toggle('oculto', !cbP.checked); });
+        if (cbP) cbP.addEventListener('change', () => { pintaPen(); if (cbP.checked) { const pr = [...hoja.querySelectorAll('[data-pen]')].find((x) => x.offsetParent !== null); if (pr) pr.focus(); } });
+        hoja.addEventListener('input', (ev) => { if (ev.target.matches('[name=t1],[name=t2],[name=te1],[name=te2],[name=suspMin]')) { ev.target.classList.remove('campo-falta'); totalTxt(); } });
+        const bAp = hoja.querySelector('[data-aplica]'), chCb = hoja.querySelector('[data-comb]');
+        const pintaAp = () => {
+          const marc = chCb && chCb.checked ? [] : cats.filter((c) => { const x = hoja.querySelector('[name=c' + c + ']'); return x && x.checked; });
+          bAp.querySelectorAll('[data-ap-c]').forEach((l) => l.classList.toggle('oculto', !marc.includes(Number(l.dataset.apC))));
+          bAp.classList.toggle('oculto', !(marc.length > 1 && (cbE.checked || cbS.checked)));
+        };
+        [cbE, cbS, chCb].forEach((x) => x && x.addEventListener('change', pintaAp));
+        cats.forEach((c) => { const x = hoja.querySelector('[name=c' + c + ']'); if (x) x.addEventListener('change', pintaAp); });
+        pintaPen(); totalTxt(); pintaAp();
         hoja.querySelector('[data-logo]').addEventListener('change', async (ev) => {
           const f = ev.target.files[0]; if (!f) return;
           try { logoData = await K.fotoADataURL(f, 220, true); hoja.querySelector('[data-logo-ok]').textContent = ' ✓ cargado'; } catch (x) { K.aviso('No se pudo leer la imagen', true); }
@@ -924,11 +961,12 @@
           bFase.classList.toggle('oculto', !t || !(t.fases || []).length);
           selF.innerHTML = t ? '<option value="">Sin fase</option>' + t.fases.map((f) => `<option value="${e(f.id)}"${f.id === faseSel ? ' selected' : ''}>${e(f.nombre)}</option>`).join('') : '';
         };
-        selT.addEventListener('change', () => pintarFases(''));
+        const bEtapa = hoja.querySelector('[data-bloque-etapa]');
+        selT.addEventListener('change', () => { pintarFases(''); bEtapa.classList.toggle('oculto', !!selT.value); });
         pintarFases(fase0);
         const nt = hoja.querySelector('[data-torneo-nuevo]');
         if (nt) nt.addEventListener('click', () => K.formTorneo(null, { alGuardar: (t) => {
-          selT.insertAdjacentHTML('beforeend', `<option value="${e(t.id)}">${e(t.nombre)}</option>`); selT.value = t.id; pintarFases('');
+          selT.insertAdjacentHTML('beforeend', `<option value="${e(t.id)}">${e(t.nombre)}</option>`); selT.value = t.id; pintarFases(''); bEtapa.classList.add('oculto');
         } }));
         const chComb = hoja.querySelector('[data-comb]');
         if (chComb) chComb.addEventListener('change', () => { hoja.querySelector('[data-modo-comb]').classList.toggle('oculto', !chComb.checked); hoja.querySelector('[data-modo-normal]').classList.toggle('oculto', chComb.checked); });
@@ -972,7 +1010,7 @@
         ${lineas(p.observaciones).length ? `<h2 class="bit-h2">Observaciones${ps.length > 1 ? e(sufCat(p)) : ''}</h2>${vinetas(p.observaciones)}` : ''}</div>`;
     }).join('');
     const catsTxt = ps.length > 1 ? ps.map((p) => catTxt(p)).filter(Boolean).join(' y ') : (catTxt(ps[0]) || inf.nombre);
-    const sub = [o.plantel ? 'Jugadores de plantel · ' + catsTxt : catsTxt, jn.fecha ? fc(jn.fecha) : '', jn.local ? 'Local' : 'Visita', ps.length === 1 && K.resTxt(ps[0]) ? 'Resultado ' + K.resTxt(ps[0]) : '', K.detalleTxt(ps[0])].filter(Boolean);
+    const sub = [o.plantel ? 'Jugadores de plantel · ' + catsTxt : catsTxt, jn.fecha ? fc(jn.fecha) : '', jn.local ? 'Local' : 'Visita', ps.length === 1 && K.resTxt(ps[0]) ? 'Resultado ' + K.resTxt(ps[0]) : '', K.etapaTxt(ps[0]), K.detalleTxt(ps[0])].filter(Boolean);
     const src = logoSrc(jn);
     return `<div class="bit-print kine-print"><header><div class="vs-logos"><img class="sw-vs" src="img/escudo-sw-vs.png" alt=""><b class="vs-t">vs</b>${src ? `<img class="rv-logo" src="${e(src)}" alt="">` : `<span class="rv-ini">${e((jn.rival || '?').slice(0, 1))}</span>`}</div><div style="flex:1"><h1>Informe Kinésico · Partido · vs ${e(jn.rival)}</h1><p>Santiago Wanderers · ${e(sub.join(' · '))}</p>${por ? `<p>Informe realizado por: <b>${e(por)}</b></p>` : ''}</div></header>
       ${ps.length > 1 ? `<p style="margin:0 0 6px">${ps.map((p) => `<b>${e(catTxt(p) || 'Partido')}</b>${K.resTxt(p) ? ' ' + e(K.resTxt(p)) : ''}`).join(' · ')}</p>` : ''}

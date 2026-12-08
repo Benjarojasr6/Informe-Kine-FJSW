@@ -135,12 +135,17 @@
     return { partidos: conMin.length, totalPartidos: jugados.length, minutos, maxMin };
   };
 
-  /* v1.9.46 · datos del partido: tiempo agregado (p.agregado), tiempo extra 2 × 15 (p.extra), suspendido en el minuto X (p.susp, p.suspMin) y penales (p.pen = «Wanderers-rival»). */
+  /* v1.9.46/48 · datos del partido: duración por tiempo (p.t1, p.t2, ya con sus minutos agregados; p.duracion = t1 + t2), tiempo extra (p.extra, p.te1, p.te2), etapa de playoff (p.etapa), suspendido en el minuto X (p.susp, p.suspMin) y penales (p.pen = «Wanderers-rival»). */
   K.duracionTotal = (p) => {
     if (!p) return 90;
     if (p.susp && Number(p.suspMin) >= 0 && p.suspMin !== '' && p.suspMin != null) return Number(p.suspMin);
-    return (Number(p.duracion) || 90) + (Number(p.agregado) || 0) + (p.extra ? 30 : 0);
+    return (Number(p.duracion) || 90) + (Number(p.agregado) || 0) + K.extraMin(p);
   };
+  // v1.9.48: minutos de tiempo extra (1.er y 2.º tiempo extra, con sus agregados). Sin datos: 2 × 15.
+  K.extraMin = (p) => { if (!p || !p.extra) return 0; const v = (x) => (x === '' || x == null || !(Number(x) >= 0) ? 15 : Number(x)); return v(p.te1) + v(p.te2); };
+  // «Playoff · Cuartos de final» (solo en partidos de campeonato sin torneo con ficha).
+  K.ETAPAS = ['Octavos de final', 'Cuartos de final', 'Semifinal', 'Final', 'Tercer lugar', 'Otra ronda'];
+  K.etapaTxt = (p) => (p && p.etapa ? 'Playoff · ' + p.etapa : '');
   // Resultado listo para mostrar: «2-2 · penales 4-3 (ganó Wanderers)». Sin penales es el texto del resultado tal cual.
   K.resTxt = (p) => {
     if (!p) return '';
@@ -156,7 +161,7 @@
     const l = [];
     if (p.susp) l.push('Suspendido' + (p.suspMin !== '' && p.suspMin != null ? ' en el minuto ' + Number(p.suspMin) : ''));
     if (p.susp) return l.join(' · ');
-    if (p.extra) l.push('Con tiempo extra (2 × 15 min)');
+    if (p.extra) l.push(`Con tiempo extra (${K.extraMin(p)} min)`);
     if (Number(p.agregado) > 0) l.push('Tiempo agregado: ' + Number(p.agregado) + ' min');
     return l.join(' · ');
   };
