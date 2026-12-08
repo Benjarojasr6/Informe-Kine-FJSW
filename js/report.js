@@ -396,7 +396,7 @@
 
   function fichas(inf, per) {
     // Informe con varias categorías: primero la más grande; dentro de cada una, alfabético (o el orden manual de la lista, si la ordenaste a mano)
-    const base = K.ordenJugadores(inf, inf.jugadores.filter((j) => j.activo !== false)), pos = new Map(base.map((j, i) => [j, i]));
+    const base = K.ordenJugadores(inf, inf.jugadores.filter((j) => K.enInf(j))), pos = new Map(base.map((j, i) => [j, i]));
     const todos = base.slice().sort((a, b) => (K.numCat(b.categoria) - K.numCat(a.categoria)) || (pos.get(a) - pos.get(b))); // dentro de cada categoría, el orden elegido en Jugadores (nombre, apellido, posición o manual)
     const propios = todos.filter((j) => !j._inv), inv = todos.filter((j) => j._inv);
     const out = [];
@@ -521,7 +521,7 @@
   /* ---------- Seguimiento kinésico y uso del seguro (todo lo que se anota en la pestaña Kine) ---------- */
   function kinePaginas(inf, per) {
     const sub = subtitulo(inf, per), out = [];
-    const ids = new Set(inf.jugadores.filter((j) => j.activo !== false).map((j) => j.id));
+    const ids = new Set(inf.jugadores.filter((j) => K.enInf(j)).map((j) => j.id));
     const lesiones = inf.casos.filter((c) => c.tipo === 'lesion' && ids.has(c.jugadorId) && c.inicio && c.inicio <= per.hasta && (!c.alta || c.alta >= per.desde))
       .sort((a, b) => { const ja = K.jugador(inf, a.jugadorId), jb = K.jugador(inf, b.jugadorId); return K.cmpCatNombre(ja.categoria, ja.nombre, jb.categoria, jb.nombre) || a.inicio.localeCompare(b.inicio); });
     const asis = (inf.asistencias || []).filter((a) => ids.has(a.jugadorId) && K.enPeriodo(a.fecha, per));

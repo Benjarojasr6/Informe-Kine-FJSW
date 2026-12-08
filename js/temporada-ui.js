@@ -102,23 +102,34 @@
   K.archivados = archivados;
   const catQueTenia = (j) => { const n = K.catEn(j, K.salidaDe(j)); return n ? 'Sub ' + n : j.categoria || ''; };
   K.archivoHTML = () => {
-    const f = (K.ui.arch = K.ui.arch || { q: '', estado: '', anio: '' });
-    const todos = archivados();
-    const anios = Array.from(new Set(todos.map(({ j }) => K.salidaDe(j).slice(0, 4)))).sort().reverse();
-    const q = K.norm(f.q);
-    const lista = todos.filter(({ j }) => (!q || K.norm(j.nombre).includes(q)) && (!f.estado || j.estado === f.estado) && (!f.anio || K.salidaDe(j).slice(0, 4) === f.anio))
-      .sort((a, b) => K.salidaDe(b.j).localeCompare(K.salidaDe(a.j)) || a.j.nombre.localeCompare(b.j.nombre, 'es'));
+    const f = (K.ui.arch = K.ui.arch || { q: '', estado: '', anio: '', nac: '', cat: '', orden: 'salida' });
+    const todosJ = []; K.state.informes.forEach((inf) => (inf.jugadores || []).forEach((j) => todosJ.push({ j, inf })));
+    const anios = Array.from(new Set(todosJ.filter(({ j }) => !K.inscrito(j)).map(({ j }) => K.salidaDe(j).slice(0, 4)))).sort().reverse();
+    const nacs = Array.from(new Set(todosJ.map(({ j }) => String(j.nacimiento || '').slice(0, 4)).filter((x) => /^\d{4}$/.test(x)))).sort().reverse();
+    const q = K.norm(f.q), catDe = (j) => (K.inscrito(j) ? j.categoria || '' : catQueTenia(j));
+    const sal = (j) => (K.inscrito(j) ? '9999' : K.salidaDe(j));
+    const nac = (j) => String(j.nacimiento || '').slice(0, 4) || '0000';
+    const lista = todosJ.filter(({ j }) => (!q || K.norm(j.nombre).includes(q))
+      && (!f.estado || (f.estado === 'inscrito' ? K.inscrito(j) : j.estado === f.estado)) && (!f.anio || (!K.inscrito(j) && K.salidaDe(j).slice(0, 4) === f.anio))
+      && (!f.nac || nac(j) === f.nac) && (!f.cat || catDe(j) === f.cat))
+      .sort((a, b) => f.orden === 'nac' ? nac(b.j).localeCompare(nac(a.j)) || a.j.nombre.localeCompare(b.j.nombre, 'es') : f.orden === 'nacAsc' ? nac(a.j).localeCompare(nac(b.j)) || a.j.nombre.localeCompare(b.j.nombre, 'es') : f.orden === 'nombre' ? a.j.nombre.localeCompare(b.j.nombre, 'es') : sal(b.j).localeCompare(sal(a.j)) || a.j.nombre.localeCompare(b.j.nombre, 'es'));
     const ini = (n) => (n || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase();
-    return `<p class="suave" style="margin:0 2px 8px">Los jugadores dados de baja (liberados, cedidos, promovidos o retirados) quedan aquí con su ficha y su historial. No aparecen en las listas del día a día, pero sí en los informes de los años en que estuvieron.</p>
+    const cats = ['Sub 15', 'Sub 16', 'Sub 18', 'Sub 20'];
+    const ORD = [['salida', 'Más recientes primero'], ['nac', 'Año de nacimiento (menor a mayor edad)'], ['nacAsc', 'Año de nacimiento (mayor a menor edad)'], ['nombre', 'Nombre (A-Z)']];
+    return `<p class="suave" style="margin:0 2px 8px">Aquí están <b>todos</b> los jugadores: los inscritos y los dados de baja (liberados, cedidos, promovidos o retirados), con su ficha y su historial. Filtra por categoría o año de nacimiento y ordénalos como quieras. Los que salieron no aparecen en las listas del día a día, pero sí en los informes de los años en que estuvieron.</p>
       <div class="filtros-arch">
-        <input type="search" placeholder="Buscar en el archivo…" value="${e(f.q)}" data-acc-input="buscarArch" aria-label="Buscar en el archivo">
-        <select data-acc-change="archFiltro" data-k="estado" aria-label="Filtrar por estado"><option value="">Todos los estados</option>${SALIDAS.map(([v, t]) => `<option value="${v}"${f.estado === v ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
-        <select data-acc-change="archFiltro" data-k="anio" aria-label="Filtrar por año de salida"><option value="">Todos los años</option>${anios.map((a) => `<option${f.anio === a ? ' selected' : ''}>${e(a)}</option>`).join('')}</select>
+        <input type="search" placeholder="Buscar jugador…" value="${e(f.q)}" data-acc-input="buscarArch" aria-label="Buscar en el archivo">
+        <select data-acc-change="archFiltro" data-k="estado" aria-label="Filtrar por situación"><option value="">Todas las situaciones</option><option value="inscrito"${f.estado === 'inscrito' ? ' selected' : ''}>Inscritos</option>${SALIDAS.map(([v, t]) => `<option value="${v}"${f.estado === v ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
+        <select data-acc-change="archFiltro" data-k="cat" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option>${cats.map((c) => `<option${f.cat === c ? ' selected' : ''}>${c}</option>`).join('')}</select>
+        <select data-acc-change="archFiltro" data-k="nac" aria-label="Filtrar por año de nacimiento"><option value="">Todos los años de nacimiento</option>${nacs.map((a) => `<option${f.nac === a ? ' selected' : ''}>${e(a)}</option>`).join('')}</select>
+        <select data-acc-change="archFiltro" data-k="anio" aria-label="Filtrar por año de salida"><option value="">Cualquier año de salida</option>${anios.map((a) => `<option${f.anio === a ? ' selected' : ''}>${e(a)}</option>`).join('')}</select>
+        <select data-acc-change="archFiltro" data-k="orden" aria-label="Ordenar">${ORD.map(([v, t]) => `<option value="${v}"${f.orden === v ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
       </div>
-      <div class="card" style="padding:6px 12px">${lista.length ? `<div class="lista">${lista.map(({ j }) => `<div class="item" data-acc="abrirArchivado" data-id="${e(j.id)}"><span class="avatar">${j.foto ? `<img src="${e(j.foto)}" alt="">` : e(ini(j.nombre))}</span>
-        <div class="txt"><b>${e(j.nombre)}</b><span>${e([catQueTenia(j), j.nacimiento].filter(Boolean).join(' · '))}</span></div>
-        <div class="arch-est"><i class="chip est-${e(j.estado)}">${e(K.nombreEstado(j.estado))}</i><small>${K.fechaCorta(K.salidaDe(j))}</small></div></div>`).join('')}</div>`
-        : `<p class="vacio-msg">${todos.length ? 'Nadie coincide con los filtros.' : 'El archivo está vacío. Cuando des de baja a un jugador, aparecerá aquí con todo su historial.'}</p>`}</div>`;
+      <p class="suave" style="margin:2px 2px 6px">${lista.length} ${lista.length === 1 ? 'jugador' : 'jugadores'}</p>
+      <div class="card" style="padding:6px 12px">${lista.length ? `<div class="lista">${lista.map(({ j }) => `<div class="item" data-acc="abrirArchivado" data-id="${e(j.id)}"><span class="avatar">${j.foto ? K.imgMini(j) : e(ini(j.nombre))}</span>
+        <div class="txt"><b>${e(j.nombre)}</b><span>${e([catDe(j), j.nacimiento].filter(Boolean).join(' · '))}</span></div>
+        <div class="arch-est"><i class="chip est-${e(j.estado)}">${e(K.nombreEstado(j.estado))}</i>${K.inscrito(j) ? '' : `<small>${K.fechaCorta(K.salidaDe(j))}</small>`}</div></div>`).join('')}</div>`
+        : `<p class="vacio-msg">${todosJ.length ? 'Nadie coincide con los filtros.' : 'Aún no hay jugadores.'}</p>`}</div>`;
   };
   Object.assign(K.acciones, {
     jtab(el) { K.ui.jtab = el.dataset.v === 'archivo' ? 'archivo' : 'inscritos'; K.ui.jugadorId = null; K.render(); },
@@ -126,6 +137,7 @@
     archFiltro(el) { K.ui.arch[el.dataset.k] = el.value; K.render(); },
     buscarArch(el) { K.ui.arch.q = el.value; const pos = el.selectionStart; K.render(); const n = document.querySelector('[data-acc-input=buscarArch]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { /* nada */ } } },
     bajaJugador() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formBaja(gl.j); },
+    promoverMenor() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (!gl) return; K.confirmar(`¿Promover a ${e(gl.j.nombre)} (S${gl.j.catMenor}) a la Sub 15? Deja de ser jugador de categoría menor y entra con el resto. Sus registros se conservan.`, 'Promover', () => { const r = K.promoverMenor(gl.inf, gl.j); K.guardar(); if (r.movido) K.state.activo = K.jugadorGlobal(gl.j.id).inf.id; K.render(); K.aviso('Promovido a Sub 15'); }, false); },
     catJugador() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formCambiarCat(gl.j); },
     reinscribirJugador() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formReinscribir(gl.j); },
     eliminarDefinitivo() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formEliminarDef(gl.j); }
@@ -138,7 +150,7 @@
     return `<div class="card"><h2>Estado en el club</h2>
       <p class="sub"><b>${e(t[0])}</b>${ins ? '' : ' · ' + K.fechaCorta(K.salidaDe(j))}. ${e(t[1])}</p>
       <div class="fila gap wrap">${ins
-        ? '<button class="btn sec chico" data-acc="catJugador">Cambiar de categoría</button><button class="btn peligro chico" data-acc="bajaJugador">Dar de baja</button>'
+        ? (j.catMenor ? '<button class="btn chico" data-acc="promoverMenor">Promover a Sub 15</button>' : '') + '<button class="btn sec chico" data-acc="catJugador">Cambiar de categoría</button><button class="btn peligro chico" data-acc="bajaJugador">Dar de baja</button>'
         : '<button class="btn chico" data-acc="reinscribirJugador">Volver a inscribir</button><button class="btn peligro chico" data-acc="eliminarDefinitivo">Eliminar definitivamente</button>'}</div>
       ${ayudaEstados()}</div>`;
   };
@@ -307,7 +319,7 @@
         K.rotarTextos(inf, anio); inf.tempIniciada = anio;
         if (anio >= K.ATEN_PARTIDOS_DESDE && typeof inf.atencionesPartidos !== 'boolean') inf.atencionesPartidos = true; // desde el 2027 los datos de partidos van en el informe general
       });
-      K.state.informes.forEach((inf) => (inf.jugadores || []).forEach((j) => { if (K.inscrito(j)) K.rotarJugador(inf, j, anio); }));
+      K.state.informes.forEach((inf) => (inf.jugadores || []).slice().forEach((j) => { if (K.inscrito(j)) { K.rotarJugador(inf, j, anio); if (j.catMenor) K.avanzarMenor(inf, j); } }));
       K.state.periodo = K.state.periodo || { tipo: 'anual', desde: '', hasta: '' };
       K.state.periodo.anio = anio;
       res.despues = contarTodo();

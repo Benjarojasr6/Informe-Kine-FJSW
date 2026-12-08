@@ -97,7 +97,7 @@
   K.itemsSelJ = (arr) => {
     const s = lesSet();
     return arr.map((x) => {
-      const j = x.j || x, vig = K.inscrito(j) && j.activo !== false;
+      const j = x.j || x, vig = K.inscrito(j) && K.enInf(j);
       return { value: x.value || j.id, jid: j.id, nombre: j.nombre, sub: x.sub != null ? x.sub : [j.categoria, j.posicion].filter(Boolean).join(' · '), les: vig && s.has(j.id) };
     });
   };
@@ -317,7 +317,7 @@
     }));
     K.kineInfs().forEach((i) => i.eventos.forEach((v) => {
       if (v.fecha !== hoy || !['control', 'examen', 'cirugia'].includes(v.tipo)) return;
-      const j = K.jugador(i, v.jugadorId); if (!j || j.activo === false || !K.inscrito(j) || K.kineCatDe(j, i) !== cat) return;
+      const j = K.jugador(i, v.jugadorId); if (!j || !K.enInf(j) || !K.inscrito(j) || K.kineCatDe(j, i) !== cat) return;
       poner(hoy, v.tipo === 'cirugia' ? 'cirugia' : v.tipo, (v.tipo === 'control' ? 'Control médico' : v.tipo === 'examen' ? 'Examen' : 'Cirugía') + (v.nombre ? ' · ' + v.nombre : ''), { j, c: null });
     }));
     ctl.vencidos.sort((a, b) => a.f.localeCompare(b.f)); ctl.hoy.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));

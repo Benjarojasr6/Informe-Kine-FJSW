@@ -147,7 +147,7 @@
     const p = ruta.split('/');
     if (ruta === 'config/general') {
       if (!raw) return;
-      const r = desde(raw, ruta); K.state.packIconos = r.packIconos || 'linea'; K.state.iconosPropios = r.iconosPropios || {}; K.state.fuente = r.fuente || 'clasica'; K.state.fichaFormato = r.fichaFormato === 'nueva' ? 'nueva' : 'clasica'; if (r.foco && typeof r.foco === 'object') { K.state.foco = r.foco; if (K.sanearFoco) K.sanearFoco(K.state); } if (Array.isArray(r.equipos)) K.state.equipos = r.equipos; return;
+      const r = desde(raw, ruta); K.state.packIconos = r.packIconos || 'linea'; K.state.iconosPropios = r.iconosPropios || {}; K.state.fuente = r.fuente || 'clasica'; K.state.fichaFormato = r.fichaFormato === 'nueva' ? 'nueva' : 'clasica'; if (r.foco && typeof r.foco === 'object') { K.state.foco = r.foco; if (K.sanearFoco) K.sanearFoco(K.state); } if (Array.isArray(r.equipos)) K.state.equipos = r.equipos; if (typeof r.incluirPlantel === 'boolean') K.state.incluirPlantel = r.incluirPlantel; return;
     }
     if (p.length === 2) {
       if (!raw) { const i = K.state.informes.findIndex((x) => x.id === p[1]); if (i >= 0) K.state.informes.splice(i, 1); return; }
@@ -193,7 +193,7 @@
   /* ---------- subir cambios ---------- */
   function serializar() {
     const out = new Map(), med = new Map();
-    out.set('config/general', aRaw({ packIconos: K.state.packIconos || 'linea', iconosPropios: K.state.iconosPropios || {}, fuente: K.state.fuente || 'clasica', fichaFormato: K.state.fichaFormato || 'clasica', foco: K.state.foco || null, equipos: K.state.equipos || null }, med));
+    out.set('config/general', aRaw({ packIconos: K.state.packIconos || 'linea', iconosPropios: K.state.iconosPropios || {}, fuente: K.state.fuente || 'clasica', fichaFormato: K.state.fichaFormato || 'clasica', foco: K.state.foco || null, equipos: K.state.equipos || null, incluirPlantel: K.state.incluirPlantel === true }, med));
     K.state.informes.forEach((inf) => {
       const meta = {};
       Object.keys(inf).forEach((k) => { if (!GRANDES.includes(k)) meta[k] = inf[k]; });
@@ -365,7 +365,7 @@
   async function sembrar() {
     let st = null; try { st = await K.cargar(); } catch (x) { /* nada */ }
     if (st && Array.isArray(st.informes) && st.informes.length) {
-      K.state.informes = st.informes.map(K.normalizar); K.state.packIconos = st.packIconos || 'linea'; K.state.iconosPropios = st.iconosPropios || {}; K.state.fuente = st.fuente || 'clasica'; K.state.fichaFormato = st.fichaFormato || 'clasica'; if (st.foco) K.state.foco = st.foco; if (Array.isArray(st.equipos)) K.state.equipos = st.equipos;
+      K.state.informes = st.informes.map(K.normalizar); K.state.packIconos = st.packIconos || 'linea'; K.state.iconosPropios = st.iconosPropios || {}; K.state.fuente = st.fuente || 'clasica'; K.state.fichaFormato = st.fichaFormato || 'clasica'; if (st.foco) K.state.foco = st.foco; if (Array.isArray(st.equipos)) K.state.equipos = st.equipos; if (typeof st.incluirPlantel === 'boolean') K.state.incluirPlantel = st.incluirPlantel;
     } else K.state.informes = K.estadoInicial().informes;
     K.state.activo = K.state.informes[0].id;
     listoFlag = true; esperando.delete('informes');

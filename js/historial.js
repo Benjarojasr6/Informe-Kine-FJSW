@@ -38,8 +38,8 @@
     return { les, ult };
   };
   // Mismo criterio que la pestaña Kine: lesión sin alta de un jugador inscrito y activo.
-  K.esLesionado = (est, j) => !!j && est.les.has(j.id) && K.inscrito(j) && j.activo !== false;
-  K.lesionesActivas = (jid) => { const g = K.jugadorGlobal(jid); if (!g || !K.inscrito(g.j) || g.j.activo === false) return []; return (g.inf.casos || []).filter((c) => c.jugadorId === jid && K.casoAbierto(c)); };
+  K.esLesionado = (est, j) => !!j && est.les.has(j.id) && K.inscrito(j) && K.enInf(j);
+  K.lesionesActivas = (jid) => { const g = K.jugadorGlobal(jid); if (!g || !K.inscrito(g.j) || !K.enInf(g.j)) return []; return (g.inf.casos || []).filter((c) => c.jugadorId === jid && K.casoAbierto(c)); };
   const diaLes = (c) => (c.inicio && FECHA.test(c.inicio) ? Math.max(1, dif(c.inicio, K.hoy())) : 0);
 
   const zn = (ids) => (ids || []).map((z) => K.nombreZona(z));
@@ -310,7 +310,7 @@
   /* ======================= FICHA EN PDF ======================= */
   const ESC = '<img class="sw-vs" src="img/escudo-sw-vs.png" alt="" width="35" height="56">';
   const campo = (l, v, c) => (v === '' || v == null ? '' : `<div${c ? ` class="${c}"` : ''}><dt>${e(l)}</dt><dd>${v}</dd></div>`);
-  const edadTxt = (j) => { const n = K.edadAnios(j.nacimiento); return n != null ? `${n} años (nació en ${e(String(j.nacimiento).slice(0, 4))}${j.excepcion ? ' · ' + e(j.excepcionNota ? 'excepción: ' + j.excepcionNota : 'excepción') : ''})` : ''; };
+  const edadTxt = (j) => { const n = K.edadAnios(j.nacimiento); return n != null ? `${n} años (nació en ${e(String(j.nacimiento).slice(0, 4))}${j.excepcion ? ' · ' + e(K.excepTxt(j)) : ''})` : ''; };
   function bloqueDatos(data, fechaTxt, extra) {
     const j = data.j, inf = data.inf, ini = (j.nombre || '?').split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
     const ch = (Array.isArray(j.catHist) ? j.catHist : []).filter((x) => x && Number.isFinite(Number(x.cat))).slice().sort((a, b) => String(a.desde || '').localeCompare(String(b.desde || '')));
@@ -517,7 +517,7 @@
   const catTxt = (x) => { const j = x.j; if (x.arch) { const n = K.catEn(j, K.salidaDe(j)); return n ? 'Sub ' + n : j.categoria || ''; } return j.categoria || ''; };
   function filaBusq(x) {
     const j = x.j, ini = (j.nombre || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase();
-    return `<button type="button" class="bq-fila" data-bq="${e(j.id)}"><span class="avatar">${j.foto ? `<img src="${e(j.foto)}" alt="">` : e(ini)}</span>
+    return `<button type="button" class="bq-fila" data-bq="${e(j.id)}"><span class="avatar">${j.foto ? K.imgMini(j) : e(ini)}</span>
       <span class="txt"><b>${e(j.nombre)}</b><span>${e([catTxt(x), j.posicion, K.nacTxt(j)].filter(Boolean).join(' · ') || 'Sin datos')}</span></span>
       <span class="bq-ch">${x.les ? '<i class="chip g-grave">Lesionado</i>' : ''}${x.arch ? `<i class="chip est-${e(j.estado)}">${e(K.nombreEstado(j.estado))}</i>` : ''}</span></button>`;
   }

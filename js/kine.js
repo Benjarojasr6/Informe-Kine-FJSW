@@ -54,7 +54,7 @@
     K.kineInfs().forEach((inf) => inf.casos.forEach((c) => {
       if (c.tipo !== 'lesion' || c.gravedad === 'nolimitante') return;
       if (fecha ? ((c.inicio || '') > fecha || (c.alta && c.alta < fecha)) : c.alta) return;
-      const j = K.jugador(inf, c.jugadorId); if (!j || j.activo === false || !K.inscrito(j)) return;
+      const j = K.jugador(inf, c.jugadorId); if (!j || !K.enInf(j) || !K.inscrito(j)) return;
       out.push({ inf, c, j, cat: catDe(j, inf) });
     }));
     out.sort((a, b) => b.cat - a.cat || a.j.nombre.localeCompare(b.j.nombre, 'es') || (a.c.inicio || '').localeCompare(b.c.inicio || ''));
@@ -94,7 +94,7 @@
   const diasBaja = (c) => (!c.inicio ? 0 : c.gravedad === 'nolimitante' ? (c.limitoDia ? 1 : 0) : Math.max(1, dif(c.inicio, K.hoy())));
   const semaforo = (p) => (p == null ? '' : p < 80 ? 'rojo' : p < 90 ? 'amarillo' : 'verde');
   K.kineSemaforo = semaforo;
-  const avatar = (j) => `<span class="avatar">${j.foto ? `<img src="${j.foto}" alt="">` : e((j.nombre || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase())}</span>`;
+  const avatar = (j) => `<span class="avatar">${j.foto ? K.imgMini(j) : e((j.nombre || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase())}</span>`;
 
   // Estado actual de un jugador (para su ficha real).
   // v1.9.19: el comentario del estado lleva la fecha en que se escribió: «(24-11-2026) En espera de control médico»
@@ -167,7 +167,7 @@
     // Día de la lesión (todas las lesiones con fecha de inicio)
     K.kineInfs().forEach((inf) => inf.casos.forEach((c) => {
       if (c.tipo !== 'lesion' || !c.inicio) return;
-      const j = K.jugador(inf, c.jugadorId); if (!j || j.activo === false || !K.inscrito(j)) return;
+      const j = K.jugador(inf, c.jugadorId); if (!j || !K.enInf(j) || !K.inscrito(j)) return;
       const it0 = { inf, c, j, cat: catDe(j, inf) };
       out.push({ f: c.inicio, t: 'lesion', txt: 'Lesión · ' + c.titulo, it: it0 });
       const rd = K.inicioReintegro(inf, c);
@@ -186,21 +186,21 @@
     // Controles, exámenes y cirugías ya registrados con fecha futura (no han ocurrido): aparecen aunque el jugador no tenga lesión.
     K.kineInfs().forEach((inf) => inf.eventos.forEach((ev) => {
       if (!['control', 'examen', 'cirugia'].includes(ev.tipo) || K.evRealizado(ev)) return;
-      const j = K.jugador(inf, ev.jugadorId); if (!j || j.activo === false || !K.inscrito(j)) return;
+      const j = K.jugador(inf, ev.jugadorId); if (!j || !K.enInf(j) || !K.inscrito(j)) return;
       const t = ev.tipo === 'control' ? 'Control médico' : ev.tipo === 'examen' ? 'Examen' : 'Cirugía';
       out.push({ f: ev.fecha, t: ev.tipo === 'cirugia' ? 'cirugia' : ev.tipo, txt: t + (ev.nombre ? ' · ' + ev.nombre : ''), it: { inf, c: null, ev, j, cat: catDe(j, inf) } });
     }));
     // Controles, exámenes y cirugías ya realizados (para ver el histórico).
     K.kineInfs().forEach((inf) => inf.eventos.forEach((ev) => {
       if (!['control', 'examen', 'cirugia'].includes(ev.tipo) || !K.evRealizado(ev) || !ev.fecha) return;
-      const j = K.jugador(inf, ev.jugadorId); if (!j || j.activo === false || !K.inscrito(j)) return;
+      const j = K.jugador(inf, ev.jugadorId); if (!j || !K.enInf(j) || !K.inscrito(j)) return;
       const t = ev.tipo === 'control' ? 'Control médico' : ev.tipo === 'examen' ? 'Examen' : 'Cirugía';
       out.push({ f: ev.fecha, t: ev.tipo === 'cirugia' ? 'cirugia' : ev.tipo, txt: t + (ev.nombre ? ' · ' + ev.nombre : '') + (ev.tipo === 'examen' && ev.resultado ? ' — ' + ev.resultado : '') + ' (realizado)', it: { inf, c: null, ev, j, cat: catDe(j, inf) } });
     }));
     // Procedimientos e hitos que se marcaron como «ya se hizo».
     K.kineInfs().forEach((inf) => inf.casos.forEach((c) => {
       if (c.tipo !== 'lesion' || !(c.hechos || []).length) return;
-      const j = K.jugador(inf, c.jugadorId); if (!j || j.activo === false || !K.inscrito(j)) return;
+      const j = K.jugador(inf, c.jugadorId); if (!j || !K.enInf(j) || !K.inscrito(j)) return;
       c.hechos.forEach((h) => { if (h.fecha) out.push({ f: h.fecha, t: h.tipo, txt: (h.tipo === 'proc' ? 'Procedimiento' + (h.nombre ? ' · ' + h.nombre : '') : h.nombre || 'Hito') + ' (realizado)', it: { inf, c, j, cat: catDe(j, inf) }, hid: h.id || '' }); });
     }));
     const vistos = new Set();
@@ -287,7 +287,7 @@
     K.kineInfs().forEach((inf) => inf.casos.forEach((c) => {
       if (c.tipo !== 'lesion' || !c.inicio || c.inicio > dom) return;
       if (c.alta && c.alta < lun) return;
-      const j = K.jugador(inf, c.jugadorId); if (!j || j.activo === false || !K.estaEn(j, lun, dom)) return; // el informe de una semana incluye a quienes estaban inscritos esa semana
+      const j = K.jugador(inf, c.jugadorId); if (!j || !K.enInf(j) || !K.estaEn(j, lun, dom)) return; // el informe de una semana incluye a quienes estaban inscritos esa semana
       const fin = c.alta && c.alta < dom ? c.alta : (dom < K.hoy() ? dom : K.hoy());
       const sem = K.asistenciaKine(inf, j.id, per), acum = K.asistenciaKine(inf, j.id, { desde: c.inicio, hasta: '2100-01-01' });
       const cat = K.kineCatEn(j, inf, dom); if (!cats.includes(cat)) return; // solo las categorías elegidas
@@ -308,7 +308,7 @@
     const out = [], vistos = new Set(), hoy = K.hoy();
     const en = (f) => f && f >= desde && f <= hasta;
     const catOk = (j, inf) => { const ct = K.kineCatEn(j, inf, d.dom); return d.cats.includes(ct) ? ct : 0; };
-    const vale = (j) => j && j.activo !== false && (futuro ? K.inscrito(j) : K.estaEn(j, d.lun, d.dom));
+    const vale = (j) => j && K.enInf(j) && (futuro ? K.inscrito(j) : K.estaEn(j, d.lun, d.dom));
     const add = (f, tipo, txt, j, ct, pend) => { const k = [f, j.id, tipo, tipo === 'proc' || tipo === 'hito' ? txt : ''].join('|'); if (vistos.has(k)) return; vistos.add(k); out.push({ f, t: txt, it: { j, cat: ct }, pend: !!pend }); };
     K.kineInfs().forEach((inf) => {
       // registrados (primero: si hay uno, la fecha prevista del caso no se repite)

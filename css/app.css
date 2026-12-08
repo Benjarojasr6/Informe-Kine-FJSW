@@ -622,7 +622,7 @@ small.prev-aviso { color: #9a5b00; font-weight: 600; }
 .arch-est { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
 .arch-est small { color: var(--suave); font-size: 11.5px; }
 .chip.est-liberado { background: #fde8e6; color: #8a2a24; } .chip.est-cedido { background: #e3eefc; color: #1d4f91; }
-.chip.est-promovido { background: #e6f6ec; color: #17703a; } .chip.est-retirado { background: #e8ecee; color: #55626a; }
+.chip.est-inscrito { background: #e4f1e8; color: #1d6b3a; } .chip.est-promovido { background: #e6f6ec; color: #17703a; } .chip.est-retirado { background: #e8ecee; color: #55626a; }
 .cintillo-arch { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; background: #eceff1; border: 1px solid #cdd5d9; border-left: 5px solid #78909c; color: #37474f; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 14px; }
 .est-ayuda { margin-top: 10px; font-size: 13.5px; }
 .est-ayuda summary { cursor: pointer; color: var(--verde); font-weight: 600; padding: 4px 0; }

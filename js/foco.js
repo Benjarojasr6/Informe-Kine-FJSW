@@ -28,6 +28,20 @@
     const A = f.anios[k]; A.les = A.les || []; A.mol = A.mol || []; A.j = A.j || {}; A.t = A.t || {};
     return A;
   };
+  const TOPE = 80;
+  // v1.9.49 · Al eliminar un jugador se limpian sus ids y notas de todos los años; al unir dos fichas, las del duplicado pasan al jugador que queda.
+  K.focoQuitarJugador = (id, haciaId) => {
+    const f = K.state && K.state.foco; if (!f || !f.anios) return;
+    Object.keys(f.anios).forEach((y) => {
+      const A = f.anios[y]; if (!A) return;
+      ['les', 'mol'].forEach((l) => {
+        if (!Array.isArray(A[l])) return;
+        const tenia = A[l].includes(id); A[l] = A[l].filter((x) => x !== id);
+        if (tenia && haciaId && !A[l].includes(haciaId) && A[l].length < TOPE) A[l].push(haciaId);
+      });
+      if (A.j && A.j[id]) { if (haciaId && !A.j[haciaId]) A.j[haciaId] = A.j[id]; delete A.j[id]; }
+    });
+  };
   const rangos = () => (K.state && K.state.foco && K.state.foco.rangos) || RANGOS_DEF;
 
   // Limpia lo que viene de un respaldo o de la nube
@@ -144,7 +158,7 @@
   function todos(y) {
     const per = periodoAnio(y), out = [];
     hosts().forEach((inf) => inf.jugadores.forEach((j) => {
-      if (j.activo === false && !K.casosJugador(inf, per, j).length) return;
+      if (!K.enInf(j) && !K.casosJugador(inf, per, j).length) return;
       const d = analizar(inf, j, per);
       out.push({ inf, j, d, per });
     }));
@@ -311,6 +325,15 @@ ${TILES.map((tl, k) => { const v = vals[tl[0]]; return `<div class="fo-tl ${K.fo
   }).join('') : '<p class="suave" style="margin:6px 0">La app no encontró jugadores que cumplan el criterio este año. Puedes agregar uno a mano.</p>'}</div>
       <div class="fila gap wrap" style="margin-top:10px"><button class="btn sec" data-acc="focoAgregar" data-fl="${lista}">${K.uiIco('mas', 18)} Agregar otro jugador</button>${sug.length ? `<button class="btn sec" data-acc="focoMarcarSug" data-fl="${lista}">Marcar solo los sugeridos</button>` : ''}${sel.length ? `<button class="btn sec" data-acc="focoLimpiar" data-fl="${lista}">Quitar todos</button>` : ''}</div></div>`;
   }
+  // Historial: cada año guarda su propia lista, fichas y textos; aquí se revisan y se vuelven a descargar.
+  function historialHTML(yAct) {
+    const f = K.state.foco || {}, anios = Object.keys(f.anios || {}).sort().reverse().map((y) => ({ y, A: f.anios[y] })).filter(({ A }) => A && ((A.les || []).length || (A.mol || []).length));
+    if (!anios.length) return '';
+    return `<div class="card"><h2>Años guardados</h2><p class="sub">Cada año guarda sus jugadores, fichas y textos por separado. Ábrelo para revisarlo o descargar de nuevo su PDF.</p>
+      <ul class="fo-hist" style="list-style:none;margin:0;padding:0">${anios.map(({ y, A }) => { const nL = (A.les || []).length, nM = (A.mol || []).length, hoy = String(y) === String(yAct);
+        return `<li class="fila sb gap wrap" style="padding:8px 0;border-top:1px solid var(--borde,#dde3de)"><span><b>${e(y)}</b>${hoy ? ' <small class="suave">(año en pantalla)</small>' : ''}<small class="suave" style="display:block">${nL} lesiones · ${nM} molestias musculares</small></span>
+        <span class="fila gap">${hoy ? '' : `<button class="btn sec chico" data-acc="focoAnio" data-y="${e(y)}">Ver este año</button>`}<button class="btn sec chico" data-acc="focoPdfAnio" data-y="${e(y)}">${K.uiIco('pdf', 16)} PDF</button></span></li>`; }).join('')}</ul></div>`;
+  }
   K.pFoco = function () {
     const y = K.anioVista(), A = leer(y), nL = (A.les || []).length, nM = (A.mol || []).length, r = rangos();
     const pags = 3 + (nL ? 1 + nL : 0) + (nM ? 1 + nM : 0) + 0;
@@ -323,6 +346,7 @@ ${TILES.map((tl, k) => { const v = vals[tl[0]]; return `<div class="fo-tl ${K.fo
         <div class="fila gap wrap">${Object.keys(CAMPOS).map((k) => `<button class="btn sec" data-acc="focoTexto" data-fk="${k}">${e(CAMPOS[k][0])}</button>`).join('')}</div></div>
       ${listaHTML('les', y, 'Jugadores con más lesiones', 'La app sugiere a quienes tuvieron 2 o más lesiones, o una lesión repetida en el mismo músculo o zona.')}
       ${listaHTML('mol', y, 'Molestias musculares recurrentes', 'La app sugiere a quienes repitieron molestias musculares en la misma zona 2 o más veces.')}
+      ${historialHTML(y)}
       <div class="card"><h2>Colores de la composición corporal</h2><p class="sub">Cada cuadro cambia de color según el valor que escribas en la ficha. Por ahora los rangos se editan a mano.</p>
         <div class="fila gap wrap">${TILES.map((t) => { const g = r[t[0]], alto = t[2] === 'alto'; return `<span class="fo-chip v">${e(t[1])} ${alto ? '≥' : '≤'} ${fmt(g.v)}</span><span class="fo-chip a">${alto ? '≥' : '≤'} ${fmt(g.a)}</span>`; }).join('')}</div>
         <div style="margin-top:10px"><button class="btn sec" data-acc="focoRangos">Cambiar rangos de color</button></div></div>`;
@@ -424,7 +448,7 @@ ${TILES.map((tl, k) => { const v = vals[tl[0]]; return `<div class="fo-tl ${K.fo
         h.querySelector('#fo-busca').addEventListener('input', (ev) => { const q = K.norm(ev.target.value); res.innerHTML = t.filter((x) => !q || K.norm(x.j.nombre).includes(q)).map(fila).join('') || '<p class="suave">Sin resultados.</p>'; });
         res.addEventListener('click', (ev) => {
           const b = ev.target.closest('[data-fadd]'); if (!b) return;
-          const Y = escribir(y); if (!Y[lista].includes(b.dataset.fadd)) Y[lista].push(b.dataset.fadd);
+          const Y = escribir(y); if (Y[lista].length >= TOPE) { K.aviso('La lista ya tiene el máximo de ' + TOPE + ' jugadores', true); return; } if (!Y[lista].includes(b.dataset.fadd)) Y[lista].push(b.dataset.fadd);
           K.guardar(); api.cerrar(); K.render(); K.aviso('Jugador agregado');
         });
       }
@@ -434,6 +458,8 @@ ${TILES.map((tl, k) => { const v = vals[tl[0]]; return `<div class="fo-tl ${K.fo
   Object.assign(K.acciones, {
     abrirFoco() { K.ui.pantalla = 'foco'; K.render(); window.scrollTo(0, 0); },
     focoPdf() { K.focoPDF(); },
+    focoAnio(el) { const y = Number(el.dataset.y); if (!y) return; K.state.periodo = Object.assign({}, K.state.periodo, { tipo: 'anual', anio: y, fijado: true }); K.guardar(); K.render(); window.scrollTo(0, 0); },
+    async focoPdfAnio(el) { const y = Number(el.dataset.y), A = leer(y); if (!y || !((A.les || []).length || (A.mol || []).length)) return; K.pdf.paginas(await K.focoPaginas(y), `Jugadores foco ${y}`, TAM); },
     focoTexto(el) { editarTextos(el.dataset.fk); },
     focoRangos() { editarRangos(); },
     focoEditar(el) { editarFicha(el.dataset.fid, el.dataset.fl); },
@@ -446,13 +472,15 @@ ${TILES.map((tl, k) => { const v = vals[tl[0]]; return `<div class="fo-tl ${K.fo
     focoMarcarSug(el) {
       const y = K.anioVista(), lista = el.dataset.fl, A = escribir(y);
       const sug = todos(y).filter((x) => (lista === 'les' ? x.d.sugLes : x.d.sugMol)).sort((a, b) => lista === 'les' ? (b.d.les.length - a.d.les.length || b.d.dias - a.d.dias) : (b.d.zMax - a.d.zMax || b.d.musc.length - a.d.musc.length));
-      A[lista] = sug.map((x) => x.j.id); K.guardar(); K.render();
+      A[lista] = sug.map((x) => x.j.id).slice(0, TOPE); K.guardar(); K.render();
+      if (sug.length > TOPE) K.aviso('Se marcaron los primeros ' + TOPE + ' (es el máximo de la lista)', true);
     },
     focoLimpiar(el) { K.confirmarEscribiendo('quitar', '¿Quitar a todos los jugadores de esta lista? Lo que escribiste en sus fichas se conserva.', 'Quitar', () => { escribir(K.anioVista())[el.dataset.fl] = []; K.guardar(); K.render(); }); }
   });
   document.addEventListener('change', (ev) => {
     const t = ev.target; if (!t || !t.matches || !t.matches('input[data-foco-sel]')) return;
     const A = escribir(K.anioVista()), l = A[t.dataset.focoSel], id = t.dataset.fid, i = l.indexOf(id);
+    if (t.checked && i < 0 && l.length >= TOPE) { t.checked = false; K.aviso('La lista ya tiene el máximo de ' + TOPE + ' jugadores', true); return; }
     if (t.checked && i < 0) l.push(id); else if (!t.checked && i >= 0) l.splice(i, 1);
     K.guardar(); K.render();
   });

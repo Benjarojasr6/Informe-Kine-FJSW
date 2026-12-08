@@ -132,10 +132,21 @@
     return { ok: true, movido: false };
   };
 
+  // v1.9.49 · Jugadores de categoría menor (S13/S14): al promoverlos dejan de ser «menores» y pasan a Sub 15 (grueso de la app).
+  K.promoverMenor = (inf, j) => {
+    if (!j || !j.catMenor) return { ok: false };
+    delete j.catMenor;
+    const r = Number(K.catNum(j)) === 15 ? { ok: true, movido: false } : K.cambiarCategoria(inf, j, 15, K.hoy());
+    return Object.assign({ ok: true }, r);
+  };
+  // Cambio de temporada: un Sub 14 pasa a Sub 15 y un Sub 13 pasa a Sub 14.
+  K.avanzarMenor = (inf, j) => { if (!j || !j.catMenor) return; if (Number(j.catMenor) <= 13) j.catMenor = 14; else K.promoverMenor(inf, j); };
+
   /* ---------- Mover un jugador (y todos sus registros) a otro informe ---------- */
   const NO_MOVER = ['jugadores', 'partidos'];
   // Quita al jugador y todo lo suyo de TODOS los informes (partidos incluidos: minutos e incidencias). Para “Eliminar definitivamente”.
-  K.quitarJugador = (jid) => {
+  K.quitarJugador = (jid, haciaId) => {
+    if (K.focoQuitarJugador) K.focoQuitarJugador(jid, haciaId);
     K.state.informes.forEach((i) => {
       Object.keys(i).forEach((k) => {
         if (!Array.isArray(i[k])) return;

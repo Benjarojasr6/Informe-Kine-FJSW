@@ -37,7 +37,7 @@
     if (!Number.isInteger(inf.tempIniciada)) inf.tempIniciada = inf.anioTexto;
     if (!inf.anios || typeof inf.anios !== 'object' || Array.isArray(inf.anios)) inf.anios = {};
     inf.jugadores.forEach((j) => {
-      j.extras = j.extras || {}; if (j.plantel) j.contrato = true; delete j.plantel; // campo antiguo j.plantel: pasa a j.contrato (el campo interno se llama contrato; en pantalla es “Jugador de plantel”)
+      j.extras = j.extras || {}; if (j.plantel) j.contrato = true; delete j.plantel; if (j.contrato && j.plantelInf === undefined) { j.plantelInf = j.activo === false ? '' : 'si'; j.activo = true; } // v1.9.49: el ajuste del plantel pasa a plantelInf // campo antiguo j.plantel: pasa a j.contrato (el campo interno se llama contrato; en pantalla es “Jugador de plantel”)
       if (!j.estado) j.estado = 'inscrito';
       if (j.estado !== 'inscrito' && !/^\d{4}-\d{2}-\d{2}$/.test(j.salida || '')) j.salida = K.hoy(); // un archivado siempre tiene fecha de salida
       if (!j.anios || typeof j.anios !== 'object' || Array.isArray(j.anios)) j.anios = {};

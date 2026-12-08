@@ -386,7 +386,7 @@
       .sort((a, b) => K.numCat(b.cat) - K.numCat(a.cat) || String(a.cat).localeCompare(String(b.cat), 'es'));
     // v1.6.11: disponibilidad del plantel = % de los días del período en que los jugadores NO estuvieron de baja por lesión (v1.9.4: ni sin entrenar por una molestia)
     // (la suma de días de baja de todos los jugadores puede pasar de 365, por eso no se muestra sola).
-    const act = inf.jugadores.filter((j) => j.activo !== false), dp = K.diasPeriodo(per);
+    const act = inf.jugadores.filter((j) => K.enInf(j)), dp = K.diasPeriodo(per);
     r.disp = act.length ? Math.max(0, Math.min(100, Math.round(100 * (1 - act.reduce((t, j) => { const b = K.bajaJugador(inf, per, j); return t + Math.min(b.dias + b.sinEntrenar, dp); }, 0) / (act.length * dp))))) : null;
     // ranking de zonas (agrupando lado derecho e izquierdo bajo su nombre)
     r.top = Object.keys(r.zonas).map((id) => [K.nombreZona(id), r.zonas[id]]).sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'es')).slice(0, 8);

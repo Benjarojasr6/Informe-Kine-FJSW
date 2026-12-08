@@ -15,7 +15,7 @@
   const fechaOk = (v) => v === '' || (/^\d{4}-\d{2}-\d{2}$/.test(v) && Number(v.slice(0, 4)) >= 1990);
   const periodo = () => K.resolverPeriodo(K.state.periodo);
   const iniciales = (n) => (n || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase();
-  const avatar = (j, c) => `<span class="avatar ${c || ''}">${j.foto ? `<img src="${e(j.foto)}" alt="">` : e(iniciales(j.nombre))}</span>`;
+  const avatar = (j, c) => `<span class="avatar ${c || ''}">${j.foto ? (c === 'grande' ? `<img src="${e(j.foto)}" alt="">` : K.imgMini(j)) : e(iniciales(j.nombre))}</span>`;
 
   /* ======================= INFORME ======================= */
   function pInforme() {
@@ -47,6 +47,8 @@
         ${inf._unico ? '<p class="suave" style="margin:8px 0 0">Informe único: solo jugadores con la categoría asignada. Los ajustes manuales no se incluyen.</p>' : ''}
         <p class="suave" style="margin:8px 0 0">${e(per.completo)} · ${K.fechaCorta(per.desde)} al ${K.fechaCorta(per.hasta)}</p>
       </div>
+      ${ed && K.hayPlantel() ? `<div class="card"><label class="check"><input type="checkbox" data-acc-change="incluirPlantel" ${K.state.incluirPlantel ? 'checked' : ''}><span><b>Incluir jugadores de plantel en el informe</b> <small class="suave">(${K.hayPlantel()} marcados como plantel)</small></span></label>
+        <p class="suave" style="margin:4px 0 0">Los jugadores de plantel profesional que juegan con fútbol joven no salen en este informe, salvo que los incluyas todos aquí o uno por uno (en su ficha, «Jugador de plantel en el informe»).</p></div>` : ''}
       ${ed ? K.panelBloques(inf, anioV) : ''}
       ${ed ? `<div class="card"><h2>Textos del informe ${anioV}${inf._todas ? ' general (Sub 15 a 20)' : (K.catTexto() ? ' · ' + K.catTextoNombre().replace(/^./, (x) => x.toUpperCase()) : '')}</h2>
         <p class="sub">Aparecen en la última página del informe (Conclusiones y objetivos). Si el texto es largo, la letra se achica sola para que quepa (≈ 25 líneas por cuadro).${inf._todas ? ' Este texto es solo del informe general.' : (K.catTexto() ? ' Este texto es solo del ' + (K.catTexto() === 'comb' ? K.catTextoNombre() : 'informe de la ' + K.catTextoNombre()) + ': el combinado y cada categoría tienen su propio texto.' : '')}</p>
@@ -190,7 +192,7 @@
 
   /* ======================= JUGADORES ======================= */
   const POSICIONES = ['Portero', 'Defensa', 'Volante', 'Delantero'];
-  K.etiquetasJugador = (j) => (j.contrato ? '<i class="chip g-leve etq">Plantel</i>' : '');
+  K.etiquetasJugador = (j) => (j.contrato ? '<i class="chip g-leve etq">Plantel</i>' : '') + (j.catMenor ? `<i class="chip etq" title="Jugador de categoría menor (Sub ${j.catMenor})">S${j.catMenor}</i>` : '');
   // Solo ofrece las categorías de este informe (cambiar a una de la otra pareja dejaría al jugador fuera de vista).
   const selCat = (name, val, todas) => { const gi = todas ? null : K.grupoDeInforme(K.inf()); const l = (gi ? [gi] : K.GRUPOS).reduce((a, g) => a.concat(g.cats.map((c) => 'Sub ' + c)), []); if (val && !l.includes(val)) l.push(val); return `<select name="${name}"><option value="">— elegir —</option>${l.map((c) => `<option${c === val ? ' selected' : ''}>${e(c)}</option>`).join('')}</select>`; };
   const selPos = (val) => { const l = POSICIONES.slice(); if (val && !l.includes(val)) l.push(val); return `<select name="posicion"><option value="">— elegir —</option>${l.map((c) => `<option${c === val ? ' selected' : ''}>${e(c)}</option>`).join('')}</select>`; };
@@ -200,14 +202,15 @@
     const tb = (j.tambien || []).filter((x) => x && String(x) !== j.categoria).map(String);
     return j.categoria || tb.length ? `<div class="pertenece" data-pertenece>${j.categoria ? `Pertenece a: <b>${e(j.categoria)}</b>` : ''}${tb.length ? `${j.categoria ? ' · ' : ''}También juega en: <b>${e(tb.join(', '))}</b>` : ''}</div>` : '';
   };
-  K.formJugador = function (rec) {
+  K.formJugador = function (rec, opt) {
+    opt = opt || {};
     const inf = K.inf();
     let foto = rec ? rec.foto || '' : '';
     const catSug = (inf.categorias.match(/\d+/g) || []).map((n) => 'Sub ' + n);
     const catDef = rec ? rec.categoria || '' : K.categoriaNueva(inf);
     const viejo = !!rec && K.sinApellidos(rec), nombresVal = rec ? (rec.nombres && !viejo ? rec.nombres : rec.nombre) : '';
     K.modal({
-      titulo: rec ? 'Datos del jugador' : 'Nuevo jugador',
+      titulo: rec ? 'Datos del jugador' : opt.menor ? 'Nuevo jugador de categoría menor' : 'Nuevo jugador',
       cuerpo: `
         <div class="fila gap" style="margin-bottom:12px"><span class="avatar" style="width:64px;height:64px" data-prev>${foto ? `<img src="${foto}" alt="">` : e(iniciales(rec ? rec.nombre : '+'))}</span>
           <div><label class="btn sec chico" style="cursor:pointer">${K.uiIco('camara', 16)} Subir foto<input type="file" accept="image/*" hidden data-foto></label>
@@ -223,9 +226,14 @@
           <p class="ayuda-cat">Es su categoría base: ahí aparece en las listas, en los informes y tiene su ficha. Solo puede tener una. <i>Ejemplo: un Sub 16 que juega algunos partidos en la Sub 20 pertenece a la Sub 16.</i></p>
           ${rec && rec.categoria ? '<p class="ayuda-cat">Para cambiarla desde una fecha (o pasarlo al otro informe) usa <b>Cambiar de categoría</b> en su ficha.</p>' : ''}
         </div>
+        <div class="cat-bloque" data-menor>
+          <label class="campo"><span>¿Es de una categoría menor?</span><select name="catMenor"><option value="">No, es de su categoría</option>${[13, 14].map((n) => `<option value="${n}"${(rec ? rec.catMenor : opt.menor ? 14 : '') === n ? ' selected' : ''}>Sub ${n}</option>`).join('')}</select></label>
+          <p class="ayuda-cat">Para chicos de Sub 13 o Sub 14 que entrenan o juegan con esta categoría. Llevan la etiqueta <b>S13</b> / <b>S14</b> y, al cambiar de temporada, pasan a Sub 15 con el resto.</p>
+        </div>
         <label class="campo"><span>Año de nacimiento</span>${selAnio(rec ? rec.nacimiento || '' : '')}</label>
         <div class="campo" data-excep><label class="check" style="padding:2px 0"><input type="checkbox" name="excepcion" ${rec && rec.excepcion ? 'checked' : ''}><span>Jugador excepción <small class="suave">(juega en una categoría que no es la de su año de nacimiento)</small></span></label>
-          <label class="campo ${rec && rec.excepcion ? '' : 'oculto'}" data-excep-nota style="margin:6px 0 0"><span>Nota (opcional)</span><input type="text" name="excepcionNota" maxlength="40" placeholder="Ej. un año mayor" value="${e(rec ? rec.excepcionNota || '' : '')}" autocomplete="off"></label></div>
+          <div class="${rec && rec.excepcion ? '' : 'oculto'}" data-excep-nota><label class="campo" style="margin:6px 0 0"><span>Tipo de excepción</span><select name="excepcionTipo"><option value="">— elegir —</option>${K.opts([['sobre', 'Sobreedad: es mayor que su categoría'], ['sup', 'Juega en una categoría superior: es menor que su categoría']], rec ? rec.excepcionTipo || '' : '')}</select></label>
+          <label class="campo" style="margin:6px 0 0"><span>Nota (opcional)</span><input type="text" name="excepcionNota" maxlength="40" placeholder="Ej. un año mayor" value="${e(rec ? rec.excepcionNota || '' : '')}" autocomplete="off"></label></div></div>
         <label class="campo"><span>Fecha de ingreso al equipo</span><input type="date" name="ingreso" value="${e(rec && /^\d{4}-\d{2}-\d{2}$/.test(rec.ingreso || '') ? rec.ingreso : '')}"></label>
         <p class="ayuda-cat" style="margin-top:-6px">${rec ? 'Cámbiala si ingresó antes o después de lo registrado: decide desde cuándo aparece en los informes.' : 'Si la dejas vacía se usa el 01-01 del año del informe.'}</p>
         <div class="grid2">
@@ -238,7 +246,8 @@
         <div class="campo"><span style="display:block;font-size:13px;font-weight:600;color:var(--suave);margin-bottom:4px">Etiqueta (opcional)</span>
           <div class="fila gap wrap"><label class="check" style="padding:0"><input type="checkbox" name="contrato" ${rec && rec.contrato ? 'checked' : ''}><span>Jugador de plantel</span></label></div>
           <p class="suave" style="margin:4px 0 0">Los jugadores de plantel entran al informe de jugadores de plantel (general, de uno o varios partidos) y a los informes de partido.</p></div>
-        <label class="check"><input type="checkbox" name="activo" ${!rec || rec.activo !== false ? 'checked' : ''}><span>Incluir su ficha en el informe</span></label>`,
+        <label class="check ${rec && rec.contrato ? 'oculto' : ''}" data-inc-normal><input type="checkbox" name="activo" ${!rec || rec.activo !== false ? 'checked' : ''}><span>Incluir su ficha en el informe</span></label>
+        <label class="campo ${rec && rec.contrato ? '' : 'oculto'}" data-inc-plantel><span>Jugador de plantel en el informe de fútbol joven</span><select name="plantelInf">${K.opts([['', 'Según la opción general del informe'], ['si', 'Incluirlo siempre'], ['no', 'No incluirlo nunca']], rec ? rec.plantelInf || '' : '')}</select></label>`,
       botones: [
         { txt: 'Cancelar', cls: 'sec' },
         {
@@ -272,8 +281,10 @@
             if (dup && dup.bloquea) { K.mostrarDuplicado(hoja, dup); K.aviso('Ese jugador ya existe', true); return false; }
             const par = K.buscarParecido(nombreFull, d.nacimiento, rec && rec.id);
             if (par && !hoja._parecidoOk) { hoja._parecidoOk = true; K.mostrarParecido(hoja, par); K.aviso('Se parece a otro jugador: revisa', true); return false; }
-            const campos = { nombre: nombreFull, categoria: rec && rec.categoria && nPropia && rec.categoria !== propia ? rec.categoria : propia, nacimiento: d.nacimiento, posicion: d.posicion.trim(), pierna: d.pierna, foto, activo: d.activo, tambien, contrato: !!d.contrato };
-            if (d.excepcion) { campos.excepcion = true; const nt = lim(d.excepcionNota); if (nt) campos.excepcionNota = nt; else if (rec) delete rec.excepcionNota; } else if (rec) { delete rec.excepcion; delete rec.excepcionNota; }
+            const campos = { nombre: nombreFull, categoria: rec && rec.categoria && nPropia && rec.categoria !== propia ? rec.categoria : propia, nacimiento: d.nacimiento, posicion: d.posicion.trim(), pierna: d.pierna, foto, activo: d.contrato ? true : !!d.activo, tambien, contrato: !!d.contrato, plantelInf: d.contrato ? d.plantelInf || '' : '' };
+            if (d.catMenor) campos.catMenor = Number(d.catMenor); else if (rec) delete rec.catMenor;
+            if (d.excepcion && d.excepcionTipo) campos.excepcionTipo = d.excepcionTipo; else if (rec) delete rec.excepcionTipo;
+            if (d.excepcion) { campos.excepcion = true; const nt = lim(d.excepcionNota); if (nt) campos.excepcionNota = nt; else if (rec) delete rec.excepcionNota; } else if (rec) { delete rec.excepcion; delete rec.excepcionNota; delete rec.excepcionTipo; }
             if (ingNuevo) campos.ingreso = ingNuevo;
             if (!viejo || ap1 || ap2) Object.assign(campos, { nombres, apellido1: ap1, apellido2: ap2 }); // un jugador antiguo sin apellidos sigue con su nombre en un solo campo
             let nuevoEn = '';
@@ -296,6 +307,8 @@
         const marcar = () => [15, 16, 18, 20].forEach((c) => { const cb = hoja.querySelector(`[name=tb${c}]`), propia = selC.value === 'Sub ' + c; if (propia) cb.checked = false; cb.disabled = propia; hoja.querySelector(`[data-tb-fila="${c}"]`).classList.toggle('oculto', propia); });
         selC.addEventListener('change', marcar);
         marcar();
+        const cbPl = hoja.querySelector('[name=contrato]');
+        if (cbPl) cbPl.addEventListener('change', () => { hoja.querySelector('[data-inc-normal]').classList.toggle('oculto', cbPl.checked); hoja.querySelector('[data-inc-plantel]').classList.toggle('oculto', !cbPl.checked); });
         const cbEx = hoja.querySelector('[name=excepcion]'), nEx = hoja.querySelector('[data-excep-nota]');
         cbEx.addEventListener('change', () => { nEx.classList.toggle('oculto', !cbEx.checked); if (cbEx.checked) nEx.querySelector('input').focus(); });
         hoja.querySelector('[data-foto]').addEventListener('change', async (ev) => {
@@ -447,10 +460,11 @@
     const js = K.ordenJugadores(inf, K.jugadoresCat(inf).filter((j) => (!q || K.norm(j.nombre).includes(q)) && (!solo || lesionado(j))));
     const modoOrden = K.modoOrdenJ(inf), puedeOrdenar = K.puedeEditar() && !q && !solo && js.length > 1, ordenando = puedeOrdenar && !!K.ui.ordenarJ, mueve = ordenando;
     const nArch = K.archivados().length, archivo = K.ui.jtab === 'archivo';
-    const pestanas = `<div class="seg jtabs" role="tablist"><button type="button" role="tab" data-acc="jtab" data-v="inscritos" class="${archivo ? '' : 'act'}">Inscritos (${K.jugadoresCat(inf).length})</button><button type="button" role="tab" data-acc="jtab" data-v="archivo" class="${archivo ? 'act' : ''}">Archivo (${nArch})</button></div>`;
+    const pestanas = `<div class="seg jtabs" role="tablist"><button type="button" role="tab" data-acc="jtab" data-v="inscritos" class="${archivo ? '' : 'act'}">Inscritos (${K.jugadoresCat(inf).length})</button><button type="button" role="tab" data-acc="jtab" data-v="archivo" class="${archivo ? 'act' : ''}">Archivo (${nArch} bajas · ${K.state.informes.reduce((n, i) => n + (i.jugadores || []).length, 0)} en total)</button></div>`;
     if (archivo) return `<div class="titulo-vista"><h1>Jugadores</h1></div><div style="margin-bottom:10px">${pestanas}</div>${K.archivoHTML()}`;
     return `
       <div class="titulo-vista"><h1>Jugadores <span class="suave" style="font-family:Inter;font-size:15px;font-weight:400">${K.ui.cat ? 'Sub ' + K.ui.cat + ' · ' : ''}(${K.jugadoresCat(inf).length})</span></h1><div class="fila gap"><button class="btn sec" data-acc="pegarLista">Pegar lista</button><button class="btn" data-acc="nuevoJugador">${K.uiIco('mas', 18)} Agregar</button></div></div>
+      ${K.puedeEditar() ? '<p style="margin:-4px 0 10px"><button type="button" class="btn ghost chico" data-acc="nuevoMenor">＋ Agregar jugador de categoría menor (Sub 13 o Sub 14)</button></p>' : ''}
       <div style="margin-bottom:10px">${pestanas}</div>
       <div class="fila gap wrap" style="margin-bottom:10px"><button type="button" class="th-chip${solo ? ' on' : ''}" data-acc="soloLes" aria-pressed="${solo}">Solo lesionados activos <small>${nLes}</small></button></div>
       ${K.jugadoresCat(inf).length > 6 ? `<input type="search" placeholder="Buscar jugador…" value="${e(K.ui.filtroJ || '')}" data-acc-input="buscarJ" aria-label="Buscar jugador" style="margin-bottom:10px">` : ''}
@@ -460,7 +474,7 @@
       <div class="card" style="padding:6px 12px">${js.length ? `<div class="lista"${mueve ? ' data-arr="jugadores"' : ''}>${js.map((j) => {
         const c = K.contar(inf, per, j.id).porFuente, z = K.casosJugador(inf, per, j).length;
         const ua = est.ult.get(j.id) || '';
-        return `<div class="item" data-acc="abrirJugador" data-id="${j.id}"${mueve ? ' data-arr-item' : ''}>${mueve ? `<button class="grip" data-grip aria-label="Arrastrar para cambiar el orden" title="Arrastra para cambiar el orden">${K.uiIco('arrastrar', 20)}</button>` : ''}${avatar(j)}<div class="txt"><b>${e(K.nombreVisto(inf, j))}${j.activo === false ? ' <span class="suave">(fuera del informe)</span>' : ''} ${lesionado(j) ? '<i class="chip g-grave etq" data-lesionado>Lesionado</i>' : ''}${lesionado(j) && (est.les.get(j.id) || []).some((c) => c.conmocion) ? '<i class="chip g-grave etq" data-conmocion>Conmoción</i>' : ''}${K.etiquetasJugador(j)}${j.activo !== false && (!j.nacimiento || !j.posicion || !j.pierna) ? '<i class="chip g-leve etq" data-faltan-datos>Faltan datos</i>' : ''}</b><span>${e([j.categoria, j.posicion, K.nacTxt(j)].filter(Boolean).join(' · ') || 'Sin datos')}</span><span class="ult-at">${ua ? 'Últ. atención ' + K.fechaCorta(ua) : 'Sin atenciones'}</span></div>
+        return `<div class="item" data-acc="abrirJugador" data-id="${j.id}"${mueve ? ' data-arr-item' : ''}>${mueve ? `<button class="grip" data-grip aria-label="Arrastrar para cambiar el orden" title="Arrastra para cambiar el orden">${K.uiIco('arrastrar', 20)}</button>` : ''}${avatar(j)}<div class="txt"><b>${e(K.nombreVisto(inf, j))}${!K.enInf(j) ? ' <span class="suave">(fuera del informe)</span>' : ''} ${lesionado(j) ? '<i class="chip g-grave etq" data-lesionado>Lesionado</i>' : ''}${lesionado(j) && (est.les.get(j.id) || []).some((c) => c.conmocion) ? '<i class="chip g-grave etq" data-conmocion>Conmoción</i>' : ''}${K.etiquetasJugador(j)}${K.enInf(j) && (!j.nacimiento || !j.posicion || !j.pierna) ? '<i class="chip g-leve etq" data-faltan-datos>Faltan datos</i>' : ''}</b><span>${e([j.categoria, j.posicion, K.nacTxt(j)].filter(Boolean).join(' · ') || 'Sin datos')}</span><span class="ult-at">${ua ? 'Últ. atención ' + K.fechaCorta(ua) : 'Sin atenciones'}</span></div>
           <div style="text-align:right;font-size:13px;color:var(--suave)"><b style="color:var(--verde-2);font-size:15px">${c.atenciones}</b> atenc.${z ? `<br>${z} caso(s)` : ''}</div>${mueve ? `<button class="btn ghost chico" data-acc="subirJ" data-id="${j.id}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="bajarJ" data-id="${j.id}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button>` : ''}</div>`;
       }).join('')}</div>` : `<p class="vacio-msg">${solo && !q ? 'Nadie está lesionado en esta categoría.' : K.vivos(inf).length ? 'Nadie coincide con la búsqueda.' : 'Agrega a tus jugadores para empezar a registrar atenciones y armar sus fichas.'}</p>`}</div>`;
   }
@@ -468,6 +482,8 @@
     soloLes() { K.ui.soloLes = !K.ui.soloLes; K.render(); },
     ordenarJ() { K.ui.ordenarJ = !K.ui.ordenarJ; K.render(); },
     nuevoJugador() { K.formJugador(); },
+    incluirPlantel(el) { K.state.incluirPlantel = !!el.checked; K.guardar(); K.render(); },
+    nuevoMenor() { K.formJugador(null, { menor: true }); },
     pegarLista() { K.formLista(); },
     abrirJugador(el) { K.ui.jugadorId = el.dataset.id; K.render(); window.scrollTo(0, 0); },
     volverJugadores() { K.ui.jugadorId = null; K.render(); },
@@ -747,6 +763,7 @@
         <p class="sub">Lo que aparece al registrar una atención. Cada uno genera su propio total.</p>
         <div class="lista">${inf.tratamientos.map((t) => `<div class="item" data-acc="editTrat" data-id="${t.id}"><span class="mini-ico">${K.ico(t.icono)}</span><div class="txt"><b>${e(t.nombre)}</b><span>${t.intervencion ? 'Cuenta como intervención' : 'No suma a intervenciones'}</span></div></div>`).join('')}</div></div>
       ${K.tarjetaListas ? K.tarjetaListas() : ''}
+      ${K.tarjetaJugadoresHerr ? K.tarjetaJugadoresHerr() : ''}
       ${K.tarjetaRepetidos ? K.tarjetaRepetidos() : ''}
       ${K.tarjetaDerivSeguro ? K.tarjetaDerivSeguro() : ''}
       ${K.tarjetaValoresSeguro ? K.tarjetaValoresSeguro() : ''}

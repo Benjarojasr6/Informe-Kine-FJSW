@@ -8,6 +8,17 @@
     { id: '18-20', nombre: 'Sub 18-20', cats: [18, 20] }
   ];
   K.grupoDe = (cat) => K.GRUPOS.find((g) => g.cats.includes(Number(cat)));
+  // v1.9.49 · ¿El jugador sale en los informes de fútbol joven? Los de plantel dependen de la opción general (K.state.incluirPlantel)
+  // y de su ajuste individual (j.plantelInf: 'si' siempre · 'no' nunca · vacío = según la opción general). Los demás: casilla «Incluir su ficha en el informe» (j.activo).
+  K.enInf = (j) => { if (!j) return false; if (j.contrato) { if (j.plantelInf === 'si') return true; if (j.plantelInf === 'no') return false; return !!(K.state && K.state.incluirPlantel); } return j.activo !== false; };
+  // v1.9.49 · Años de nacimiento «normales» de cada categoría en la temporada (2026: Sub 15 = 2011 · Sub 16 = 2010 · Sub 18 = 2008-2009 · Sub 20 = 2006-2007).
+  K.rangoNac = (cat, anio) => { const y = Number(anio) || new Date().getFullYear(), c = Number(cat); return c === 18 || c === 20 ? [y - c, y - c + 1] : c === 15 || c === 16 ? [y - c, y - c] : null; };
+  K.fueraDeRango = (j) => {
+    if (!j || !K.inscrito(j) || j.contrato || j.excepcion || j.catMenor || j.rangoOk) return false;
+    const n = Number(j.nacimiento), r = K.rangoNac(K.catNum(j), K.anioTexto(K.state.informes[0] || {}));
+    return !!(n && r && (n < r[0] || n > r[1]));
+  };
+  K.hayPlantel = () => K.state.informes.reduce((n, i) => n + (i.jugadores || []).filter((j) => j.contrato && K.inscrito(j)).length, 0);
   K.catNum = (j) => { const m = /\d+/.exec((j && j.categoria) || ''); return m ? Number(m[0]) : null; };
   // Jugadores de la categoría elegida (los que no tienen categoría se muestran en todas).
   K.jugadoresCat = (inf) => {
@@ -106,7 +117,7 @@
   K.jugadoresDePartido = (inf, p) => {
     const c = K.catPartido(p), out = [], gH = K.grupoDeInforme(inf), cs = Array.isArray(p.cats) && p.cats.length ? p.cats.map(Number) : null;
     K.state.informes.forEach((i) => i.jugadores.forEach((j) => {
-      if (j.activo === false) return;
+      if (!K.enInf(j)) return;
       if (p.fecha ? !K.estaEn(j, p.fecha, p.fecha) : !K.inscrito(j)) return; // un partido con fecha cuenta con quienes estaban inscritos ese día
       // con fecha, vale la categoría que el jugador tenía ese día (aunque hoy esté en otra categoría u otro informe)
       const hist = !!p.fecha && K.tieneHistorial(j), n = hist ? K.catEn(j, p.fecha) : K.catNum(j), tb = (j.tambien || []).map((x) => Number((/\d+/.exec(x) || [])[0]));
@@ -205,7 +216,7 @@
       ['casos', 'atenciones'].forEach((k) => (i[k] || []).forEach((r) => {
         const g = K.catRegistro(r), e = elig.get(r.jugadorId);
         if (e) { if (soloPropios ? dentro(e, r) : g !== null ? S.includes(g) : dentro(e, r)) out[k].push(r); }
-        else if (!soloPropios && g !== null && S.includes(g)) { const gl = K.jugadorGlobal(r.jugadorId); if (gl && gl.j.activo !== false && hay(r.jugadorId, gl.j)) { out[k].push(r); inv.set(r.jugadorId, gl); } }
+        else if (!soloPropios && g !== null && S.includes(g)) { const gl = K.jugadorGlobal(r.jugadorId); if (gl && K.enInf(gl.j) && hay(r.jugadorId, gl.j)) { out[k].push(r); inv.set(r.jugadorId, gl); } }
       }));
       ['eventos', 'asistencias', 'seguros', 'segEventos'].forEach((k) => (i[k] || []).forEach((r) => {
         const e = elig.get(r.jugadorId);
@@ -216,7 +227,7 @@
     const partidos = (inf.partidos || []).filter((p) => !p.cat || S.includes(Number(p.cat)));
     if (!soloPropios) partidos.forEach((p) => Object.keys(p.minutos || {}).forEach((id) => {
       if (elig.has(id) || inv.has(id) || !(Number(p.minutos[id]) > 0)) return;
-      const gl = K.jugadorGlobal(id); if (gl && gl.j.activo !== false && hay(id, gl.j) && !S.includes(K.catEn(gl.j, p.fecha))) inv.set(id, gl);
+      const gl = K.jugadorGlobal(id); if (gl && K.enInf(gl.j) && hay(id, gl.j) && !S.includes(K.catEn(gl.j, p.fecha))) inv.set(id, gl);
     }));
     // Para las fichas de los jugadores propios: TODO lo suyo (también lo ocurrido en otras categorías), que se marca con (Sub X).
     const fAll = { casos: [], atenciones: [] };
