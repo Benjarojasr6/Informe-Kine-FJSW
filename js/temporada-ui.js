@@ -18,7 +18,7 @@
     inscrito: ['Inscrito', 'Juega o entrena en el club este año. Aparece en las listas del día a día (Jugadores, Registrar, Kine, partidos).'],
     liberado: ['Liberado', 'El club terminó su vínculo con él. Pasa al Archivo, con su ficha y su historial intactos.'],
     cedido: ['Cedido', 'Juega en otro club a préstamo. Pasa al Archivo; si vuelve, se puede volver a inscribir.'],
-    promovido: ['Promovido al primer equipo', 'Subió al primer equipo del club. Pasa al Archivo con todo su historial.'],
+    promovido: ['Promovido al plantel', 'Subió al plantel (primer equipo) del club. Pasa al Archivo con todo su historial.'],
     retirado: ['Retirado', 'Dejó de jugar (lesión, estudios, decisión propia…). Pasa al Archivo con todo su historial.']
   };
   K.estadoLargo = (v) => (K.ESTADO_TEXTO[v] || K.ESTADO_TEXTO.inscrito)[0];
@@ -83,12 +83,12 @@
   };
 
   /* ---------- Abrir la ficha de cualquier jugador (cambia de informe y categoría si hace falta) ---------- */
-  K.abrirFicha = (jid) => {
+  K.abrirFicha = (jid, conservar) => {
     const gl = K.jugadorGlobal(jid); if (!gl) return false;
     const g = K.grupoDeInforme(gl.inf), n = K.catNum(gl.j);
     K.state.activo = gl.inf.id;
     if (!K.ui.cat || (g && !g.cats.includes(K.ui.cat))) K.ui.cat = g ? (g.cats.includes(n) ? n : g.cats[0]) : n || 16;
-    K.ui.alcance = 'comb'; K.ui.pantalla = 'jugadores'; K.ui.jugadorId = jid; K.ui.jtab = K.inscrito(gl.j) ? 'inscritos' : 'archivo';
+    K.ui.alcance = 'comb'; K.ui.pantalla = 'jugadores'; K.ui.jugadorId = jid; K.ui.jtab = conservar && K.ui.jtab === 'base' ? 'base' : K.inscrito(gl.j) ? 'inscritos' : 'archivo';
     K.render(); window.scrollTo(0, 0); return true;
   };
   // Deja la app en la categoría n, mostrando la ficha del jugador.
@@ -101,9 +101,11 @@
   const archivados = () => { const out = []; K.state.informes.forEach((inf) => (inf.jugadores || []).forEach((j) => { if (!K.inscrito(j)) out.push({ j, inf }); })); return out; };
   K.archivados = archivados;
   const catQueTenia = (j) => { const n = K.catEn(j, K.salidaDe(j)); return n ? 'Sub ' + n : j.categoria || ''; };
-  K.archivoHTML = () => {
-    const f = (K.ui.arch = K.ui.arch || { q: '', estado: '', anio: '', nac: '', cat: '', orden: 'salida' });
-    const todosJ = []; K.state.informes.forEach((inf) => (inf.jugadores || []).forEach((j) => todosJ.push({ j, inf })));
+  // modo 'archivo' = solo jugadores dados de baja · modo 'base' = todos los jugadores que han pasado por la app (inscritos, bajas y categoría menor).
+  K.archivoHTML = (modo) => {
+    const base = modo === 'base', clave = base ? 'base' : 'arch';
+    const f = (K.ui[clave] = K.ui[clave] || { q: '', estado: '', anio: '', nac: '', cat: '', orden: 'nac' });
+    const todosJ = []; K.state.informes.forEach((inf) => (inf.jugadores || []).forEach((j) => { if (base || !K.inscrito(j)) todosJ.push({ j, inf }); }));
     const anios = Array.from(new Set(todosJ.filter(({ j }) => !K.inscrito(j)).map(({ j }) => K.salidaDe(j).slice(0, 4)))).sort().reverse();
     const nacs = Array.from(new Set(todosJ.map(({ j }) => String(j.nacimiento || '').slice(0, 4)).filter((x) => /^\d{4}$/.test(x)))).sort().reverse();
     const q = K.norm(f.q), catDe = (j) => (K.inscrito(j) ? j.categoria || '' : catQueTenia(j));
@@ -111,33 +113,50 @@
     const nac = (j) => String(j.nacimiento || '').slice(0, 4) || '0000';
     const lista = todosJ.filter(({ j }) => (!q || K.norm(j.nombre).includes(q))
       && (!f.estado || (f.estado === 'inscrito' ? K.inscrito(j) : j.estado === f.estado)) && (!f.anio || (!K.inscrito(j) && K.salidaDe(j).slice(0, 4) === f.anio))
-      && (!f.nac || nac(j) === f.nac) && (!f.cat || catDe(j) === f.cat))
+      && (!f.nac || nac(j) === f.nac) && (!f.cat || catDe(j) === f.cat || (j.catMenor && 'Sub ' + j.catMenor === f.cat)))
       .sort((a, b) => f.orden === 'nac' ? nac(b.j).localeCompare(nac(a.j)) || a.j.nombre.localeCompare(b.j.nombre, 'es') : f.orden === 'nacAsc' ? nac(a.j).localeCompare(nac(b.j)) || a.j.nombre.localeCompare(b.j.nombre, 'es') : f.orden === 'nombre' ? a.j.nombre.localeCompare(b.j.nombre, 'es') : sal(b.j).localeCompare(sal(a.j)) || a.j.nombre.localeCompare(b.j.nombre, 'es'));
-    const ini = (n) => (n || '?').split(/\s+/).slice(0, 2).map((s) => s[0]).join('').toUpperCase();
-    const cats = ['Sub 15', 'Sub 16', 'Sub 18', 'Sub 20'];
-    const ORD = [['salida', 'Más recientes primero'], ['nac', 'Año de nacimiento (menor a mayor edad)'], ['nacAsc', 'Año de nacimiento (mayor a menor edad)'], ['nombre', 'Nombre (A-Z)']];
-    return `<p class="suave" style="margin:0 2px 8px">Aquí están <b>todos</b> los jugadores: los inscritos y los dados de baja (liberados, cedidos, promovidos o retirados), con su ficha y su historial. Filtra por categoría o año de nacimiento y ordénalos como quieras. Los que salieron no aparecen en las listas del día a día, pero sí en los informes de los años en que estuvieron.</p>
+    const ini = (n) => (n || '?').split(/\s+/).slice(0, 2).map((x) => x[0]).join('').toUpperCase();
+    const cats = ['Sub 13', 'Sub 14', 'Sub 15', 'Sub 16', 'Sub 18', 'Sub 20'];
+    const ORD = [['nac', 'Año de nacimiento (de menor a mayor edad)'], ['nacAsc', 'Año de nacimiento (de mayor a menor edad)'], ['salida', 'Salida más reciente primero'], ['nombre', 'Nombre (A-Z)']];
+    const estados = base ? [['inscrito', 'Inscritos']].concat(SALIDAS) : SALIDAS;
+    const fila = ({ j }) => `<div class="item" data-acc="abrirArchivado" data-id="${e(j.id)}"><span class="avatar">${j.foto ? K.imgMini(j) : e(ini(j.nombre))}</span>
+        <div class="txt"><b>${e(j.nombre)} ${K.etiquetasJugador(j)}</b><span>${e([catDe(j), j.nacimiento].filter(Boolean).join(' · '))}</span></div>
+        <div class="arch-est"><i class="chip est-${e(j.estado || 'inscrito')}">${e(K.nombreEstado(j.estado))}</i>${K.inscrito(j) ? '' : `<small>${K.fechaCorta(K.salidaDe(j))}</small>`}</div></div>`;
+    const agrupa = f.orden === 'nac' || f.orden === 'nacAsc';
+    let cuerpo = '';
+    if (!lista.length) cuerpo = `<p class="vacio-msg">${todosJ.length ? 'Nadie coincide con los filtros.' : base ? 'Aún no hay jugadores.' : 'Aún no hay jugadores dados de baja.'}</p>`;
+    else if (agrupa) { let ult = null; lista.forEach((x) => { const y = nac(x.j); if (y !== ult) { cuerpo += `${ult === null ? '' : '</div>'}<h3 class="arch-anio">${y === '0000' ? 'Sin año de nacimiento' : 'Nacidos en ' + e(y)} <small>(${lista.filter((z) => nac(z.j) === y).length})</small></h3><div class="lista">`; ult = y; } cuerpo += fila(x); }); cuerpo += '</div>'; }
+    else cuerpo = `<div class="lista">${lista.map(fila).join('')}</div>`;
+    const sel = (k, ph, op) => `<select data-acc-change="archFiltro" data-m="${clave}" data-k="${k}" aria-label="${e(ph)}"><option value="">${e(ph)}</option>${op}</select>`;
+    return `<p class="suave" style="margin:0 2px 8px">${base
+      ? 'Todos los jugadores que han estado alguna vez en la app: los inscritos de todas las categorías, los dados de baja y los de categoría menor (Sub 13 y Sub 14).'
+      : 'Jugadores dados de baja (liberados, cedidos, promovidos al plantel o retirados), con su ficha y su historial. No aparecen en las listas del día a día, pero sí en los informes de los años en que estuvieron.'}</p>
       <div class="filtros-arch">
-        <input type="search" placeholder="Buscar jugador…" value="${e(f.q)}" data-acc-input="buscarArch" aria-label="Buscar en el archivo">
-        <select data-acc-change="archFiltro" data-k="estado" aria-label="Filtrar por situación"><option value="">Todas las situaciones</option><option value="inscrito"${f.estado === 'inscrito' ? ' selected' : ''}>Inscritos</option>${SALIDAS.map(([v, t]) => `<option value="${v}"${f.estado === v ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
-        <select data-acc-change="archFiltro" data-k="cat" aria-label="Filtrar por categoría"><option value="">Todas las categorías</option>${cats.map((c) => `<option${f.cat === c ? ' selected' : ''}>${c}</option>`).join('')}</select>
-        <select data-acc-change="archFiltro" data-k="nac" aria-label="Filtrar por año de nacimiento"><option value="">Todos los años de nacimiento</option>${nacs.map((a) => `<option${f.nac === a ? ' selected' : ''}>${e(a)}</option>`).join('')}</select>
-        <select data-acc-change="archFiltro" data-k="anio" aria-label="Filtrar por año de salida"><option value="">Cualquier año de salida</option>${anios.map((a) => `<option${f.anio === a ? ' selected' : ''}>${e(a)}</option>`).join('')}</select>
-        <select data-acc-change="archFiltro" data-k="orden" aria-label="Ordenar">${ORD.map(([v, t]) => `<option value="${v}"${f.orden === v ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
+        <input type="search" placeholder="Buscar jugador…" value="${e(f.q)}" data-acc-input="buscarArch" data-m="${clave}" aria-label="Buscar jugador">
+        ${sel('estado', 'Todas las situaciones', estados.map(([v, t]) => `<option value="${v}"${f.estado === v ? ' selected' : ''}>${e(t)}</option>`).join(''))}
+        ${sel('cat', 'Todas las categorías', cats.map((c) => `<option${f.cat === c ? ' selected' : ''}>${c}</option>`).join(''))}
+        ${sel('nac', 'Todos los años de nacimiento', nacs.map((a) => `<option${f.nac === a ? ' selected' : ''}>${e(a)}</option>`).join(''))}
+        ${sel('anio', 'Cualquier año de salida', anios.map((a) => `<option${f.anio === a ? ' selected' : ''}>${e(a)}</option>`).join(''))}
+        <select data-acc-change="archFiltro" data-m="${clave}" data-k="orden" aria-label="Ordenar">${ORD.map(([v, t]) => `<option value="${v}"${f.orden === v ? ' selected' : ''}>${e(t)}</option>`).join('')}</select>
       </div>
       <p class="suave" style="margin:2px 2px 6px">${lista.length} ${lista.length === 1 ? 'jugador' : 'jugadores'}</p>
-      <div class="card" style="padding:6px 12px">${lista.length ? `<div class="lista">${lista.map(({ j }) => `<div class="item" data-acc="abrirArchivado" data-id="${e(j.id)}"><span class="avatar">${j.foto ? K.imgMini(j) : e(ini(j.nombre))}</span>
-        <div class="txt"><b>${e(j.nombre)}</b><span>${e([catDe(j), j.nacimiento].filter(Boolean).join(' · '))}</span></div>
-        <div class="arch-est"><i class="chip est-${e(j.estado)}">${e(K.nombreEstado(j.estado))}</i>${K.inscrito(j) ? '' : `<small>${K.fechaCorta(K.salidaDe(j))}</small>`}</div></div>`).join('')}</div>`
-        : `<p class="vacio-msg">${todosJ.length ? 'Nadie coincide con los filtros.' : 'Aún no hay jugadores.'}</p>`}</div>`;
+      <div class="card" style="padding:6px 12px">${cuerpo}</div>`;
   };
   Object.assign(K.acciones, {
-    jtab(el) { K.ui.jtab = el.dataset.v === 'archivo' ? 'archivo' : 'inscritos'; K.ui.jugadorId = null; K.render(); },
-    abrirArchivado(el) { K.abrirFicha(el.dataset.id); },
-    archFiltro(el) { K.ui.arch[el.dataset.k] = el.value; K.render(); },
-    buscarArch(el) { K.ui.arch.q = el.value; const pos = el.selectionStart; K.render(); const n = document.querySelector('[data-acc-input=buscarArch]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { /* nada */ } } },
+    jtab(el) { K.ui.jtab = ['archivo', 'base'].includes(el.dataset.v) ? el.dataset.v : 'inscritos'; K.ui.jugadorId = null; K.render(); },
+    abrirArchivado(el) { K.abrirFicha(el.dataset.id, true); },
+    archFiltro(el) { const c = el.dataset.m === 'base' ? 'base' : 'arch'; K.ui[c][el.dataset.k] = el.value; K.render(); },
+    buscarArch(el) { (K.ui[el.dataset.m === 'base' ? 'base' : 'arch'] || (K.ui.arch = {})).q = el.value; const pos = el.selectionStart; K.render(); const n = document.querySelector('[data-acc-input=buscarArch]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { /* nada */ } } },
+    estadoJug() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formEstado(gl.j); },
+    estCat() { K.cerrarModales(); setTimeout(() => K.acciones.catJugador(), 240); },
+    estBaja() { K.cerrarModales(); setTimeout(() => K.acciones.bajaJugador(), 240); },
+    estPromoverMenor() { K.cerrarModales(); setTimeout(() => K.acciones.promoverMenor(), 240); },
+    estSub14() { const gl = K.jugadorGlobal(K.ui.jugadorId); K.cerrarModales(); if (!gl) return; K.avanzarMenor(gl.inf, gl.j); K.guardar(); K.render(); K.aviso(gl.j.nombre + ' pasó a Sub 14'); },
+    estSituacion() { const gl = K.jugadorGlobal(K.ui.jugadorId); K.cerrarModales(); if (gl) setTimeout(() => K.formSituacion(gl.j), 240); },
+    estReinscribir() { K.cerrarModales(); setTimeout(() => K.acciones.reinscribirJugador(), 240); },
+    estEliminar() { K.cerrarModales(); setTimeout(() => K.acciones.eliminarDefinitivo(), 240); },
     bajaJugador() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formBaja(gl.j); },
-    promoverMenor() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (!gl) return; K.confirmar(`¿Promover a ${e(gl.j.nombre)} (S${gl.j.catMenor}) a la Sub 15? Deja de ser jugador de categoría menor y entra con el resto. Sus registros se conservan.`, 'Promover', () => { const r = K.promoverMenor(gl.inf, gl.j); K.guardar(); if (r.movido) K.state.activo = K.jugadorGlobal(gl.j.id).inf.id; K.render(); K.aviso('Promovido a Sub 15'); }, false); },
+    promoverMenor() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (!gl) return; K.confirmar(`¿Promover a ${e(gl.j.nombre)} (S${gl.j.catMenor}) a ${e(gl.j.categoria || 'su categoría')}? Deja de ser jugador de categoría menor y pasa a pertenecer a la categoría en que juega. Sus registros se conservan.`, 'Promover', () => { K.promoverMenor(gl.inf, gl.j); K.guardar(); K.render(); K.aviso('Promovido a ' + (gl.j.categoria || 'su categoría')); }, false); },
     catJugador() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formCambiarCat(gl.j); },
     reinscribirJugador() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formReinscribir(gl.j); },
     eliminarDefinitivo() { const gl = K.jugadorGlobal(K.ui.jugadorId); if (gl) K.formEliminarDef(gl.j); }
@@ -145,14 +164,33 @@
 
   /* ---------- Cintillo y tarjeta de estado (los usa la ficha) ---------- */
   K.cintilloArchivado = (j) => (K.inscrito(j) ? '' : `<div class="cintillo-arch"><b>Archivado</b><span>${e(K.estadoLargo(j.estado))} el ${K.fechaCorta(K.salidaDe(j))}${j.motivoSalida ? ' · ' + e(j.motivoSalida) : ''}</span></div>`);
-  K.tarjetaEstado = (j) => {
+  // v1.9.50 · El estado del jugador se ve y se cambia desde un botón bajo su foto («Estado: Inscrito ▾»), no más al final de la ficha.
+  K.formEstado = function (j) {
     const ins = K.inscrito(j), t = K.ESTADO_TEXTO[ins ? 'inscrito' : j.estado] || K.ESTADO_TEXTO.inscrito;
-    return `<div class="card"><h2>Estado en el club</h2>
-      <p class="sub"><b>${e(t[0])}</b>${ins ? '' : ' · ' + K.fechaCorta(K.salidaDe(j))}. ${e(t[1])}</p>
-      <div class="fila gap wrap">${ins
-        ? (j.catMenor ? '<button class="btn chico" data-acc="promoverMenor">Promover a Sub 15</button>' : '') + '<button class="btn sec chico" data-acc="catJugador">Cambiar de categoría</button><button class="btn peligro chico" data-acc="bajaJugador">Dar de baja</button>'
-        : '<button class="btn chico" data-acc="reinscribirJugador">Volver a inscribir</button><button class="btn peligro chico" data-acc="eliminarDefinitivo">Eliminar definitivamente</button>'}</div>
-      ${ayudaEstados()}</div>`;
+    const b = (acc, txt, cls) => `<button type="button" class="btn ${cls || 'sec'}" style="width:100%;margin-top:8px" data-est="${acc}">${txt}</button>`;
+    K.modal({
+      titulo: 'Estado de ' + (j.nombre || 'jugador'),
+      cuerpo: `<p class="sub" style="margin:0 0 4px"><b>${e(t[0])}</b>${ins ? '' : ' · desde el ' + K.fechaCorta(K.salidaDe(j))}${!ins && j.motivoSalida ? ' · ' + e(j.motivoSalida) : ''}. ${e(t[1])}</p>
+        ${ins
+          ? (j.catMenor ? b('estPromoverMenor', 'Promover: pasa a pertenecer a Sub ' + (K.catNum(j) || '') , 'prim') + (Number(j.catMenor) === 13 ? b('estSub14', 'Pasar de Sub 13 a Sub 14') : '') : '') + b('estCat', 'Cambiar de categoría') + b('estBaja', 'Dar de baja (liberado, cedido, promovido al plantel o retirado)', 'peligro')
+          : b('estSituacion', 'Cambiar la situación (liberado, cedido, promovido al plantel, retirado)') + b('estReinscribir', 'Volver a inscribir', 'prim') + b('estEliminar', 'Eliminar definitivamente', 'peligro')}
+        ${ayudaEstados()}`,
+      botones: [{ txt: 'Cerrar', cls: 'sec' }],
+      alMontar: (m, hoja) => hoja.addEventListener('click', (ev) => { const b = ev.target.closest('[data-est]'); if (b && K.acciones[b.dataset.est]) K.acciones[b.dataset.est](b, ev); })
+    });
+  };
+  K.formSituacion = function (j) {
+    K.modal({
+      titulo: 'Cambiar la situación',
+      cuerpo: `<p class="suave" style="margin:0 0 10px"><b>${e(j.nombre)}</b> sigue en el Archivo; solo cambia por qué salió. Su fecha de salida no cambia.</p>
+        <label class="campo"><span>Situación</span><select name="estado">${SALIDAS.map(([v]) => `<option value="${v}"${j.estado === v ? ' selected' : ''}>${e(K.estadoLargo(v))}</option>`).join('')}</select></label>
+        <label class="campo"><span>Motivo (opcional)</span><input type="text" name="motivo" value="${e(j.motivoSalida || '')}" autocomplete="off"></label>`,
+      botones: [{ txt: 'Cancelar', cls: 'sec' }, { txt: 'Guardar', fn: (m, hoja) => {
+        const d = K.datos(hoja); if (!d.estado) return false;
+        j.estado = d.estado; j.motivoSalida = d.motivo.trim();
+        guardar(`${j.nombre}: ${K.estadoLargo(d.estado)}`);
+      } }]
+    });
   };
 
   /* ======================= DAR DE BAJA ======================= */
@@ -319,7 +357,7 @@
         K.rotarTextos(inf, anio); inf.tempIniciada = anio;
         if (anio >= K.ATEN_PARTIDOS_DESDE && typeof inf.atencionesPartidos !== 'boolean') inf.atencionesPartidos = true; // desde el 2027 los datos de partidos van en el informe general
       });
-      K.state.informes.forEach((inf) => (inf.jugadores || []).slice().forEach((j) => { if (K.inscrito(j)) { K.rotarJugador(inf, j, anio); if (j.catMenor) K.avanzarMenor(inf, j); } }));
+      K.state.informes.forEach((inf) => (inf.jugadores || []).slice().forEach((j) => { if (K.inscrito(j)) { K.rotarJugador(inf, j, anio); } }));
       K.state.periodo = K.state.periodo || { tipo: 'anual', desde: '', hasta: '' };
       K.state.periodo.anio = anio;
       res.despues = contarTodo();

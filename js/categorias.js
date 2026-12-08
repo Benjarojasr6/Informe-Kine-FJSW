@@ -10,7 +10,7 @@
   K.grupoDe = (cat) => K.GRUPOS.find((g) => g.cats.includes(Number(cat)));
   // v1.9.49 · ¿El jugador sale en los informes de fútbol joven? Los de plantel dependen de la opción general (K.state.incluirPlantel)
   // y de su ajuste individual (j.plantelInf: 'si' siempre · 'no' nunca · vacío = según la opción general). Los demás: casilla «Incluir su ficha en el informe» (j.activo).
-  K.enInf = (j) => { if (!j) return false; if (j.contrato) { if (j.plantelInf === 'si') return true; if (j.plantelInf === 'no') return false; return !!(K.state && K.state.incluirPlantel); } return j.activo !== false; };
+  K.enInf = (j) => { if (!j) return false; if (j.contrato) { if (j.plantelInf === 'si') return true; if (j.plantelInf === 'no') return false; const m = K.state && K.state.plantelCat; if (m && Object.prototype.hasOwnProperty.call(m, j.categoria)) return !!m[j.categoria]; return !!(K.state && K.state.incluirPlantel); } return j.activo !== false; };
   // v1.9.49 · Años de nacimiento «normales» de cada categoría en la temporada (2026: Sub 15 = 2011 · Sub 16 = 2010 · Sub 18 = 2008-2009 · Sub 20 = 2006-2007).
   K.rangoNac = (cat, anio) => { const y = Number(anio) || new Date().getFullYear(), c = Number(cat); return c === 18 || c === 20 ? [y - c, y - c + 1] : c === 15 || c === 16 ? [y - c, y - c] : null; };
   K.fueraDeRango = (j) => {
@@ -18,6 +18,8 @@
     const n = Number(j.nacimiento), r = K.rangoNac(K.catNum(j), K.anioTexto(K.state.informes[0] || {}));
     return !!(n && r && (n < r[0] || n > r[1]));
   };
+  // Jugadores de plantel inscritos por categoría (para la opción «incluir en el informe» de cada categoría).
+  K.plantelPorCat = () => { const r = {}; (K.state.informes || []).forEach((i) => (i.jugadores || []).forEach((j) => { if (j.contrato && K.inscrito(j) && j.categoria) r[j.categoria] = (r[j.categoria] || 0) + 1; })); return r; };
   K.hayPlantel = () => K.state.informes.reduce((n, i) => n + (i.jugadores || []).filter((j) => j.contrato && K.inscrito(j)).length, 0);
   K.catNum = (j) => { const m = /\d+/.exec((j && j.categoria) || ''); return m ? Number(m[0]) : null; };
   // Jugadores de la categoría elegida (los que no tienen categoría se muestran en todas).

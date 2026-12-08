@@ -12,7 +12,7 @@
   K.norm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 
   /* ---------- Estado del jugador (inscrito / archivo) ---------- */
-  K.ESTADOS = [['inscrito', 'Inscrito'], ['liberado', 'Liberado'], ['cedido', 'Cedido'], ['promovido', 'Promovido'], ['retirado', 'Retirado']];
+  K.ESTADOS = [['inscrito', 'Inscrito'], ['liberado', 'Liberado'], ['cedido', 'Cedido'], ['promovido', 'Promovido al plantel'], ['retirado', 'Retirado']];
   K.nombreEstado = (v) => (K.ESTADOS.find((x) => x[0] === v) || [0, 'Inscrito'])[1];
   K.inscrito = (j) => !!j && (!j.estado || j.estado === 'inscrito');
   // Jugadores “vivos” de un informe: los inscritos (los archivados no salen en el día a día).
@@ -135,12 +135,11 @@
   // v1.9.49 · Jugadores de categoría menor (S13/S14): al promoverlos dejan de ser «menores» y pasan a Sub 15 (grueso de la app).
   K.promoverMenor = (inf, j) => {
     if (!j || !j.catMenor) return { ok: false };
-    delete j.catMenor;
-    const r = Number(K.catNum(j)) === 15 ? { ok: true, movido: false } : K.cambiarCategoria(inf, j, 15, K.hoy());
-    return Object.assign({ ok: true }, r);
+    delete j.catMenor; // pasa a pertenecer a la categoría en que juega (no se mueve de informe ni de lista)
+    return { ok: true, movido: false };
   };
-  // Cambio de temporada: un Sub 14 pasa a Sub 15 y un Sub 13 pasa a Sub 14.
-  K.avanzarMenor = (inf, j) => { if (!j || !j.catMenor) return; if (Number(j.catMenor) <= 13) j.catMenor = 14; else K.promoverMenor(inf, j); };
+  // Un Sub 13 pasa a Sub 14 (a mano; nada de esto ocurre solo al cambiar de temporada).
+  K.avanzarMenor = (inf, j) => { if (j && Number(j.catMenor) === 13) j.catMenor = 14; };
 
   /* ---------- Mover un jugador (y todos sus registros) a otro informe ---------- */
   const NO_MOVER = ['jugadores', 'partidos'];

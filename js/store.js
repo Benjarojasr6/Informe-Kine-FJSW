@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.49';
+  K.version = '1.9.50';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -12,7 +12,7 @@
   // v1.9.1 · Año de nacimiento con la nota de «jugador de excepción» al lado: «2005», «2005 (excepción)», «2005 (21 años · excepción: un año mayor)».
   // Devuelve texto sin escapar (quien lo muestre lo escapa). `edad` es opcional.
   // v1.9.49: tipo de excepción: sobreedad / juega en categoría superior / (sin tipo) excepción; con su nota
-  K.excepTxt = (j) => { if (!j || !j.excepcion) return ''; const t = j.excepcionTipo === 'sobre' ? 'sobreedad' : j.excepcionTipo === 'sup' ? 'juega en categoría superior' : 'excepción'; return j.excepcionNota ? t + ': ' + j.excepcionNota : t; };
+  K.excepTxt = (j) => { if (!j || !j.excepcion) return ''; const t = 'excepción'; return j.excepcionNota ? t + ': ' + j.excepcionNota : t; };
   K.nacTxt = (j, edad) => {
     const y = j && j.nacimiento ? String(j.nacimiento) : ''; if (!y) return '';
     const p = []; if (edad) p.push(edad + ' años');
@@ -364,7 +364,7 @@
     }));
     // v1.9.49: tipo de excepción, categoría menor (Sub 13/14) y ajuste individual de plantel
     (inf.jugadores || []).forEach((j) => {
-      if (j.excepcionTipo !== undefined && (!j.excepcion || !['sobre', 'sup'].includes(j.excepcionTipo))) delete j.excepcionTipo;
+      if (j.excepcionTipo !== undefined) delete j.excepcionTipo; // v1.9.50: la excepción es siempre «mayor que su categoría»; ya no hay tipos
       if (j.catMenor !== undefined && ![13, 14].includes(Number(j.catMenor))) delete j.catMenor; else if (j.catMenor !== undefined) j.catMenor = Number(j.catMenor);
       if (j.plantelInf !== undefined && !['', 'si', 'no'].includes(j.plantelInf)) j.plantelInf = '';
     });
@@ -645,7 +645,7 @@
       K.state = d.estado;
       K.state.periodo = ant.periodo;
       if (!K.state.informes.some((i) => i.id === K.state.activo)) K.state.activo = K.state.informes[0].id;
-      ['packIconos', 'iconosPropios', 'fuente', 'fichaFormato', 'foco', 'equipos', 'incluirPlantel'].forEach((k) => { if (K.state[k] === undefined && ant[k] !== undefined) K.state[k] = ant[k]; });
+      ['packIconos', 'iconosPropios', 'fuente', 'fichaFormato', 'foco', 'equipos', 'incluirPlantel', 'plantelCat'].forEach((k) => { if (K.state[k] === undefined && ant[k] !== undefined) K.state[k] = ant[k]; });
       K.state.ultimoRespaldo = K.state.ultimoRespaldo || ant.ultimoRespaldo || null;
       K.state.informes.forEach((i) => res.reemplazados.push(i.nombre));
     } else {

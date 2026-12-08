@@ -616,9 +616,9 @@ small.prev-aviso { color: #9a5b00; font-weight: 600; }
 /* Temporadas: pestañas Inscritos/Archivo, ficha archivada, bajas y asistente */
 .seg.jtabs { display: flex; width: 100%; max-width: 420px; }
 .seg.jtabs button { flex: 1; min-height: 40px; }
-.filtros-arch { display: grid; grid-template-columns: 1fr 170px 150px; gap: 8px; margin-bottom: 10px; }
+.filtros-arch { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 8px; margin-bottom: 10px; } .filtros-arch input { grid-column: 1 / -1; }
 .filtros-arch > * { min-width: 0; }
-@media (max-width: 599px) { .filtros-arch { grid-template-columns: 1fr 1fr; } .filtros-arch input { grid-column: 1 / -1; } }
+@media (max-width: 599px) { .filtros-arch { grid-template-columns: 1fr 1fr; } }
 .arch-est { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex: none; }
 .arch-est small { color: var(--suave); font-size: 11.5px; }
 .chip.est-liberado { background: #fde8e6; color: #8a2a24; } .chip.est-cedido { background: #e3eefc; color: #1d4f91; }
@@ -1504,3 +1504,9 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .hoy-dos .hoy-grande { font-size: 15.5px; gap: 6px; padding: 8px 4px; }
 @media (min-width: 400px) { .hoy-dos .hoy-grande { font-size: 17px; gap: 8px; } }
 @media (min-width: 600px) { .hoy-dos .hoy-grande { font-size: 20px; gap: 12px; } }
+
+/* v1.9.50 · pestañas de Jugadores: Inscritos | Archivo + Base de datos completa; grupos por año de nacimiento */
+.jtabs-fila { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+.arch-anio { margin: 12px 0 2px; font-size: 14px; color: var(--verde); font-family: Caladea, serif; } .arch-anio small { color: var(--suave); font-weight: 600; }
+.arch-anio:first-child { margin-top: 6px; }
+.jtabs-fila .seg { flex: 0 1 auto; }

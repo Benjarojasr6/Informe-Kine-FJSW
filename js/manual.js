@@ -143,6 +143,16 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.50', `<ul>
+      <li><b>Jugadores de plantel por categoría:</b> en Informe, la tarjeta «Jugadores de plantel» muestra una casilla por categoría (por ejemplo «Sub 16: incluir a los jugadores de plantel en el informe», con cuántos son). La ficha de cada jugador sigue pudiendo decidir por sí sola.</li>
+      <li><b>Categoría menor:</b> el formulario pide «Categoría a la que pertenece» (Sub 13 o Sub 14) y «En qué categoría juega» (Sub 15, 16, 18 o 20). Ya no lleva «Jugador excepción». No sube solo al cambiar de temporada: tú lo promueves (botón «Estado» de su ficha) o lo dejas en las categorías más jóvenes.</li>
+      <li><b>Jugador excepción:</b> es siempre un jugador mayor que su categoría; se quitó el «Tipo de excepción».</li>
+      <li><b>Estado del jugador:</b> bajo su foto hay un botón «Estado: Inscrito ▾». Ahí cambias de categoría, das de baja, cambias la situación de un archivado o lo vuelves a inscribir. «Promovido» ahora dice «Promovido al plantel».</li>
+      <li><b>Jugadores:</b> las pestañas son «Inscritos», «Archivo» (solo los dados de baja, agrupados por año de nacimiento) y «Base de datos completa» (todos los que han estado en la app, de todas las categorías, bajas y categoría menor). Ambas con filtros y orden.</li>
+      <li><b>Unir jugadores:</b> Ajustes → Herramientas de jugadores muestra los posibles repetidos con un botón «Revisar y unir».</li>
+      <li><b>Fotos:</b> las miniaturas de la lista son más grandes y nítidas.</li>
+      <li><b>Jugadores Foco:</b> el título lleva solo «Jugadores Foco» y, a la derecha, el año (se actualiza solo con el año del informe; los años anteriores guardados también aparecen). En el PDF, las lesiones y molestias van de la más nueva a la más antigua (la que sigue en rehabilitación va primero).</li>
+    </ul>`],
     ['Novedades de la versión 1.9.49', `<ul>
       <li><b>Jugadores de plantel:</b> en Informe aparece «Incluir jugadores de plantel en el informe» (para todos) y, en la ficha de cada jugador de plantel, puedes decidir si entra o no solo él. Quien está fuera se ve como «(fuera del informe)» y no cuenta en las cifras.</li>
       <li><b>Categoría menor (Sub 13 / Sub 14):</b> en Jugadores, «＋ Agregar jugador de categoría menor». Se ve con la etiqueta S13/S14, y al iniciar una temporada sube solo (Sub 13 → Sub 14 → Sub 15). También puedes pasarlo antes con «Promover a Sub 15» en su ficha.</li>

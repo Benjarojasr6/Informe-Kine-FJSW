@@ -6,7 +6,7 @@
   const pl = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 
   /* ======================= MINIATURAS ======================= */
-  // La lista de jugadores muestra una copia chica (≈96 px) de la foto; la ficha y el informe siguen usando la foto original, sin recortes ni pérdida de calidad.
+  // La lista de jugadores muestra una copia chica (≈220 px, nítida incluso en pantallas de alta densidad) de la foto; la ficha y el informe siguen usando la foto original, sin recortes ni pérdida de calidad.
   const mini = new Map(), enCola = new Set();
   const llave = (j) => `${j.id}:${String(j.foto || '').length}`;
   K.miniSync = (j) => (j && j.foto && mini.get(llave(j))) || '';
@@ -15,10 +15,12 @@
     const im = new Image();
     im.onload = () => {
       try {
-        const lado = 96, r = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        const lado = 220, r = Math.min(1, lado / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(im.naturalWidth * r)); c.height = Math.max(1, Math.round(im.naturalHeight * r));
-        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-        ok(c.toDataURL('image/jpeg', 0.82));
+        const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        // reducción en dos pasos: se ve más nítida que reducir de golpe
+        if (r < 0.5) { const m = document.createElement('canvas'); m.width = Math.round(im.naturalWidth * Math.sqrt(r)); m.height = Math.round(im.naturalHeight * Math.sqrt(r)); const gm = m.getContext('2d'); gm.imageSmoothingQuality = 'high'; gm.drawImage(im, 0, 0, m.width, m.height); g.drawImage(m, 0, 0, c.width, c.height); } else g.drawImage(im, 0, 0, c.width, c.height);
+        ok(c.toDataURL('image/jpeg', 0.92));
       } catch (x) { ok(''); }
     };
     im.onerror = () => ok('');
@@ -100,17 +102,28 @@
     }
   };
 
+  // Dos palabras «iguales»: idénticas o con una sola letra distinta (tildes ya ignoradas), por ejemplo «Covarrubia» y «Covarrubias».
+  const parecido = (a, b) => {
+    if (a === b) return true; if (Math.min(a.length, b.length) < 5 || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1);
+    const [c, l] = a.length < b.length ? [a, b] : [b, a]; return c.slice(i) === l.slice(i + 1);
+  };
   const sugeridos = () => {
     const out = [], L = todos(), toks = (x) => K.norm(x).split(' ').filter(Boolean);
     for (let i = 0; i < L.length; i++) for (let k = i + 1; k < L.length; k++) {
       const A = L[i].j, B = L[k].j; if (!A.nacimiento || String(A.nacimiento).slice(0, 4) !== String(B.nacimiento || '').slice(0, 4)) continue;
       const a = toks(A.nombre), b = toks(B.nombre), c = a.length <= b.length ? a : b, l = a.length <= b.length ? b : a;
-      if (c.length >= 2 && c.every((t) => l.includes(t))) out.push([A, B]);
+      if (c.length >= 2 && c.every((t) => l.some((u) => parecido(t, u)))) out.push([A, B]);
     }
     return out;
   };
 
-  K.formUnir = function (previo) {
+  const nReg = (j) => cuenta(j.id).n;
+  // De cada par, se propone quedarse con el que tiene los apellidos y más registros.
+  const paraUnir = () => sugeridos().map(([A, B]) => { const pa = (K.sinApellidos(A) ? 0 : 1000) + nReg(A), pb = (K.sinApellidos(B) ? 0 : 1000) + nReg(B); return pa >= pb ? [A, B] : [B, A]; });
+  K.nPosiblesRepetidos = () => (K.state && K.state.informes ? paraUnir().length : 0);
+  K.formUnir = function (previo, previoDup) {
     const L = todos(), opts = (sel) => `<option value="">Elegir…</option>${L.map(({ j }) => `<option value="${e(j.id)}"${j.id === sel ? ' selected' : ''}>${e(rotulo(j))}</option>`).join('')}`;
     const sug = sugeridos();
     K.modal({
@@ -118,7 +131,7 @@
       cuerpo: `<p class="suave" style="margin:0 0 10px">Si un jugador quedó dos veces, elige cuál se queda y cuál es el repetido. Todo lo del repetido (lesiones, atenciones, asistencias, seguro, partidos, torneos y Jugadores foco) pasa al que se queda, y la ficha repetida se elimina. Los datos que le falten al que se queda se completan con los del repetido.</p>
         ${sug.length ? `<div class="aviso" style="margin-bottom:10px"><b>Posibles repetidos</b> (mismo año de nacimiento y nombres parecidos):<div class="lista" style="margin-top:6px">${sug.slice(0, 8).map(([A, B], i) => `<button type="button" class="btn sec chico" style="margin:0 6px 6px 0;text-align:left" data-un-sug="${i}">${e(A.nombre)} ⇄ ${e(B.nombre)}</button>`).join('')}</div></div>` : ''}
         <label class="campo"><span>Jugador que se queda</span><select name="keep">${opts(previo)}</select></label>
-        <label class="campo"><span>Jugador repetido (se elimina)</span><select name="dup">${opts('')}</select></label>
+        <label class="campo"><span>Jugador repetido (se elimina)</span><select name="dup">${opts(previoDup)}</select></label>
         <div data-un-res class="suave" style="margin-top:6px"></div>`,
       alMontar: (m, hoja) => {
         const kS = hoja.querySelector('[name=keep]'), dS = hoja.querySelector('[name=dup]'), res = hoja.querySelector('[data-un-res]');
@@ -129,6 +142,7 @@
           res.innerHTML = `Pasarán a <b>${e(A.j.nombre)}</b>: ${c.n ? e(c.partes.join(', ')) : 'sin registros'}.${A.inf !== B.inf ? ' Están en informes distintos: los registros viajan con el que se queda.' : ''}`;
         };
         kS.addEventListener('change', pinta); dS.addEventListener('change', pinta);
+        pinta();
         hoja.addEventListener('click', (ev) => { const b = ev.target.closest('[data-un-sug]'); if (!b) return; const [A, B] = sug[Number(b.dataset.unSug)]; kS.value = A.id; dS.value = B.id; pinta(); });
       },
       botones: [{ txt: 'Cancelar', cls: 'sec' }, { txt: 'Unir', cls: 'peligro', fn: (m, hoja) => {
@@ -185,12 +199,15 @@
     if (!K.puedeEditar || !K.puedeEditar()) return '';
     const n = K.nSeparar();
     return `<div class="card"><h2>Herramientas de jugadores</h2>
+      ${(() => { const pares = paraUnir(); return pares.length ? `<div class="aviso" style="margin-bottom:8px"><b>${pl(pares.length, 'posible jugador repetido', 'posibles jugadores repetidos')}</b> (mismo año de nacimiento y nombres parecidos). Revisa cada uno y únelos si son la misma persona:
+        ${pares.slice(0, 8).map(([A, B], i) => `<div class="fila sb gap wrap" style="margin-top:6px"><span><b>${e(A.nombre)}</b> ⇄ ${e(B.nombre)} <small class="suave">${e(A.categoria || '')} · ${e(String(A.nacimiento || ''))}</small></span><button type="button" class="btn sec chico" data-acc="unirPar" data-a="${e(A.id)}" data-b="${e(B.id)}">Revisar y unir</button></div>`).join('')}${pares.length > 8 ? `<p class="suave" style="margin:6px 0 0">…y ${pares.length - 8} más (están en «Unir jugadores»).</p>` : ''}</div>` : ''; })()}
       ${n ? `<div class="aviso" style="margin-bottom:8px"><b>${pl(n, 'jugador tiene', 'jugadores tienen')} el nombre y los apellidos juntos.</b> Puedes separarlos con calma, revisando cada uno.</div>` : ''}
       <p class="sub">Unir fichas repetidas y ordenar nombres y apellidos. Siempre muestran qué va a cambiar y piden confirmación.</p>
       <div class="fila gap wrap"><button type="button" class="btn sec" data-acc="unirJug">Unir jugadores</button><button type="button" class="btn sec" data-acc="separarJug">Separar nombres y apellidos${n ? ` (${n})` : ''}</button></div></div>`;
   };
   Object.assign(K.acciones, {
     unirJug() { K.formUnir(); },
+    unirPar(el) { K.formUnir(el.dataset.a, el.dataset.b); },
     unirDesdeFicha(el) { K.formUnir(el && el.dataset ? el.dataset.id : ''); },
     separarJug() { K.formSeparar(); }
   });
