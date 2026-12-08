@@ -143,6 +143,9 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.45', `<ul>
+      <li><b>Hoy:</b> «Registrar lesión» lleva su ícono de una sola tinta (blanco) en la misma fila que el texto, y «Registrar molestia» no lleva ícono.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.44', `<ul>
       <li><b>Hoy:</b> los tres botones de abajo (Nueva activación del seguro, Registrar atención y Atención varios jugadores) tienen el estilo de borde verde de siempre, y el ícono de «Registrar molestia» es de una sola tinta (blanco), sin color.</li>
     </ul>`],

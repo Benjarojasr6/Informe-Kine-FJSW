@@ -1497,3 +1497,10 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 @media (min-width: 600px) { .hoy-dos .hoy-grande { flex-direction: row; font-size: 20px; gap: 12px; } }
 .hoy-rapidos .btn { min-height: 56px; }
 .hoy-rapidos .btn.sec { font-weight: 700; }
+/* v1.9.44: «Registrar lesión» con su ícono en una sola fila; «Registrar molestia» sin ícono */
+.hoy-dos .hoy-grande { flex-direction: row; gap: 8px; font-size: 17px; white-space: nowrap; }
+.hoy-dos .hoy-grande .mini-ico { width: 26px; height: 26px; flex: none; display: inline-grid; place-items: center; }
+@media (min-width: 600px) { .hoy-dos .hoy-grande { font-size: 20px; gap: 12px; } }
+.hoy-dos .hoy-grande { font-size: 15.5px; gap: 6px; padding: 8px 4px; }
+@media (min-width: 400px) { .hoy-dos .hoy-grande { font-size: 17px; gap: 8px; } }
+@media (min-width: 600px) { .hoy-dos .hoy-grande { font-size: 20px; gap: 12px; } }
