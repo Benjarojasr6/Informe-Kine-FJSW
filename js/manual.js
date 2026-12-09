@@ -143,6 +143,11 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.51', `<ul>
+      <li><b>Categoría menor:</b> en «Agregar» jugador, bajo «Categoría a la que pertenece», está el botón «＋ Agregar un jugador de Sub 13 o Sub 14». Al tocarlo aparece la categoría menor (S13/S14) y «En qué categoría juega». Con «Quitar: no es de categoría menor» vuelves atrás. El botón aparte de la lista ya no existe.</li>
+      <li><b>Jugadores Foco · ficha del PDF:</b> la tabla muestra primero lo actual (lo que sigue abierto), luego las lesiones y después las molestias; cada grupo de la más nueva a la más antigua.</li>
+      <li><b>Todo editable:</b> en «Editar ficha» puedes cambiar cualquier fila, quitarla, agregar una en blanco o traer otra desde los registros, volver a lo automático, reescribir el resumen bajo la tabla y escribir hasta 4 evaluaciones. La ficha es de <b>una sola plana</b>: máximo 6 filas, y si algo no cabe aparece un aviso y no se guarda hasta que lo ajustes.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.50', `<ul>
       <li><b>Jugadores de plantel por categoría:</b> en Informe, la tarjeta «Jugadores de plantel» muestra una casilla por categoría (por ejemplo «Sub 16: incluir a los jugadores de plantel en el informe», con cuántos son). La ficha de cada jugador sigue pudiendo decidir por sí sola.</li>
       <li><b>Categoría menor:</b> el formulario pide «Categoría a la que pertenece» (Sub 13 o Sub 14) y «En qué categoría juega» (Sub 15, 16, 18 o 20). Ya no lleva «Jugador excepción». No sube solo al cambiar de temporada: tú lo promueves (botón «Estado» de su ficha) o lo dejas en las categorías más jóvenes.</li>

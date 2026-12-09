@@ -209,7 +209,7 @@
     let foto = rec ? rec.foto || '' : '';
     const catSug = (inf.categorias.match(/\d+/g) || []).map((n) => 'Sub ' + n);
     const catDef = rec ? rec.categoria || '' : K.categoriaNueva(inf);
-    const esMenor = !!opt.menor || !!(rec && rec.catMenor);
+    let esMenor = !!opt.menor || !!(rec && rec.catMenor);
     const viejo = !!rec && K.sinApellidos(rec), nombresVal = rec ? (rec.nombres && !viejo ? rec.nombres : rec.nombre) : '';
     K.modal({
       titulo: rec ? 'Datos del jugador' : opt.menor ? 'Nuevo jugador de categoría menor' : 'Nuevo jugador',
@@ -223,21 +223,21 @@
           <label class="campo"><span>Primer apellido</span><input type="text" name="apellido1" value="${e(rec ? rec.apellido1 || '' : '')}" autocomplete="off"></label>
           <label class="campo"><span>Segundo apellido</span><input type="text" name="apellido2" value="${e(rec ? rec.apellido2 || '' : '')}" autocomplete="off"></label>
         </div>
-        ${esMenor ? `<div class="cat-bloque cat-base" data-menor>
-          <label class="campo"><span>Categoría a la que pertenece</span><select name="catMenor">${[13, 14].map((n) => `<option value="${n}"${Number(rec ? rec.catMenor : 14) === n ? ' selected' : ''}>Sub ${n}</option>`).join('')}</select></label>
+        <div class="cat-bloque cat-base${esMenor ? '' : ' oculto'}" data-menor>
+          <label class="campo"><span>Categoría a la que pertenece</span><select name="catMenor">${[13, 14].map((n) => `<option value="${n}"${Number(rec && rec.catMenor ? rec.catMenor : 14) === n ? ' selected' : ''}>Sub ${n}</option>`).join('')}</select></label>
           <p class="ayuda-cat">Es su categoría de origen. Lleva la etiqueta <b>S13</b> / <b>S14</b>. No cambia sola al cambiar de temporada: tú decides cuándo promoverlo o si se queda en las categorías más jóvenes.</p>
         </div>
         <div class="cat-bloque cat-base">
-          <label class="campo"><span>En qué categoría juega</span>${selCat('categoria', catDef, true)}</label>
-          <p class="ayuda-cat">La categoría donde entrena o juega ahora: ahí aparece en las listas y en los informes. Puede cambiarla cuando suba por necesidades del equipo (lesiones, selecciones, etc.).</p>
-        </div>` : `<div class="cat-bloque cat-base">
-          <label class="campo"><span>Categoría a la que pertenece</span>${selCat('categoria', catDef, !rec)}</label>
-          <p class="ayuda-cat">Es su categoría base: ahí aparece en las listas, en los informes y tiene su ficha. Solo puede tener una. <i>Ejemplo: un Sub 16 que juega algunos partidos en la Sub 20 pertenece a la Sub 16.</i></p>
-          ${rec && rec.categoria ? '<p class="ayuda-cat">Para cambiarla desde una fecha (o pasarlo al otro informe) usa <b>Cambiar de categoría</b> en su ficha.</p>' : ''}
-        </div>`}
+          <label class="campo"><span data-cat-rot>${esMenor ? 'En qué categoría juega' : 'Categoría a la que pertenece'}</span>${selCat('categoria', catDef, !rec || esMenor)}</label>
+          <p class="ayuda-cat${esMenor ? ' oculto' : ''}" data-ayuda-norm>Es su categoría base: ahí aparece en las listas, en los informes y tiene su ficha. Solo puede tener una. <i>Ejemplo: un Sub 16 que juega algunos partidos en la Sub 20 pertenece a la Sub 16.</i></p>
+          ${rec && rec.categoria ? `<p class="ayuda-cat${esMenor ? ' oculto' : ''}" data-ayuda-norm>Para cambiarla desde una fecha (o pasarlo al otro informe) usa <b>Cambiar de categoría</b> en su ficha.</p>` : ''}
+          <p class="ayuda-cat${esMenor ? '' : ' oculto'}" data-ayuda-menor>La categoría donde entrena o juega ahora: ahí aparece en sus listas y en los informes. Puedes cambiarla cuando suba por necesidades del equipo (lesiones, selecciones, etc.).</p>
+          <button type="button" class="btn ghost chico${esMenor ? ' oculto' : ''}" data-menor-on style="margin-top:2px">＋ Agregar un jugador de Sub 13 o Sub 14</button>
+          <button type="button" class="btn ghost chico${esMenor ? '' : ' oculto'}" data-menor-off style="margin-top:2px">Quitar: no es de categoría menor</button>
+        </div>
         <label class="campo"><span>Año de nacimiento</span>${selAnio(rec ? rec.nacimiento || '' : '')}</label>
-        ${esMenor ? '' : `<div class="campo" data-excep><label class="check" style="padding:2px 0"><input type="checkbox" name="excepcion" ${rec && rec.excepcion ? 'checked' : ''}><span>Jugador excepción <small class="suave">(es mayor que la categoría en que juega, por su año de nacimiento)</small></span></label>
-          <div class="${rec && rec.excepcion ? '' : 'oculto'}" data-excep-nota><label class="campo" style="margin:6px 0 0"><span>Nota (opcional)</span><input type="text" name="excepcionNota" maxlength="40" placeholder="Ej. un año mayor" value="${e(rec ? rec.excepcionNota || '' : '')}" autocomplete="off"></label></div></div>`}
+        <div class="campo${esMenor ? ' oculto' : ''}" data-excep><label class="check" style="padding:2px 0"><input type="checkbox" name="excepcion" ${rec && rec.excepcion ? 'checked' : ''}><span>Jugador excepción <small class="suave">(es mayor que la categoría en que juega, por su año de nacimiento)</small></span></label>
+          <div class="${rec && rec.excepcion ? '' : 'oculto'}" data-excep-nota><label class="campo" style="margin:6px 0 0"><span>Nota (opcional)</span><input type="text" name="excepcionNota" maxlength="40" placeholder="Ej. un año mayor" value="${e(rec ? rec.excepcionNota || '' : '')}" autocomplete="off"></label></div></div>
         <label class="campo"><span>Fecha de ingreso al equipo</span><input type="date" name="ingreso" value="${e(rec && /^\d{4}-\d{2}-\d{2}$/.test(rec.ingreso || '') ? rec.ingreso : '')}"></label>
         <p class="ayuda-cat" style="margin-top:-6px">${rec ? 'Cámbiala si ingresó antes o después de lo registrado: decide desde cuándo aparece en los informes.' : 'Si la dejas vacía se usa el 01-01 del año del informe.'}</p>
         <div class="grid2">
@@ -286,7 +286,7 @@
             const par = K.buscarParecido(nombreFull, d.nacimiento, rec && rec.id);
             if (par && !hoja._parecidoOk) { hoja._parecidoOk = true; K.mostrarParecido(hoja, par); K.aviso('Se parece a otro jugador: revisa', true); return false; }
             const campos = { nombre: nombreFull, categoria: rec && rec.categoria && nPropia && rec.categoria !== propia ? rec.categoria : propia, nacimiento: d.nacimiento, posicion: d.posicion.trim(), pierna: d.pierna, foto, activo: d.contrato ? true : !!d.activo, tambien, contrato: !!d.contrato, plantelInf: d.contrato ? d.plantelInf || '' : '' };
-            if (esMenor) { campos.catMenor = Number(d.catMenor) || 14; if (rec) { delete rec.excepcion; delete rec.excepcionNota; } }
+            if (esMenor) { campos.catMenor = Number(d.catMenor) || 14; if (rec) { delete rec.excepcion; delete rec.excepcionNota; } } else if (rec) delete rec.catMenor;
             if (rec) delete rec.excepcionTipo;
             if (esMenor) { /* los de categoría menor no llevan excepción */ } else if (d.excepcion) { campos.excepcion = true; const nt = lim(d.excepcionNota); if (nt) campos.excepcionNota = nt; else if (rec) delete rec.excepcionNota; } else if (rec) { delete rec.excepcion; delete rec.excepcionNota; delete rec.excepcionTipo; }
             if (ingNuevo) campos.ingreso = ingNuevo;
@@ -314,7 +314,21 @@
         const cbPl = hoja.querySelector('[name=contrato]');
         if (cbPl) cbPl.addEventListener('change', () => { hoja.querySelector('[data-inc-normal]').classList.toggle('oculto', cbPl.checked); hoja.querySelector('[data-inc-plantel]').classList.toggle('oculto', !cbPl.checked); });
         const cbEx = hoja.querySelector('[name=excepcion]'), nEx = hoja.querySelector('[data-excep-nota]');
-        if (cbEx) cbEx.addEventListener('change', () => { nEx.classList.toggle('oculto', !cbEx.checked); if (cbEx.checked) nEx.querySelector('input').focus(); });
+        cbEx.addEventListener('change', () => { nEx.classList.toggle('oculto', !cbEx.checked); if (cbEx.checked) nEx.querySelector('input').focus(); });
+        // «Agregar un jugador de Sub 13 o Sub 14»: el mismo formulario pasa a pedir la categoría a la que pertenece (13/14) y en cuál juega.
+        const ponMenor = (v) => {
+          esMenor = v;
+          hoja.querySelector('[data-menor]').classList.toggle('oculto', !v);
+          hoja.querySelector('[data-cat-rot]').textContent = v ? 'En qué categoría juega' : 'Categoría a la que pertenece';
+          hoja.querySelectorAll('[data-ayuda-norm]').forEach((x) => x.classList.toggle('oculto', v));
+          hoja.querySelector('[data-ayuda-menor]').classList.toggle('oculto', !v);
+          hoja.querySelector('[data-menor-on]').classList.toggle('oculto', v);
+          hoja.querySelector('[data-menor-off]').classList.toggle('oculto', !v);
+          hoja.querySelector('[data-excep]').classList.toggle('oculto', v);
+          if (v) { cbEx.checked = false; nEx.classList.add('oculto'); }
+        };
+        hoja.querySelector('[data-menor-on]').addEventListener('click', () => ponMenor(true));
+        hoja.querySelector('[data-menor-off]').addEventListener('click', () => ponMenor(false));
         hoja.querySelector('[data-foto]').addEventListener('change', async (ev) => {
           const f = ev.target.files[0]; if (!f) return;
           ev.target.value = '';
@@ -469,7 +483,6 @@
     if (archivo) return `<div class="titulo-vista"><h1>Jugadores</h1></div><div style="margin-bottom:10px">${pestanas}</div>${K.archivoHTML(tabJ)}`;
     return `
       <div class="titulo-vista"><h1>Jugadores <span class="suave" style="font-family:Inter;font-size:15px;font-weight:400">${K.ui.cat ? 'Sub ' + K.ui.cat + ' · ' : ''}(${K.jugadoresCat(inf).length})</span></h1><div class="fila gap"><button class="btn sec" data-acc="pegarLista">Pegar lista</button><button class="btn" data-acc="nuevoJugador">${K.uiIco('mas', 18)} Agregar</button></div></div>
-      ${K.puedeEditar() ? '<p style="margin:-4px 0 10px"><button type="button" class="btn ghost chico" data-acc="nuevoMenor">＋ Agregar jugador de categoría menor (Sub 13 o Sub 14)</button></p>' : ''}
       <div style="margin-bottom:10px">${pestanas}</div>
       <div class="fila gap wrap" style="margin-bottom:10px"><button type="button" class="th-chip${solo ? ' on' : ''}" data-acc="soloLes" aria-pressed="${solo}">Solo lesionados activos <small>${nLes}</small></button></div>
       ${K.jugadoresCat(inf).length > 6 ? `<input type="search" placeholder="Buscar jugador…" value="${e(K.ui.filtroJ || '')}" data-acc-input="buscarJ" aria-label="Buscar jugador" style="margin-bottom:10px">` : ''}

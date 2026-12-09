@@ -29,6 +29,18 @@
     return A;
   };
   const TOPE = 80;
+  const MAXF = 6; // filas que caben en una sola plana de la ficha del jugador
+  const MAXE = 4; // evaluaciones sugeridas máximas
+  const LIM_PLANA = 728; // hasta dónde puede llegar lo último de la ficha (el pie está en 742)
+  const lineasMeta = (t) => Math.max(1, Math.ceil(String(t || '').length / 96));
+  // Posiciones de la ficha según cuántas filas, líneas de resumen y evaluaciones haya. `fin` es dónde termina la última evaluación: si pasa de LIM_PLANA no cabe en una sola plana.
+  const dis = (n, lm, k) => {
+    n = Math.max(1, n); lm = Math.max(1, lm || 1); k = k == null ? 3 : k;
+    const rh = n <= 3 ? 41 : n === 4 ? 36 : n === 5 ? 32 : 28, gap = n > 3 || k > 3 ? 6 : 12;
+    const meta = 292 + 44 + n * rh + 17, h3 = meta + lm * 20 + 34, ev = h3 + 42, fin = ev + k * (30 + gap) - gap;
+    return { rh, meta, h3, ev, gap, fin, cabe: fin <= LIM_PLANA };
+  };
+  K.focoDis = dis;
   // Año que se está viendo en Jugadores foco: el del informe (cambia solo con el año) salvo que elijas otro con el selector.
   K.focoAniosDisp = () => { const act = String(K.anioVista()), set = new Set([act]); Object.keys((K.state.foco || {}).anios || {}).forEach((y) => { const A = K.state.foco.anios[y]; if (A && ((A.les || []).length || (A.mol || []).length)) set.add(String(y)); }); return Array.from(set).sort().reverse(); };
   K.focoAnio = () => { const y = K.ui && K.ui.focoAnio; return y && K.focoAniosDisp().includes(String(y)) ? Number(y) : K.anioVista(); };
@@ -73,9 +85,9 @@
         if (!id || id.length > 40 || !A.j[id] || typeof A.j[id] !== 'object') return;
         const s = A.j[id], x = {};
         ['peso', 'm', 'a', 'p', 'i'].forEach((k) => { x[k] = num(s[k]); });
-        x.ev = Array.isArray(s.ev) ? s.ev.slice(0, 3).map((v) => str(v, 120)) : null;
-        x.foco = str(s.foco, 600); x.nota = str(s.nota, 200);
-        x.filas = Array.isArray(s.filas) ? s.filas.slice(0, 3).map((r) => ({ d: str(r && r.d, 90), b: str(r && r.b, 20), t: str(r && r.t, 30) })) : null;
+        x.ev = Array.isArray(s.ev) ? s.ev.slice(0, MAXE).map((v) => str(v, 120)) : null;
+        x.foco = str(s.foco, 600); x.nota = str(s.nota, 200); x.meta = typeof s.meta === 'string' ? str(s.meta, 260) : null;
+        x.filas = Array.isArray(s.filas) ? s.filas.slice(0, MAXF).map((r) => ({ d: str(r && r.d, 90), b: str(r && r.b, 20), t: str(r && r.t, 30) })) : null;
         o.j[id] = x;
       });
       out.anios[y] = o;
@@ -177,11 +189,11 @@
   };
   function filasAuto(d, per, ctx) {
     const rec = (c) => (d.claveL[K.diagClave(c.titulo)] || 0) > 1;
-    // v1.9.50 · Orden: lo más nuevo primero (lo que sigue en rehabilitación va arriba), luego hacia atrás en el tiempo.
+    // v1.9.50 · Orden de la tabla: primero lo actual (lo que sigue abierto), luego lesiones, luego molestias recurrentes y finalmente molestias; dentro de cada grupo, de lo más nuevo a lo más antiguo.
     const fe = (c) => String(c.inicio || c.fecha || '');
     const lesF = d.les.slice().map((c) => {
       const n = K.diasBajaCaso(c, per), ab = K.casoAbierto(c);
-      return { d: c.titulo || 'Lesión', b: ab ? 'En rehab.' : (n ? String(n) : '—'), t: rec(c) ? 'Lesión recurrente' : 'Lesión', _ab: ab ? 1 : 0, _f: fe(c) };
+      return { d: c.titulo || 'Lesión', b: ab ? 'En rehab.' : (n ? String(n) : '—'), t: rec(c) ? 'Lesión recurrente' : 'Lesión', _ab: ab ? 1 : 0, _g: 0, _f: fe(c) };
     });
     const zonasRep = {}; d.musc.forEach((c) => new Set((c.zonas || []).map(zonaBase)).forEach((z) => { (zonasRep[z] = zonasRep[z] || []).push(c); }));
     const usados = new Set(), molR = [];
@@ -189,17 +201,19 @@
       const l = zonasRep[z].filter((c) => !usados.has(c.id)); if (l.length < 2) return;
       l.forEach((c) => usados.add(c.id));
       const ult = l[l.length - 1], sin = l.reduce((s, c) => s + (K.diasSinEntrenarCaso ? K.diasSinEntrenarCaso(c, per).length : 0), 0);
-      molR.push({ d: (ult.titulo || 'Molestia muscular') + ` (×${l.length})`, b: sin ? String(sin) : '—', t: 'Molestia recurrente', _ab: 0, _f: l.reduce((m, c) => (fe(c) > m ? fe(c) : m), '') });
+      molR.push({ d: (ult.titulo || 'Molestia muscular') + ` (×${l.length})`, b: sin ? String(sin) : '—', t: 'Molestia recurrente', _ab: l.some((c) => K.casoAbierto(c)) ? 1 : 0, _g: 1, _f: l.reduce((m, c) => (fe(c) > m ? fe(c) : m), '') });
     });
     const molO = d.mol.filter((c) => !usados.has(c.id)).slice().map((c) => {
       const sin = K.diasSinEntrenarCaso ? K.diasSinEntrenarCaso(c, per).length : 0;
-      return { d: c.titulo || 'Molestia', b: sin ? String(sin) : '—', t: 'Molestia', _ab: 0, _f: fe(c) };
+      return { d: c.titulo || 'Molestia', b: sin ? String(sin) : '—', t: 'Molestia', _ab: K.casoAbierto(c) ? 1 : 0, _g: 2, _f: fe(c) };
     });
-    // Se eligen las filas que corresponden a la lista (lesiones primero, o molestias recurrentes primero) y esas filas se muestran de la más nueva a la más antigua.
-    const todas = ctx === 'mol' ? molR.concat(lesF, molO) : lesF.concat(molR, molO);
-    const filas = todas.slice(0, 3).sort((a, b) => (b._ab - a._ab) || String(b._f).localeCompare(String(a._f))), mas = Math.max(0, todas.length - 3);
+    const orden = (a, b) => (b._ab - a._ab) || (a._g - b._g) || String(b._f).localeCompare(String(a._f));
+    const todasOrd = lesF.concat(molR, molO).sort(orden);
+    // Se eligen 3 filas (si la jugadora está en la lista de molestias, primero las molestias recurrentes) y se muestran en el orden de arriba.
+    const base = ctx === 'mol' ? molR.concat(lesF, molO) : lesF.concat(molR, molO);
+    const filas = base.slice(0, 3).sort(orden), mas = Math.max(0, base.length - 3);
     if (!filas.length) filas.push({ d: 'Sin lesiones ni molestias registradas', b: '—', t: '—' });
-    return { filas, mas };
+    return { filas, mas, todas: todasOrd.map((r) => ({ d: r.d, b: r.b, t: r.t })) };
   }
   function evAuto(d) {
     const txt = K.norm(d.casos.map((c) => c.titulo + ' ' + (c.zonas || []).map((z) => K.nombreZona(z)).join(' ')).join(' | '));
@@ -254,13 +268,18 @@ ${t.cards.map((c, i) => `<div class="fo-card${i === 5 ? ' d' : ''}" style="left:
 <div style="position:absolute;left:1148px;top:330px">${svg(icono, 150, '#3aa66a', 1.6)}</div>
 <div class="fo-foot">${PIE}</div></section>`;
   }
+  // Línea de resumen bajo la tabla (se puede reescribir completa en la ficha)
+  function metaAuto(x, ds, auto) {
+    const { d, inf, per, j } = x, baja = K.bajaJugador(inf, per, j), asis = K.asistenciaKine(inf, j.id, per);
+    return [`${baja.pct}% disponibilidad`, `${d.mol.length} ${d.mol.length === 1 ? 'molestia' : 'molestias'}`, asis && asis.esp ? `${asis.pct}% asistencia kine` : '', auto.mas && !(ds.filas && ds.filas.length) ? `y ${auto.mas} registro${auto.mas === 1 ? '' : 's'} más` : '', ds.nota || ''].filter(Boolean).join(' · ');
+  }
   function pFicha(x, y, ctx) {
     const { j, d, inf, per } = x, ds = datosJ(j.id, y), nf = Number(y) + 1;
     const auto = filasAuto(d, per, ctx);
     const filas = Array.isArray(ds.filas) && ds.filas.length ? ds.filas : auto.filas;
     const ev = Array.isArray(ds.ev) && ds.ev.some((v) => v && v.trim()) ? ds.ev.filter((v) => v && v.trim()) : evAuto(d);
-    const baja = K.bajaJugador(inf, per, j), asis = K.asistenciaKine(inf, j.id, per);
-    const meta = [`${baja.pct}% disponibilidad`, `${d.mol.length} ${d.mol.length === 1 ? 'molestia' : 'molestias'}`, asis && asis.esp ? `${asis.pct}% asistencia kine` : '', auto.mas && !(ds.filas && ds.filas.length) ? `y ${auto.mas} registro${auto.mas === 1 ? '' : 's'} más` : '', ds.nota || ''].filter(Boolean).join(' · ');
+    const meta = typeof ds.meta === 'string' ? ds.meta : metaAuto(x, ds, auto);
+    const D = dis(filas.length, lineasMeta(meta), ev.length);
     const pos = [j.posicion ? String(j.posicion).toUpperCase() : '', j.pierna ? 'PIERNA DOMINANTE ' + String(j.pierna).toUpperCase() : ''].filter(Boolean).join(' · ');
     const foto = x.foto ? `<img class="jug${x.corte ? '' : ' rd'}" src="${e(x.foto)}" alt="">` : '';
     const vals = { m: ds.m, a: ds.a, p: ds.p, i: ds.i };
@@ -269,10 +288,10 @@ ${t.cards.map((c, i) => `<div class="fo-card${i === 5 ? ' d' : ''}" style="left:
     const fs = nombre.length > 34 ? 34 : nombre.length > 26 ? 40 : 46;
     return `<section class="fo-s"><div class="fo-band"><img class="logo" src="img/escudo-sw-blanco.png" alt=""><div class="t1">FÚTBOL JOVEN · SANTIAGO WANDERERS</div><h2 style="font-size:${fs}px">${e(nombre)}</h2><div class="t2">${e(catTxt(j, y, per).replace(/^(Sub \d+)/, 'Categoría $1'))}</div><div class="t3">${e(pos)}</div>${foto}</div>
 <h3 class="fo-h3" style="left:95px;top:250px">Lesiones y molestias ${e(y)}</h3>
-<table class="fo-tabla"><tr><th style="width:54%">Diagnóstico</th><th style="width:16%">Días baja</th><th>Tipo</th></tr>${filas.map((r) => `<tr><td>${e(r.d)}</td><td>${e(r.b)}</td><td>${e(r.t)}</td></tr>`).join('')}</table>
-<div class="fo-meta">${e(meta)}</div>
-<h3 class="fo-h3" style="left:95px;top:530px">Evaluaciones sugeridas</h3>
-<div class="fo-ev">${ev.map((v) => `<div>${svg('check', 18, '#0b3d2b', 2.2)}<span>${e(v)}</span></div>`).join('')}</div>
+<table class="fo-tabla" style="--rh:${D.rh}px"><tr><th style="width:54%">Diagnóstico</th><th style="width:16%">Días baja</th><th>Tipo</th></tr>${filas.map((r) => `<tr><td>${e(r.d)}</td><td>${e(r.b)}</td><td>${e(r.t)}</td></tr>`).join('')}</table>
+<div class="fo-meta" style="top:${D.meta}px">${e(meta)}</div>
+<h3 class="fo-h3" style="left:95px;top:${D.h3}px">Evaluaciones sugeridas</h3>
+<div class="fo-ev" style="top:${D.ev}px">${ev.map((v) => `<div style="margin-bottom:${D.gap}px">${svg('check', 18, '#0b3d2b', 2.2)}<span>${e(v)}</span></div>`).join('')}</div>
 <h3 class="fo-h3" style="left:878px;top:250px">Composición corporal</h3>
 <div class="fo-peso">${ds.peso != null ? 'Peso ' + fmt(ds.peso) + ' kg' : 'Peso — · sin datos cargados'}</div>
 ${TILES.map((tl, k) => { const v = vals[tl[0]]; return `<div class="fo-tl ${K.focoColor(tl[0], v)}" style="left:${878 + (k % 2) * 239}px;top:${317 + Math.floor(k / 2) * 93}px"><b>${v == null ? '—' : fmt(v)}</b><span>${tl[1]}</span></div>`; }).join('')}
@@ -399,33 +418,79 @@ ${TILES.map((tl, k) => { const v = vals[tl[0]]; return `<div class="fo-tl ${K.fo
     const ds = datosJ(id, y), auto = filasAuto(x.d, x.per, lista), eva = evAuto(x.d);
     const filas = Array.isArray(ds.filas) && ds.filas.length ? ds.filas : auto.filas;
     const ev = Array.isArray(ds.ev) && ds.ev.length ? ds.ev : eva;
+    const metaIni = typeof ds.meta === 'string' ? ds.meta : metaAuto(x, ds, auto);
+    const metaBase = metaAuto(x, Object.assign({}, ds, { nota: '' }), auto);
     const n = (k) => (ds[k] == null ? '' : fmt(ds[k]));
+    const filaH = (r) => `<div class="fo-rowtab fo-fr">${campo('', 'Diagnóstico o molestia', r.d, 1, 'maxlength="90" data-c="d"')}${campo('', 'Días baja', r.b, 1, 'maxlength="20" data-c="b"')}${campo('', 'Tipo', r.t, 1, 'maxlength="30" data-c="t"')}<button type="button" class="btn ghost chico fo-quitar" data-fx="quitar" title="Quitar esta fila" aria-label="Quitar esta fila">✕</button></div>`;
     K.modal({
       titulo: x.j.nombre,
       cuerpo: `<h3 style="margin:0 0 4px">Composición corporal</h3><p class="suave" style="margin:0 0 6px">Se escribe a mano. El color de cada cuadro sale de los rangos.</p>
         <div class="fo-grid2">${campo('fo-peso', 'Peso (kg)', n('peso'), 1, 'inputmode="decimal"')}
         ${TILES.map((t) => `<div>${campo('fo-v-' + t[0], t[1], n(t[0]), 1, 'inputmode="decimal"')}<span class="fo-chip g" id="fo-ch-${t[0]}" style="margin-top:-2px">sin dato</span></div>`).join('')}</div>
-        <h3 style="margin:14px 0 4px">Lesiones y molestias ${e(y)}</h3><p class="suave" style="margin:0 0 6px">Salen solas de los registros. Si cambias algo, esta tabla queda fija con lo que escribas.</p>
-        ${[0, 1, 2].map((i) => { const r = filas[i] || { d: '', b: '', t: '' }; return `<div class="fo-rowtab">${campo('fo-f-d-' + i, 'Diagnóstico', r.d, 1, 'maxlength="90"')}${campo('fo-f-b-' + i, 'Días baja', r.b, 1, 'maxlength="20"')}${campo('fo-f-t-' + i, 'Tipo', r.t, 1, 'maxlength="30"')}</div>`; }).join('')}
-        ${campo('fo-nota', 'Nota bajo la tabla (opcional, por ejemplo una cirugía)', ds.nota, 1, 'maxlength="200"')}
+        <h3 style="margin:14px 0 4px">Lesiones y molestias ${e(y)}</h3><p class="suave" style="margin:0 0 6px">Primero va lo que sigue abierto, luego lesiones y después molestias. Puedes cambiar cualquier fila, quitarla o agregar otras a mano (máximo ${MAXF}: la ficha es de una sola plana).</p>
+        <div id="fo-filas">${filas.slice(0, MAXF).map(filaH).join('')}</div>
+        <div class="fila-btns" style="margin:4px 0 8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn ghost chico" data-fx="nueva">＋ Agregar fila en blanco</button>
+          <button type="button" class="btn ghost chico" data-fx="reg">＋ Agregar desde los registros</button>
+          <button type="button" class="btn ghost chico" data-fx="auto">↺ Volver a lo automático</button>
+        </div>
+        <div id="fo-regs" class="oculto" style="margin-bottom:8px"></div>
+        ${campo('fo-meta', 'Resumen bajo la tabla (disponibilidad, molestias, asistencia, una cirugía…)', metaIni, 2, 'maxlength="260"')}
+        <p class="suave" style="margin:-4px 0 6px"><button type="button" class="btn ghost chico" data-fx="meta">↺ Resumen automático</button></p>
         <h3 style="margin:14px 0 4px">Evaluaciones sugeridas</h3>
-        ${[0, 1, 2].map((i) => campo('fo-e-' + i, 'Evaluación ' + (i + 1), ev[i] || '', 1, 'maxlength="120"')).join('')}
+        ${Array.from({ length: MAXE }, (_, i) => campo('fo-e-' + i, 'Evaluación ' + (i + 1) + (i >= 3 ? ' (opcional)' : ''), ev[i] || '', 1, 'maxlength="120"')).join('')}
+        <div id="fo-cabe" class="aviso-plana oculto" role="alert"></div>
         <h3 style="margin:14px 0 4px">Foco ${Number(y) + 1}</h3>
         ${campo('fo-foco', 'Qué se trabajará el próximo año con este jugador', ds.foco, 4, 'maxlength="600"')}`,
       alMontar: (api, h) => {
+        const cont = h.querySelector('#fo-filas');
+        const lee = () => Array.from(cont.querySelectorAll('.fo-fr')).map((f) => ({ d: f.querySelector('[data-c=d]').value.trim(), b: f.querySelector('[data-c=b]').value.trim(), t: f.querySelector('[data-c=t]').value.trim() })).filter((r) => r.d || r.b || r.t);
+        const evs = () => Array.from({ length: MAXE }, (_, i) => h.querySelector('#fo-e-' + i).value.trim()).filter(Boolean);
+        const pinta = (l) => { cont.innerHTML = l.map(filaH).join(''); revisa(); };
+        const revisa = () => {
+          const nf = Array.from(cont.querySelectorAll('.fo-fr')).length, D = dis(nf, lineasMeta(h.querySelector('#fo-meta').value), evs().length), box = h.querySelector('#fo-cabe');
+          let msg = '';
+          if (nf > MAXF) msg = `Hay ${nf} filas y el máximo es ${MAXF}.`;
+          else if (!D.cabe) msg = `Con ${nf} fila${nf === 1 ? '' : 's'}, ese resumen y ${evs().length} evaluaciones la ficha no cabe en una sola plana (se pasa unos ${D.fin - LIM_PLANA} px). Quita una fila o una evaluación, o acorta el resumen.`;
+          box.classList.toggle('oculto', !msg); box.textContent = msg ? '⚠ ' + msg + ' Debe quedar todo en una sola plana.' : '';
+          return !msg;
+        };
         const pintar = () => TILES.forEach((t) => { const v = num(h.querySelector('#fo-v-' + t[0]).value), c = K.focoColor(t[0], v), el = h.querySelector('#fo-ch-' + t[0]); el.className = 'fo-chip ' + (c === 'g' ? 'g' : c); el.textContent = v == null ? 'sin dato' : { v: 'en rango', a: 'a vigilar', r: 'fuera de rango' }[c]; });
-        h.addEventListener('input', pintar); pintar();
+        h.addEventListener('input', () => { pintar(); revisa(); }); pintar(); revisa();
+        h.addEventListener('click', (ev2) => {
+          const b = ev2.target.closest('[data-fx]'); if (!b || !h.contains(b)) return;
+          const fx = b.dataset.fx, l = lee();
+          if (fx === 'quitar') { b.closest('.fo-fr').remove(); revisa(); }
+          else if (fx === 'nueva') { if (cont.querySelectorAll('.fo-fr').length >= MAXF) { K.aviso(`Máximo ${MAXF} filas: la ficha es de una sola plana`, true); return; } cont.insertAdjacentHTML('beforeend', filaH({ d: '', b: '', t: '' })); revisa(); const ult = cont.querySelectorAll('.fo-fr'); ult[ult.length - 1].querySelector('input').focus(); }
+          else if (fx === 'auto') { pinta(auto.filas.map((r) => ({ d: r.d, b: r.b, t: r.t }))); }
+          else if (fx === 'meta') { h.querySelector('#fo-meta').value = metaBase; revisa(); }
+          else if (fx === 'reg') {
+            const box = h.querySelector('#fo-regs'), ya = new Set(l.map((r) => r.d)), op = (auto.todas || []).filter((r) => !ya.has(r.d));
+            if (!op.length) { K.aviso('Ya están todos los registros del año en la tabla'); return; }
+            box.classList.toggle('oculto'); if (box.classList.contains('oculto')) return;
+            box.innerHTML = op.map((r, i) => `<button type="button" class="btn sec chico" style="display:block;width:100%;text-align:left;margin-bottom:4px" data-fx="add" data-i="${i}">${e(r.d)} · ${e(r.t)} · ${e(r.b)}</button>`).join('');
+            box._op = op;
+          }
+          else if (fx === 'add') {
+            const box = h.querySelector('#fo-regs'), r = box._op[Number(b.dataset.i)];
+            if (cont.querySelectorAll('.fo-fr').length >= MAXF) { K.aviso(`Máximo ${MAXF} filas: la ficha es de una sola plana`, true); return; }
+            cont.insertAdjacentHTML('beforeend', filaH(r)); b.remove(); revisa();
+          }
+        });
       },
       botones: [
         { txt: 'Guardar', fn: (api, h) => {
-          const A = escribir(y), g = (s) => h.querySelector(s).value;
-          const o = A.j[id] = A.j[id] || {};
+          const g = (s2) => h.querySelector(s2).value;
+          const fl = Array.from(h.querySelectorAll('#fo-filas .fo-fr')).map((f) => ({ d: f.querySelector('[data-c=d]').value.trim(), b: f.querySelector('[data-c=b]').value.trim(), t: f.querySelector('[data-c=t]').value.trim() })).filter((r) => r.d || r.b || r.t);
+          const el = [0, 1, 2, 3].map((i) => g('#fo-e-' + i).trim()).filter(Boolean), mt = g('#fo-meta').trim();
+          const D = dis(fl.length, lineasMeta(mt), el.length);
+          if (fl.length > MAXF || !D.cabe) { K.aviso('No cabe en una sola plana: quita una fila o una evaluación, o acorta el resumen', true); return false; }
+          const A = escribir(y), o = A.j[id] = A.j[id] || {};
           o.peso = num(g('#fo-peso')); TILES.forEach((t) => { o[t[0]] = num(g('#fo-v-' + t[0])); });
-          const fl = [0, 1, 2].map((i) => ({ d: g('#fo-f-d-' + i).trim(), b: g('#fo-f-b-' + i).trim(), t: g('#fo-f-t-' + i).trim() })).filter((r) => r.d || r.b || r.t);
           const igual = JSON.stringify(fl) === JSON.stringify(auto.filas.map((r) => ({ d: r.d, b: r.b, t: r.t })));
           o.filas = igual ? null : fl;
-          o.nota = g('#fo-nota').trim();
-          const el = [0, 1, 2].map((i) => g('#fo-e-' + i).trim()).filter(Boolean);
+          o.nota = '';
+          o.meta = mt === metaBase ? null : mt;
           o.ev = JSON.stringify(el) === JSON.stringify(eva) ? null : el;
           o.foco = g('#fo-foco').trim();
           K.guardar(); K.render(); K.aviso('Ficha guardada');
