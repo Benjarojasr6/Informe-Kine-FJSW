@@ -706,60 +706,71 @@
   };
 
   /* ---------- Formulario del partido (un rival + las categorías que juegan) ---------- */
-  const LOGOS = K.CALENDARIO_BASE.map((p) => [p[1], p[0]]);
+  const LOGOS = K.EQUIPOS_BASE.map((p) => [p[1], p[0]]);
   // Torneos especiales ya usados (para sugerirlos al cargar otro partido del mismo torneo).
   const torneosGuardados = () => { const s = new Set(); K.state.informes.forEach((i) => (i.partidos || []).forEach((p) => { if (p.torneo) s.add(p.torneo); })); return [...s].sort((a, b) => a.localeCompare(b, 'es')); };
   K.torneosGuardados = torneosGuardados;
   const puedeCrearTorneo = () => !!K.formTorneo;
   /* ---------- Equipos rivales (Ajustes): nombre y escudo; se usan al elegir el rival de un partido ---------- */
+  // v1.9.52 · La lista = catálogo con escudo (K.EQUIPOS_BASE) + los equipos que agregaste a mano + los rivales de partidos ya registrados. Nombres distintos del mismo equipo se juntan (K.equipoClave).
   K.equipos = () => {
-    const base = K.state.equipos ? K.state.equipos : K.CALENDARIO_BASE.map((b) => ({ n: b[0], l: b[1], d: '' }));
-    const mapa = new Map();
-    base.forEach((x) => mapa.set(K.norm(x.n), { n: x.n, l: x.l || '', d: x.d || '' }));
+    const mapa = new Map(), clave = K.equipoClave;
+    K.EQUIPOS_BASE.forEach((b) => mapa.set(clave(b[0]), { n: b[0], l: b[1], d: '', base: true }));
+    (Array.isArray(K.state.equipos) ? K.state.equipos : []).forEach((x) => {
+      if (!x || !x.n) return;
+      const k = clave(x.n), b = mapa.get(k);
+      if (b) { if (x.o) { b.l = x.l || ''; b.d = x.d || ''; b.o = true; } return; } // un equipo del catálogo solo cambia de escudo si lo cambiaste tú
+      mapa.set(k, { n: x.n, l: x.l || '', d: x.d || '' });
+    });
     K.state.informes.forEach((i) => (i.partidos || []).forEach((p) => {
-      const k = K.norm(p.rival); if (!k) return;
+      const k = clave(p.rival); if (!k) return;
       const x = mapa.get(k);
       if (!x) mapa.set(k, { n: p.rival, l: p.logo || '', d: p.logoData || '', auto: true });
       else if (x.auto && !x.l && !x.d && (p.logo || p.logoData)) { x.l = p.logo || ''; x.d = p.logoData || ''; }
     }));
     return [...mapa.values()].sort((a, b) => a.n.localeCompare(b.n, 'es'));
   };
-  const equipoDe = (nombre) => { const k = K.norm(nombre); return k ? K.equipos().find((x) => K.norm(x.n) === k) : null; };
-  const eqSrc = (x) => (x.d ? x.d : x.l ? `img/rivales/${x.l}.png` : '');
-  const partidosDeEquipo = (nombre) => { const k = K.norm(nombre), r = []; K.state.informes.forEach((i) => (i.partidos || []).forEach((p) => { if (K.norm(p.rival) === k) r.push(p); })); return r; };
+  const equipoDe = (nombre) => { const k = K.equipoClave(nombre); return k ? K.equipos().find((x) => K.equipoClave(x.n) === k) : null; };
+  K.equipoDe = equipoDe;
+  const eqSrc = K.escudoSrc;
+  const partidosDeEquipo = (nombre) => { const k = K.equipoClave(nombre), r = []; K.state.informes.forEach((i) => (i.partidos || []).forEach((p) => { if (K.equipoClave(p.rival) === k) r.push(p); })); return r; };
+  // Lo que se guarda en K.state.equipos: solo los equipos propios y los escudos cambiados (el catálogo no se copia).
+  const eqRaw = () => (Array.isArray(K.state.equipos) ? K.state.equipos.filter((x) => x && x.n) : []);
   K.tarjetaEquipos = () => {
     const ls = K.equipos();
     return `<div class="card" data-equipos><h2>Equipos rivales</h2>
-      <p class="sub">Los equipos con su escudo. Al crear un partido y escribir el rival, el escudo se pone solo. Si cambias el nombre o el escudo de un equipo, también se actualiza en sus partidos ya registrados.</p>
+      <p class="sub">Todos los equipos con su escudo. Al crear un partido eliges el rival de una lista, sin escribir. Si juegas contra uno que no está, agrégalo aquí o desde el mismo partido. Si cambias el escudo (o el nombre de un equipo agregado por ti), también se actualiza en sus partidos ya registrados.</p>
       <div class="lista">${ls.map((x) => `<div class="item" data-acc="equipoEd" data-n="${e(x.n)}"><span class="mini-ico">${eqSrc(x) ? `<img src="${e(eqSrc(x))}" alt="">` : ''}</span><div class="txt"><b>${e(x.n)}</b><span>${partidosDeEquipo(x.n).length ? partidosDeEquipo(x.n).length + ' partido' + (partidosDeEquipo(x.n).length === 1 ? '' : 's') + ' registrado' + (partidosDeEquipo(x.n).length === 1 ? '' : 's') : 'Sin partidos'}${eqSrc(x) ? '' : ' · sin escudo'}</span></div></div>`).join('')}</div>
       <div class="fila gap wrap" style="margin-top:10px"><button class="btn sec" data-acc="equipoNuevo">${K.uiIco('mas', 16)} Agregar equipo</button></div></div>`;
   };
-  K.formEquipo = function (nombre) {
-    const ex = nombre ? equipoDe(nombre) : null;
+  K.formEquipo = function (nombre, opt) {
+    opt = opt || {};
+    const ex = nombre ? equipoDe(nombre) : null, bloqueado = !!(ex && ex.base); // un equipo del catálogo conserva su nombre: solo se le puede cambiar el escudo
     let dataImg = ex ? ex.d || '' : '';
     K.modal({
-      titulo: ex ? 'Equipo · ' + ex.n : 'Nuevo equipo',
-      cuerpo: `<label class="campo"><span>Nombre del equipo</span><input type="text" name="n" value="${e(ex ? ex.n : '')}" autocomplete="off"></label>
+      titulo: ex ? 'Equipo · ' + ex.n : 'Agregar equipo',
+      cuerpo: `<label class="campo"><span>Nombre del equipo</span><input type="text" name="n" value="${e(ex ? ex.n : opt.nombre || '')}" autocomplete="off"${bloqueado ? ' readonly' : ''}></label>
+        ${bloqueado ? '<p class="sub" style="margin:-4px 0 8px">Este equipo viene en la lista: el nombre no se cambia.</p>' : ''}
         <div class="grid2">
           <label class="campo"><span>Escudo</span><select name="l"><option value="">Sin escudo</option>${K.opts(LOGOS, ex ? ex.l : '')}</select></label>
-          <div class="campo"><span style="display:block;font-size:13px;font-weight:600;color:var(--suave);margin-bottom:4px">…o sube uno propio</span><label class="btn sec chico" style="cursor:pointer">${K.uiIco('subir', 16)} Elegir imagen<input type="file" accept="image/*" hidden data-eq-logo></label><span data-eq-ok class="sub">${dataImg ? ' ✓ escudo propio' : ''}</span></div>
+          <div class="campo"><span class="lbl">…o sube el escudo de este equipo</span><label class="btn sec chico" style="cursor:pointer">${K.uiIco('subir', 16)} Elegir imagen<input type="file" accept="image/*" hidden data-eq-logo></label><span data-eq-ok class="sub">${dataImg ? ' ✓ escudo propio' : ''}</span></div>
         </div>
         ${ex && partidosDeEquipo(ex.n).length ? `<p class="sub">Tiene ${partidosDeEquipo(ex.n).length} partido(s) registrado(s); los cambios también se aplican ahí.</p>` : ''}`,
       botones: [
         { txt: 'Cancelar', cls: 'sec' },
-        ...(ex && !partidosDeEquipo(ex.n).length ? [{ txt: 'Quitar', cls: 'sec', fn: () => {
-          K.state.equipos = K.equipos().filter((x) => K.norm(x.n) !== K.norm(ex.n)).map(({ n, l, d }) => ({ n, l, d }));
+        ...(ex && !ex.base && !partidosDeEquipo(ex.n).length ? [{ txt: 'Quitar', cls: 'sec', fn: () => {
+          K.state.equipos = eqRaw().filter((x) => K.equipoClave(x.n) !== K.equipoClave(ex.n));
           K.guardar(); K.render(); K.aviso('Equipo quitado');
         } }] : []),
         { txt: 'Guardar', fn: (m, hoja) => {
           const nom = hoja.querySelector('[name=n]').value.trim(), l = hoja.querySelector('[name=l]').value;
           if (!nom) { K.aviso('Escribe el nombre del equipo', true); return false; }
-          const otro = K.equipos().find((x) => K.norm(x.n) === K.norm(nom) && (!ex || K.norm(x.n) !== K.norm(ex.n)));
-          if (otro && !ex) { K.aviso('Ya existe un equipo con ese nombre', true); return false; }
-          if (otro) { // unir: «Deportes Recoleta» y «Recoleta» son el mismo equipo
+          const otro = equipoDe(nom);
+          if (otro && !ex) { K.aviso(`Ya existe «${otro.n}» en la lista: elígelo ahí en vez de agregarlo de nuevo`, true); return false; }
+          if (otro && K.equipoClave(otro.n) !== K.equipoClave(ex.n)) { // unir: dos nombres del mismo equipo
             const n = partidosDeEquipo(ex.n).length;
             K.confirmar(`Ya existe «${e(otro.n)}». ¿Unir «${e(ex.n)}» con «${e(otro.n)}»? ${n ? `Sus ${n} partido${n === 1 ? '' : 's'} pasarán a «${e(otro.n)}» con su escudo.` : ''}`, 'Unir', () => {
-              K.state.equipos = K.equipos().filter((x) => K.norm(x.n) !== K.norm(ex.n)).map(({ n: nn, l: ll, d: dd }) => ({ n: nn, l: ll, d: dd }));
+              K.state.equipos = eqRaw().filter((x) => K.equipoClave(x.n) !== K.equipoClave(ex.n));
               partidosDeEquipo(ex.n).forEach((p) => { p.rival = otro.n; p.logo = otro.l; p.logoData = otro.d; });
               K.guardar(); K.render(); K.aviso(`Equipos unidos${n ? ` · ${n} partido${n === 1 ? '' : 's'} actualizado${n === 1 ? '' : 's'}` : ''}`);
             }, false);
@@ -767,15 +778,16 @@
           }
           const d = dataImg;
           const aplicar = () => {
-            const lista = K.equipos().filter((x) => !ex || K.norm(x.n) !== K.norm(ex.n)).map(({ n, l: ll, d: dd }) => ({ n, l: ll, d: dd }));
-            lista.push({ n: nom, l: d ? '' : l, d });
+            const lista = eqRaw().filter((x) => !ex || K.equipoClave(x.n) !== K.equipoClave(ex.n));
+            lista.push(Object.assign({ n: nom, l: d ? '' : l, d }, ex && ex.base ? { o: 1 } : {}));
             K.state.equipos = lista;
             let cambiados = 0;
             if (ex) partidosDeEquipo(ex.n).forEach((p) => { p.rival = nom; p.logo = d ? '' : l; p.logoData = d; cambiados++; });
             K.guardar(); K.render(); K.aviso('Equipo guardado' + (cambiados ? ` · ${cambiados} partido${cambiados === 1 ? '' : 's'} actualizado${cambiados === 1 ? '' : 's'}` : ''));
+            if (opt.alGuardar) opt.alGuardar(equipoDe(nom));
           };
           const n = ex ? partidosDeEquipo(ex.n).length : 0;
-          const cambia = ex && (K.norm(ex.n) !== K.norm(nom) || ex.n !== nom || (ex.l || '') !== (d ? '' : l) || (ex.d || '') !== d);
+          const cambia = ex && (ex.n !== nom || (ex.l || '') !== (d ? '' : l) || (ex.d || '') !== d);
           if (n && cambia) { K.confirmar(`Se actualizarán ${n} partido${n === 1 ? '' : 's'} de «${e(ex.n)}» con el nombre y escudo nuevos. ¿Continuar?`, 'Actualizar', aplicar, false); return true; }
           aplicar(); return true;
         } }
@@ -809,7 +821,7 @@
     const fechaOk = (v) => v === '' || (/^\d{4}-\d{2}-\d{2}$/.test(v) && Number(v.slice(0, 4)) >= 1990);
     const guardarForm = (hoja, otro) => {
             const d = K.datos(hoja);
-            if (!d.rival.trim()) { K.aviso('Escribe el nombre del rival', true); return false; }
+            if (!d.rival.trim()) { K.aviso('Elige el equipo rival de la lista (si no está, usa «Agregar un equipo que no está»)', true); const eb = hoja.querySelector('[data-eq-abrir]'); if (eb) { eb.classList.add('campo-falta'); try { eb.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { /* nada */ } } return false; }
             if (!d.fecha) { K.aviso('Falta la fecha del partido', true); const fe = hoja.querySelector('[name=fecha]'); if (fe) { fe.classList.add('campo-falta'); try { fe.scrollIntoView({ block: 'center', behavior: 'smooth' }); fe.focus({ preventScroll: true }); } catch (x) { /* sin scroll */ } } return false; } // v1.9.42: la fecha es obligatoria
             if (d.fecha && !fechaOk(d.fecha)) { K.aviso('Revisa el año de la fecha', true); return false; }
             if (d.susp && (d.suspMin === '' || !(Number(d.suspMin) >= 0) || Number(d.suspMin) > 150)) { K.aviso('Anota el minuto en que se suspendió el partido (0 si no alcanzó a empezar)', true); const fs = hoja.querySelector('[name=suspMin]'); if (fs) { fs.classList.add('campo-falta'); try { fs.scrollIntoView({ block: 'center', behavior: 'smooth' }); fs.focus({ preventScroll: true }); } catch (x) { /* sin scroll */ } } return false; }
@@ -874,11 +886,7 @@
     K.modal({
       titulo: jn ? 'Partido' : 'Nuevo partido',
       cuerpo: `
-        <label class="campo"><span>Rival</span><input type="text" name="rival" value="${e(rec ? rec.rival : '')}" autocomplete="off" list="dl-equipos"><datalist id="dl-equipos">${K.equipos().map((x) => `<option value="${e(x.n)}"></option>`).join('')}</datalist></label>
-        <div class="grid2">
-          <label class="campo"><span>Escudo</span><select name="logo"><option value="">Sin escudo</option>${K.opts(LOGOS, rec ? rec.logo : '')}</select></label>
-          <div class="campo"><span style="display:block;font-size:13px;font-weight:600;color:var(--suave);margin-bottom:4px">…o sube uno propio</span><label class="btn sec chico" style="cursor:pointer">${K.uiIco('subir', 16)} Elegir imagen<input type="file" accept="image/*" hidden data-logo></label><span class="suave" data-logo-ok>${logoData ? ' ✓ cargado' : ''}</span></div>
-        </div>
+        ${K.eqCombo.html(rec ? rec.rival : '')}
         <div class="grid2" data-torneo-campos>
           <label class="campo"><span>Torneo</span><select name="torneoId"><option value="">Sin torneo · campeonato normal</option>${textoSolo ? `<option value="__texto" selected>${e(rec.torneo)} (sin ficha)</option>` : ''}${tors().map((t) => `<option value="${e(t.id)}"${!textoSolo && tor0 && tor0.id === t.id ? ' selected' : ''}>${e(t.nombre)}${K.torneos.estado(t) === 'Terminado' ? ' (terminado)' : ''}</option>`).join('')}</select></label>
           <label class="campo oculto" data-bloque-fase><span>Fase</span><select name="fase"></select></label>
@@ -951,10 +959,6 @@
         [cbE, cbS, chCb].forEach((x) => x && x.addEventListener('change', pintaAp));
         cats.forEach((c) => { const x = hoja.querySelector('[name=c' + c + ']'); if (x) x.addEventListener('change', pintaAp); });
         pintaPen(); totalTxt(); pintaAp();
-        hoja.querySelector('[data-logo]').addEventListener('change', async (ev) => {
-          const f = ev.target.files[0]; if (!f) return;
-          try { logoData = await K.fotoADataURL(f, 220, true); hoja.querySelector('[data-logo-ok]').textContent = ' ✓ cargado'; } catch (x) { K.aviso('No se pudo leer la imagen', true); }
-        });
         const selT = hoja.querySelector('[name=torneoId]'), selF = hoja.querySelector('[name=fase]'), bFase = hoja.querySelector('[data-bloque-fase]');
         const pintarFases = (faseSel) => {
           const t = K.torneos.buscar(inf, selT.value);
@@ -973,17 +977,14 @@
         // en un partido nuevo, la fecha decide si ya se jugó (hoy o antes) o está por jugar (futura)
         const fe = hoja.querySelector('[name=fecha]');
         if (!jn) fe.addEventListener('change', () => { if (!fe.value) return; hoja.querySelectorAll('input[type=checkbox][name^=j]').forEach((c) => { c.checked = fe.value <= hoyISO; }); });
-        // al elegir un equipo de la lista, el escudo se pone solo (si el partido aún no tiene uno)
-        const rv = hoja.querySelector('[name=rival]'), selL = hoja.querySelector('[name=logo]');
-        const autoEscudo = () => {
-          const x = equipoDe(rv.value); if (!x || selL.value || logoData) return;
-          if (x.d) { logoData = x.d; hoja.querySelector('[data-logo-ok]').textContent = ' ✓ escudo del equipo'; } else if (x.l) selL.value = x.l;
-        };
-        rv.addEventListener('change', autoEscudo); rv.addEventListener('blur', autoEscudo);
+        // v1.9.52 · el rival se elige de una lista con escudo; al elegirlo, el escudo viene con el equipo
+        const hLogo = hoja.querySelector('[name=logo]');
+        const combo = K.eqCombo.montar(hoja, (x) => { hLogo.value = x.d ? '' : x.l || ''; logoData = x.d || ''; hoja.querySelector('[data-eq-abrir]').classList.remove('campo-falta'); });
+        if (rec) { const x0 = equipoDe(rec.rival); combo.poner({ n: x0 ? x0.n : rec.rival, l: rec.logo || (x0 && !rec.logoData ? x0.l : ''), d: rec.logoData || '' }); hLogo.value = rec.logo || ''; } // al editar se conserva el escudo que ya tenía el partido
         hoja._otro = () => {
-          hoja.querySelector('[name=rival]').value = ''; hoja.querySelector('[name=logo]').value = ''; logoData = ''; hoja.querySelector('[data-logo-ok]').textContent = '';
+          combo.poner(null); hLogo.value = ''; logoData = '';
           hoja.querySelectorAll('input[type=text][name^=r]').forEach((i) => { i.value = ''; });
-          hoja.querySelector('.cuerpo').scrollTop = 0; setTimeout(() => hoja.querySelector('[name=rival]').focus(), 60);
+          hoja.querySelector('.cuerpo').scrollTop = 0; setTimeout(() => combo.abre(true), 60);
         };
       }
     });

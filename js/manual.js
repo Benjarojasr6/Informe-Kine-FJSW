@@ -143,6 +143,12 @@
       <li><b>Seguro en el exterior:</b> al registrar una activación del seguro puedes anotar la ciudad o país, la cobertura (seguro del club o de viaje) y la póliza. En la pestaña Viaje del torneo se ven las activaciones de los inscritos durante el torneo.</li>
       <li><b>Renombrar o eliminar:</b> si cambias el nombre del torneo se actualiza en todos sus partidos. Al eliminarlo, los partidos <b>no se borran</b>: quedan sin torneo (hay un aviso para <b>Deshacer</b>).</li>
       <li><b>Lo que ya tenías:</b> los partidos que antes tenían un torneo escrito se ordenaron solos en fichas de torneo; los informes salen igual que antes.</li></ul>`],
+    ['Novedades de la versión 1.9.52', `<ul>
+      <li><b>Equipos rivales con escudo:</b> ya vienen cargados 41 equipos (Primera, Ascenso, equipos de la zona, la Selección y Santiago Wanderers), cada uno con su escudo.</li>
+      <li><b>Nuevo partido:</b> en «Rival» tocas la lista desplegable, ves cada equipo con su escudo chico y lo eliges (también puedes buscarlo por nombre). El escudo se pone solo, ya no se escribe nada.</li>
+      <li><b>Si el equipo no está:</b> al final de la lista, «＋ Agregar un equipo que no está (con su escudo)». Escribes el nombre, eliges o subes el escudo y queda en la lista para siempre. Lo mismo en Ajustes → Equipos rivales.</li>
+      <li><b>Sin repetidos:</b> si intentas agregar un equipo que ya existe con otro nombre (por ejemplo «Recoleta» y «Deportes Recoleta»), la app avisa y te lleva a elegir el que ya está. Los equipos de la lista conservan su nombre; de ellos solo se puede cambiar el escudo.</li>
+    </ul>`],
     ['Novedades de la versión 1.9.51', `<ul>
       <li><b>Categoría menor:</b> en «Agregar» jugador, bajo «Categoría a la que pertenece», está el botón «＋ Agregar un jugador de Sub 13 o Sub 14». Al tocarlo aparece la categoría menor (S13/S14) y «En qué categoría juega». Con «Quitar: no es de categoría menor» vuelves atrás. El botón aparte de la lista ya no existe.</li>
       <li><b>Jugadores Foco · ficha del PDF:</b> la tabla muestra primero lo actual (lo que sigue abierto), luego las lesiones y después las molestias; cada grupo de la más nueva a la más antigua.</li>

@@ -1510,3 +1510,23 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .arch-anio { margin: 12px 0 2px; font-size: 14px; color: var(--verde); font-family: Caladea, serif; } .arch-anio small { color: var(--suave); font-weight: 600; }
 .arch-anio:first-child { margin-top: 6px; }
 .jtabs-fila .seg { flex: 0 1 auto; }
+
+/* v1.9.52 · lista desplegable de equipos con escudo */
+.eq-combo { margin-bottom: 11px; position: relative; }
+.eq-combo > .lbl { display: block; font-size: 12.5px; font-weight: 600; color: var(--suave); margin-bottom: 4px; }
+.eq-btn { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 6px 12px; border: 1px solid var(--linea); border-radius: 10px; background: #fff; font: inherit; font-size: 16px; color: var(--texto); cursor: pointer; text-align: left; }
+.eq-btn .mini-ico { width: 30px; height: 30px; }
+.eq-btn .mini-ico img, .eq-op .mini-ico img { object-fit: contain; }
+.eq-btn .eq-nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eq-btn .eq-nom.vacio { color: var(--suave); }
+.eq-btn .eq-fl { color: var(--suave); }
+.eq-btn.campo-falta { border-color: #c0392b; box-shadow: 0 0 0 2px rgba(192, 57, 43, .18); }
+.eq-panel { margin-top: 6px; border: 1px solid var(--linea); border-radius: 12px; background: #fff; padding: 8px; box-shadow: 0 6px 18px rgba(0, 0, 0, .10); }
+.eq-panel input[type=search] { width: 100%; box-sizing: border-box; margin-bottom: 6px; }
+.eq-lista { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; }
+.eq-op { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 15px; color: var(--texto); text-align: left; cursor: pointer; }
+.eq-op:hover, .eq-op:focus-visible { background: var(--verde-claro); }
+.eq-op.sel { background: var(--verde-claro); font-weight: 600; }
+.eq-op .mini-ico { width: 28px; height: 28px; }
+.eq-vacio { margin: 8px 4px; }
+.eq-nuevo { width: 100%; margin-top: 8px; justify-content: center; }
