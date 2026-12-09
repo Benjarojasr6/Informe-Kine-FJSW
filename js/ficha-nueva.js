@@ -5,10 +5,10 @@
   const K = window.K;
   const e = K.esc;
 
-  K.fichaFormato = () => (K.state && K.state.fichaFormato === 'nueva' ? 'nueva' : 'clasica');
+  K.fichaFormato = () => (K.state && K.state.fichaFormato === 'clasica' ? 'clasica' : 'nueva');
   K.FICHA_FORMATOS = [
-    ['clasica', 'Clásica', 'La de siempre: banda verde con el nombre y la foto redonda.'],
-    ['nueva', 'Nueva', 'El jugador grande y sin fondo a la derecha, la foto del equipo de fondo y el escudo del club arriba.']
+    ['nueva', 'Nueva', 'El jugador grande y sin fondo a la derecha, la foto del equipo de fondo y el escudo del club arriba.'],
+    ['clasica', 'Clásica', 'La de siempre: banda verde con el nombre y la foto redonda.']
   ];
   K.tarjetaFichaFormato = () => {
     const act = K.fichaFormato();
@@ -18,7 +18,7 @@
   };
   Object.assign(K.acciones, {
     fichaFormato(el) {
-      K.state.fichaFormato = el.dataset.id === 'nueva' ? 'nueva' : 'clasica';
+      K.state.fichaFormato = el.dataset.id === 'clasica' ? 'clasica' : 'nueva';
       K.guardar(); K.render(); K.aviso('Formato de ficha: ' + (K.fichaFormato() === 'nueva' ? 'Nueva' : 'Clásica'));
     }
   });

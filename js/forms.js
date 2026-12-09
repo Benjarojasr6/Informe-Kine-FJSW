@@ -22,21 +22,51 @@
     })));
     return Object.keys(m).map((k) => m[k]).sort((a, b) => b.n - a.n || a.v.localeCompare(b.v, 'es')).map((x) => x.v);
   };
+  const NOMBRES_LISTA = [['medico', 'Médicos'], ['centro', 'Centros médicos'], ['centroKine', 'Centros kinésicos']];
+  /* v1.9.54 · Aviso de nombres iguales o parecidos en las listas (médicos, centros): «D.Núñez» y «Doctor Núñez», «Clinica Alemana» y «Clínica Alemana».
+     K.listaClave(v) = palabras sin tildes, sin puntuación ni títulos (Dr., Doctor…); K.listaSimilar(a, b) = 'igual' | 'parecido' | ''. */
+  const TITULOS = ['dr', 'dra', 'doctor', 'doctora', 'sr', 'sra', 'don', 'dona'];
+  K.listaClave = (v) => String(v || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').trim()
+    .split(' ').filter((w) => w.length > 1 && !TITULOS.includes(w));
+  const dist = (a, b) => { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; };
+  K.listaSimilar = (a, b) => {
+    const A = K.listaClave(a), B = K.listaClave(b); if (!A.length || !B.length) return '';
+    const ja = A.join(' '), jb = B.join(' ');
+    if (ja === jb) return String(a).trim().toLowerCase() === String(b).trim().toLowerCase() ? 'igual' : 'igual';
+    const [c, g] = A.length <= B.length ? [A, B] : [B, A];
+    if (c.join('').length >= 4 && c.every((w) => g.includes(w))) return 'parecido';
+    const x = ja.replace(/ /g, ''), y = jb.replace(/ /g, '');
+    if (Math.min(x.length, y.length) >= 5 && dist(x, y) <= (Math.min(x.length, y.length) >= 9 ? 2 : 1)) return 'parecido';
+    return '';
+  };
+  // Pares de valores de una lista que se parecen: [{a, b, tipo}]
+  K.listaParecidos = (campo) => { const vs = K.valoresUsados(campo), out = [];
+    for (let i = 0; i < vs.length; i++) for (let j = i + 1; j < vs.length; j++) { const tipo = K.listaSimilar(vs[i], vs[j]); if (tipo) out.push({ a: vs[i], b: vs[j], tipo }); }
+    return out; };
+  K.nListasParecidos = () => (K.state && K.state.informes ? NOMBRES_LISTA.reduce((n, [c]) => n + K.listaParecidos(c).length, 0) : 0);
   K.campoLista = (name, titulo, campo, actual, extra) => {
     const lista = K.valoresUsados(campo), act = String(actual || '').trim(), esta = !act || lista.some((x) => x.toLowerCase() === act.toLowerCase());
     const lis = esta || !act ? lista : [act].concat(lista);
     const sel = act ? (lis.find((x) => x.toLowerCase() === act.toLowerCase()) || act) : '';
-    return `<div class="campo" data-lista="${name}"><label for="ls-${name}"><span>${e(titulo)}</span></label><select id="ls-${name}" name="${name}" data-lista-sel${extra ? ' ' + extra : ''}><option value="">—</option>${lis.map((x) => `<option value="${e(x)}"${x === sel ? ' selected' : ''}>${e(x)}</option>`).join('')}<option value="__otro">+ Agregar nuevo…</option></select>
-      <input type="text" name="${name}__nuevo" class="oculto" maxlength="80" placeholder="Escribe el nombre y se guardará en la lista" aria-label="${e(titulo)}: nuevo" autocomplete="off" data-lista-nuevo></div>`;
+    return `<div class="campo" data-lista="${name}" data-campo="${campo}"><label for="ls-${name}"><span>${e(titulo)}</span></label><select id="ls-${name}" name="${name}" data-lista-sel${extra ? ' ' + extra : ''}><option value="">—</option>${lis.map((x) => `<option value="${e(x)}"${x === sel ? ' selected' : ''}>${e(x)}</option>`).join('')}<option value="__otro">+ Agregar nuevo…</option></select>
+      <input type="text" name="${name}__nuevo" class="oculto" maxlength="80" placeholder="Escribe el nombre y se guardará en la lista" aria-label="${e(titulo)}: nuevo" autocomplete="off" data-lista-nuevo><div class="aviso oculto" data-lista-aviso style="margin-top:6px"></div></div>`;
   };
   K.valorLista = (d, name) => (d[name] === '__otro' ? String(d[name + '__nuevo'] || '') : String(d[name] || '')).trim().replace(/\s+/g, ' ').slice(0, 80);
+  // Mientras escribes un valor nuevo: si ya existe uno igual o parecido, avisa para que lo elijas de la lista y no se repita.
+  document.addEventListener('input', (ev) => {
+    const n = ev.target && ev.target.closest && ev.target.closest('[data-lista-nuevo]'); if (!n) return;
+    const w = n.closest('[data-lista]'), av = w.querySelector('[data-lista-aviso]'); if (!av) return;
+    const v = n.value.trim(), ex = v.length >= 3 ? K.valoresUsados(w.dataset.campo).map((x) => [x, K.listaSimilar(v, x) || (x.toLowerCase() === v.toLowerCase() ? 'igual' : '')]).filter((x) => x[1]) : [];
+    av.classList.toggle('oculto', !ex.length);
+    av.innerHTML = ex.length ? 'Ya está en la lista: ' + ex.slice(0, 3).map((x) => '<b>«' + e(x[0]) + '»</b> (' + (x[1] === 'igual' ? 'es igual' : 'se parece') + ')').join(', ') + '. Elígelo de la lista para no repetirlo.' : '';
+  });
   document.addEventListener('change', (ev) => {
     const s = ev.target && ev.target.closest && ev.target.closest('[data-lista-sel]'); if (!s) return;
     const n = s.closest('[data-lista]').querySelector('[data-lista-nuevo]'); n.classList.toggle('oculto', s.value !== '__otro'); if (s.value === '__otro') n.focus();
   });
   /* v1.9.10 · Ajustes → Listas desplegables: corregir, unir o quitar un valor de las listas aprendidas (p. ej. «D.Núñez» → «Doctor Núñez»).
      La lista sale de lo escrito en los registros, así que cambiar un valor es cambiarlo en todos los registros que lo usan. */
-  const NOMBRES_LISTA = [['medico', 'Médicos'], ['centro', 'Centros médicos'], ['centroKine', 'Centros kinésicos']];
   const normL = (v) => String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
   K.listaCuenta = (campo, v) => { let n = 0; (K.state.informes || []).forEach((inf) => (FUENTES_LISTA[campo] || []).forEach(([arr, c]) => (inf[arr] || []).forEach((x) => { if (x && normL(x[c]).toLowerCase() === normL(v).toLowerCase()) n++; }))); return n; };
   K.listaCambiar = (campo, de, a) => { // a vacío = quitar el valor de los registros (los registros se mantienen)
@@ -46,16 +76,16 @@
   };
   K.tarjetaListas = () => {
     if (!K.puedeEditar()) return '';
-    const bloque = ([campo, tit]) => { const vs = K.valoresUsados(campo);
-      return `<h3 style="margin:12px 0 4px;font-size:15px">${e(tit)} <span class="suave" style="font-weight:400">(${vs.length})</span></h3>${vs.length ? `<div class="lista lista-edit">${vs.map((v) => `<div class="item"><div class="txt"><b>${e(v)}</b><span>${K.listaCuenta(campo, v)} ${K.listaCuenta(campo, v) === 1 ? 'registro' : 'registros'}</span></div><button type="button" class="btn sec chico" data-acc="listaCambiar" data-campo="${campo}" data-v="${e(v)}">Cambiar o unir</button><button type="button" class="btn peligro chico" data-acc="listaQuitar" data-campo="${campo}" data-v="${e(v)}">Quitar</button></div>`).join('')}</div>` : '<p class="suave" style="margin:0">Aún no hay valores: se van sumando al registrar controles y exámenes.</p>'}`; };
+    const bloque = ([campo, tit]) => { const vs = K.valoresUsados(campo), par = K.listaParecidos(campo);
+      return `<h3 style="margin:12px 0 4px;font-size:15px">${e(tit)} <span class="suave" style="font-weight:400">(${vs.length})</span></h3>${par.length ? `<div class="aviso" style="margin-bottom:8px"><b>${par.length === 1 ? 'Hay 2 nombres parecidos' : 'Hay ' + par.length + ' pares de nombres parecidos'}</b> (pueden ser la misma persona o lugar):${par.map((q) => `<div class="fila sb gap wrap" style="margin-top:6px"><span>«${e(q.a)}» ⇄ «${e(q.b)}» <small class="suave">(${q.tipo === 'igual' ? 'igual salvo tildes o puntos' : 'parecidos'})</small></span><button type="button" class="btn sec chico" data-acc="listaCambiar" data-campo="${campo}" data-v="${e(q.a)}" data-sug="${e(q.b)}">Unir</button></div>`).join('')}</div>` : ''}${vs.length ? `<div class="lista lista-edit">${vs.map((v) => `<div class="item"><div class="txt"><b>${e(v)}</b><span>${K.listaCuenta(campo, v)} ${K.listaCuenta(campo, v) === 1 ? 'registro' : 'registros'}</span></div><button type="button" class="btn sec chico" data-acc="listaCambiar" data-campo="${campo}" data-v="${e(v)}">Cambiar o unir</button><button type="button" class="btn peligro chico" data-acc="listaQuitar" data-campo="${campo}" data-v="${e(v)}">Quitar</button></div>`).join('')}</div>` : '<p class="suave" style="margin:0">Aún no hay valores: se van sumando al registrar controles y exámenes.</p>'}`; };
     return `<div class="card"><h2>Listas desplegables</h2><p class="sub">Los médicos y centros que aparecen al registrar. Si escribiste uno mal (por ejemplo «D.Núñez» en vez de «Doctor Núñez»), usa <b>Cambiar o unir</b>: se corrige en todos los registros y queda un solo nombre. <b>Quitar</b> lo borra de los registros que lo usan (los registros no se eliminan).</p>${NOMBRES_LISTA.map(bloque).join('')}</div>`;
   };
-  K.formListaCambiar = (campo, de) => {
+  K.formListaCambiar = (campo, de, sug) => {
     const otros = K.valoresUsados(campo).filter((v) => v.toLowerCase() !== normL(de).toLowerCase()), n = K.listaCuenta(campo, de);
     K.modal({
       titulo: 'Cambiar o unir «' + de + '»',
       cuerpo: `<p class="suave">Se cambia en ${n} ${n === 1 ? 'registro' : 'registros'}. Escribe el nombre correcto, o elige uno que ya exista para unirlos en uno solo.</p>
-        <label class="campo"><span>Nombre correcto</span><input type="text" name="nuevo" list="dl-lista-cambio" maxlength="80" value="${e(de)}" autocomplete="off"><datalist id="dl-lista-cambio">${otros.map((v) => `<option value="${e(v)}">`).join('')}</datalist></label>`,
+        <label class="campo"><span>Nombre correcto</span><input type="text" name="nuevo" list="dl-lista-cambio" maxlength="80" value="${e(sug || de)}" autocomplete="off"><datalist id="dl-lista-cambio">${otros.map((v) => `<option value="${e(v)}">`).join('')}</datalist></label>`,
       botones: [{ txt: 'Cancelar', cls: 'sec' }, { txt: 'Cambiar', fn: (m, hoja) => {
         const a = normL(K.datos(hoja).nuevo); if (!a) { K.aviso('Escribe el nombre correcto', true); return false; }
         if (a === normL(de)) { K.aviso('Escribiste el mismo nombre', true); return false; }

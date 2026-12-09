@@ -6,13 +6,13 @@
   // t = [regular, negrita, cursiva|null] de títulos · c = [regular, negrita] de textos
   const def = (id, nombre, desc, t, c) => ({ id, nombre, desc, t, c });
   K.FUENTES = [
+    def('yahei', 'Microsoft YaHei Light', 'Sans liviana y limpia, en títulos y textos', 'yahei', 'yahei'),
     def('clasica', 'Clásica', 'Caladea y Inter (la de siempre)', null, null),
     def('editorial', 'Editorial', 'Lora y Carlito: serif cálida con textos suaves', ['Lora-Regular', 'Lora-Bold', 'Lora-Italic'], ['Carlito-Regular', 'Carlito-Bold']),
     def('elegante', 'Elegante', 'Pagella (estilo Palatino) con Inter', ['Pagella-Regular', 'Pagella-Bold', 'Pagella-Italic'], null),
     def('moderna', 'Moderna', 'Poppins en títulos con Inter en textos', ['Poppins-Regular', 'Poppins-Bold', null], null),
     def('sobria', 'Sobria', 'Inter Display en títulos y Inter en textos', ['InterDisplay-Regular', 'InterDisplay-Bold', null], null),
     def('comfortaa', 'Comfortaa', 'Redondeada y amable, en títulos y textos (se descarga la primera vez)', 'comfortaa', 'comfortaa'),
-    def('yahei', 'Microsoft YaHei Light', 'Sans liviana y limpia, en títulos y textos', 'yahei', 'yahei'),
     def('comfortaa-yahei', 'Comfortaa + YaHei Light', 'Títulos en Comfortaa y textos en Microsoft YaHei Light', 'comfortaa', 'yahei')
   ];
   // Comfortaa viene de Google Fonts: se descarga una vez y queda guardada en el equipo para usarla sin conexión.

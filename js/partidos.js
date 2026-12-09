@@ -104,15 +104,13 @@
     const porFecha = {}; js.forEach((j) => { (porFecha[j.fecha] = porFecha[j.fecha] || []).push(j); });
     const seg = K.seg('partSem', [['anio', 'Año ' + anio], ['1', '1.er semestre'], ['2', '2.º semestre']], s.sem);
     const sin = K.jornadas(inf).filter((j) => !j.fecha).length;
-    return `<div class="card"><div class="fila sb wrap gap"><h2 style="margin:0">Calendario de partidos</h2><button class="btn sec chico" data-acc="nuevoPartido">${K.uiIco('mas', 16)} Agregar partido</button></div>
+    return `<div class="card"><div class="fila sb wrap gap"><h2 style="margin:0">Calendario de partidos</h2><span class="suave" style="font-size:13px">${js.length} partido${js.length === 1 ? '' : 's'} · ${s.sem === 'anio' ? 'año ' + anio : s.sem === '1' ? '1.er semestre ' + anio : '2.º semestre ' + anio}</span></div>
       <div style="margin:8px 0 10px">${seg}</div>
       ${avisoSinCerrar(inf)}
       <div class="pcal">${meses.map((m) => mesHTML(m, anio, porFecha)).join('')}</div>
       ${(() => { const v = meses.filter((m) => !Object.keys(porFecha).some((f) => f.startsWith(`${anio}-${K.pad(m)}`))); return v.length && v.length < meses.length ? `<p class="suave pmes-sin">Meses sin partidos: ${v.map((m) => MESES[m - 1]).join(', ')}.</p>` : ''; })()}
       <div class="kc-ley" style="margin-top:8px"><span><u class="pj-u jug"></u>Jugado</span><span><u class="pj-u"></u>Por jugar</span></div>
-      <h3 class="kc-sub">${js.length} partido${js.length === 1 ? '' : 's'} (rival) · ${s.sem === 'anio' ? 'año ' + anio : s.sem === '1' ? '1.er semestre ' + anio : '2.º semestre ' + anio}</h3>
-      ${js.length ? js.map((j) => { const r = resumen(inf, j.ps); return `<div class="item pl-it" data-acc="partInforme" data-id="${j.p0.id}"><span class="mini-ico">${logo(j)}</span><div class="txt"><b>${e(j.rival)}</b><span>${e(dia(j.fecha))} ${e(fc(j.fecha))} · ${j.local ? 'Local' : 'Visita'}${j.jugado ? '' : ' · por jugar'}</span>${resChips(j)}${citFila(j)}</div>${r.n ? `<span class="chip">${r.n} atenc.</span>` : ''}<span class="btn ghost chico">Informe</span></div>`; }).join('') : '<p class="vacio-msg" style="padding:10px">No hay partidos con fecha en este período.</p>'}
-      ${sin ? `<p class="suave" style="margin:8px 0 0">${sin} partido(s) sin fecha no aparecen en el calendario: ponles fecha en la lista de abajo.</p>` : ''}</div>`;
+      <p class="suave" style="margin:8px 0 0">Toca un día con partido para abrir su informe. Todos los partidos están en la lista de abajo.${sin ? ` ${sin} partido(s) sin fecha no aparecen aquí: ponles fecha en la lista.` : ''}</p></div>`;
   };
   // Lista “Orden y fechas”: una fila por rival, con todas sus categorías.
   K.partidosListaHTML = function (inf) {
@@ -120,15 +118,14 @@
     const tk = K.norm(K.ui.partQ || '').split(' ').filter(Boolean); // buscador sin tildes (rival, torneo, fecha)
     const js = tk.length ? todos.filter((j) => { const h = K.norm([j.rival, j.torneo, j.fecha ? fc(j.fecha) : '', j.ps.map((p) => catTxt(p) + ' ' + (p.res || '')).join(' ')].join(' ')); return tk.every((t) => h.includes(t)); }) : todos;
     const puedeOrdenar = ed && !tk.length && todos.length > 1, ordenando = puedeOrdenar && !!K.ui.ordenarP;
-    return `<div class="card"><div class="fila sb wrap gap"><h2 style="margin:0">Orden y fechas (${todos.length})</h2><div class="fila gap">${puedeOrdenar ? `<button class="btn ${ordenando ? '' : 'sec '}chico" data-acc="ordenarP" aria-pressed="${ordenando}">${ordenando ? 'Listo' : 'Ordenar'}</button>` : ''}<button class="btn sec chico" data-acc="nuevoPartido">${K.uiIco('mas', 16)} Agregar</button></div></div>
-      <p class="sub">Un partido por rival: ahí eliges qué categorías juegan (por ejemplo Sub 20 y Sub 18 el mismo día). Este es el orden del calendario en el informe${inf.ordenPartidos ? ' (manual)' : ' (por fecha)'}.${ordenando ? ' Arrastra <b>⠿</b> o usa las flechas para cambiarlo.' : puedeOrdenar ? ' Toca <b>Ordenar</b> para cambiarlo.' : ''}${inf.ordenPartidos ? ' <a href="#" data-acc="ordenFecha">Volver al orden por fecha</a>' : ''}</p>
-      <p class="sub">Cambia la fecha directamente en la fila. Toca el rival para editar el resto (local/visita, resultado de cada categoría, si ya se jugó).</p>
-      ${todos.length > 5 ? `<input type="search" placeholder="Buscar rival, torneo o categoría…" value="${e(K.ui.partQ || '')}" data-acc-input="partBuscar" aria-label="Buscar partido" style="margin-bottom:10px">` : ''}
-      ${todos.length && ed ? `<p style="margin:0 0 8px"><a href="#" data-acc="vaciarPartidos">Vaciar el calendario de ${e(inf.nombre)}</a> <span class="suave">(borra todos sus partidos y las atenciones registradas en ellos)</span></p>` : ''}
-      ${js.length ? `<div class="lista pl-lista"${ordenando ? ' data-arr="partidos"' : ''}>${js.map((j) => `<div class="item" data-arr-item data-id="${e(j.jid)}">${ordenando ? `<button class="grip" data-grip aria-label="Arrastrar para cambiar el orden" title="Arrastra para cambiar el orden">${K.uiIco('arrastrar', 20)}</button>` : ''}<span class="mini-ico" data-acc="editPartido" data-id="${e(j.jid)}">${logo(j)}</span>
-        <div class="txt" data-acc="editPartido" data-id="${e(j.jid)}"><b>${e(j.rival)}</b><span>${j.local ? 'Local' : 'Visita'}${j.jugado ? '' : ' · pendiente'}</span>${j.torneo ? `<span class="tag-torneo">${e(((K.torneoDePartido && K.torneoDePartido(inf, j.p0)) || {}).txt || j.torneo)}</span>` : ''}${resChips(j)}${citFila(j)}</div>
+    const fila = (j) => { const r = resumen(inf, j.ps); return `<div class="item pl-it" data-arr-item data-id="${e(j.jid)}">${ordenando ? `<button class="grip" data-grip aria-label="Arrastrar para cambiar el orden" title="Arrastra para cambiar el orden">${K.uiIco('arrastrar', 20)}</button>` : ''}<span class="mini-ico" data-acc="partInforme" data-id="${e(j.p0.id)}">${logo(j)}</span>
+        <div class="txt" data-acc="partInforme" data-id="${e(j.p0.id)}"><b>${e(j.rival)}</b><span>${j.local ? 'Local' : 'Visita'}${j.jugado ? '' : ' · por jugar'}</span>${j.torneo ? `<span class="tag-torneo">${e(((K.torneoDePartido && K.torneoDePartido(inf, j.p0)) || {}).txt || j.torneo)}</span>` : ''}${resChips(j)}${citFila(j)}</div>
         <input type="date" class="fecha-inline" min="2000-01-01" max="2100-12-31" value="${e(j.fecha || '')}" data-acc-change="fechaP" data-id="${e(j.jid)}" aria-label="Fecha del partido contra ${e(j.rival)}">
-        ${ordenando ? `<button class="btn ghost chico" data-acc="subirP" data-id="${e(j.jid)}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="bajarP" data-id="${e(j.jid)}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button>` : ''}</div>`).join('')}</div>` : todos.length ? '<p class="vacio-msg">Ningún partido coincide con la búsqueda.</p>' : '<p class="vacio-msg">Aún no hay partidos. Toca <b>Agregar</b> para cargar el primero.</p>'}</div>`;
+        <div class="pl-acc">${r.n ? `<span class="chip">${r.n} atenc.</span>` : ''}${ed ? `<button type="button" class="btn sec chico" data-acc="editPartido" data-id="${e(j.jid)}">Editar</button>` : ''}<button type="button" class="btn chico" data-acc="partInforme" data-id="${e(j.p0.id)}">Informe</button>${ordenando ? `<button class="btn ghost chico" data-acc="subirP" data-id="${e(j.jid)}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="bajarP" data-id="${e(j.jid)}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button>` : ''}</div></div>`; };
+    return `<div class="card" data-partidos-lista><div class="fila sb wrap gap"><h2 style="margin:0">Partidos (${todos.length})</h2><div class="fila gap">${puedeOrdenar ? `<button class="btn ${ordenando ? '' : 'sec '}chico" data-acc="ordenarP" aria-pressed="${ordenando}">${ordenando ? 'Listo' : 'Ordenar'}</button>` : ''}${ed ? `<button class="btn sec chico" data-acc="nuevoPartido">${K.uiIco('mas', 16)} Agregar</button>` : ''}</div></div>
+      <p class="sub">Un partido por rival: ahí eliges qué categorías juegan (por ejemplo Sub 20 y Sub 18 el mismo día). Toca el rival o <b>Informe</b> para ver todo lo del partido; <b>Editar</b> cambia el resto (local o visita, resultados, citados, etapa) y ahí también se elimina. La fecha se cambia directo en la fila. Este es el orden del calendario en el informe${inf.ordenPartidos ? ' (manual)' : ' (por fecha)'}.${ordenando ? ' Arrastra <b>⠿</b> o usa las flechas para cambiarlo.' : puedeOrdenar ? ' Toca <b>Ordenar</b> para cambiarlo.' : ''}${inf.ordenPartidos ? ' <a href="#" data-acc="ordenFecha">Volver al orden por fecha</a>' : ''}</p>
+      ${todos.length > 5 ? `<input type="search" placeholder="Buscar rival, torneo o categoría…" value="${e(K.ui.partQ || '')}" data-acc-input="partBuscar" aria-label="Buscar partido" style="margin-bottom:10px">` : ''}
+      ${js.length ? `<div class="lista pl-lista"${ordenando ? ' data-arr="partidos"' : ''}>${js.map(fila).join('')}</div>` : todos.length ? '<p class="vacio-msg">Ningún partido coincide con la búsqueda.</p>' : '<p class="vacio-msg">Aún no hay partidos. Toca <b>Agregar</b> para cargar el primero.</p>'}</div>`;
   };
 
   /* ---------- Informe de todos los partidos (por categoría o general) ---------- */
@@ -928,7 +925,7 @@
         ${legacy.map((p) => `<div class="pj-cat"><span class="suave">Este partido no tenía categoría:</span><select name="lg${p.id}"><option value="">— elegir —</option>${cats.map((c) => `<option value="${c}">Sub ${c}</option>`).join('')}</select></div>`).join('')}
         </div>`,
       botones: [
-        jn ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('eliminar', '¿Eliminar este partido (todas sus categorías) y sus atenciones registradas? Podrás deshacerlo por unos segundos.', 'Eliminar', () => { K.conDeshacer('Partido eliminado', () => { jn.ps.slice().forEach((p) => K.quitarPartidoYAtenciones(inf, p)); K.ui.partidoId = null; }); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
+        jn ? { txt: 'Eliminar', cls: 'peligro', fn: () => { K.confirmarEscribiendo('ELIMINAR', '¿Eliminar este partido (todas sus categorías) y sus atenciones registradas? Podrás deshacerlo por unos segundos.', 'Eliminar', () => { K.conDeshacer('Partido eliminado', () => { jn.ps.slice().forEach((p) => K.quitarPartidoYAtenciones(inf, p)); K.ui.partidoId = null; }); }); return true; } } : { txt: 'Cancelar', cls: 'sec' },
         ...(!jn && opt.torneoId ? [{ txt: 'Guardar y agregar otro', cls: 'sec otro', fn: (m, hoja) => { if (guardarForm(hoja, true)) hoja._otro(); return false; } }] : []),
         {
           txt: 'Guardar',
@@ -1087,11 +1084,6 @@
     partCatCombPdf() { const js = partidosDeCat(); const jn = js.find((j) => j.jid === estado().partCat) || js[0]; if (!jn) return; K.pdf.documento(htmlPartido(jn, 'comb'), nombrePdfPartido(jn, 'comb')); },
     partGenSel(el) { estado().general = el.value; },
     partGenPdf() { const c = estado().general || 'todas', al = ALCANCES.find((a) => a[0] === c) || ALCANCES[0]; K.pdf.documento(htmlGeneral(c), `Informe Kinésico partidos ${al[1]} ${K.resolverPeriodo(K.state.periodo).completo}`); },
-    vaciarPartidos(el, ev) {
-      if (ev) ev.preventDefault();
-      const inf = K.inf(), n = K.jornadas(inf).length;
-      K.confirmarEscribiendo('vaciar', `¿Borrar los ${n} partidos de ${K.esc(inf.nombre)} y las atenciones registradas en ellos? Podrás deshacerlo por unos segundos.`, 'Vaciar calendario', () => { K.conDeshacer('Calendario vaciado', () => { inf.partidos.slice().forEach((p) => K.quitarPartidoYAtenciones(inf, p)); K.ui.partidoId = null; }); });
-    },
     nuevoPartido() { K.formPartido(); },
     editPartido(el) { const jn = jornadaPorId(el.dataset.id); if (jn) K.formPartido(jn); },
     ordenarP() { K.ui.ordenarP = !K.ui.ordenarP; K.render(); },

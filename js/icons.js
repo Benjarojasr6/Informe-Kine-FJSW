@@ -80,8 +80,8 @@
   const colorBadge = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="${tono(n)}"/>${glifo(n, 'stroke="#fff"')}</svg>`;
   const insignia = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.5" style="fill:var(--ib,#154c2b)"/>${glifo(n, 'style="stroke:var(--ig,#fff)"')}</svg>`;
 
-  K.PACKS = [['linea', 'Línea'], ['color', 'Color'], ['insignia', 'Insignia']];
-  K.packIconos = () => (K.state && K.state.packIconos) || 'linea';
+  K.PACKS = [['color', 'Color'], ['linea', 'Línea'], ['insignia', 'Insignia']];
+  K.packIconos = () => (K.state && K.state.packIconos) || 'color';
   const ORIGINALES = Object.keys(COLOR_SVG).concat(COLOR_PNG);
   const propios = (pack) => ((K.state && K.state.iconosPropios) || {})[pack] || [];
   K.iconoPropio = (id) => { const t = (K.state && K.state.iconosPropios) || {}; for (const p of Object.keys(t)) { const f = t[p].find((x) => x.id === id); if (f) return f; } return null; };

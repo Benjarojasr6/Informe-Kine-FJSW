@@ -799,17 +799,32 @@
       ${K.tarjetaJugadoresHerr ? K.tarjetaJugadoresHerr() : ''}
       ${K.tarjetaImportAsis ? K.tarjetaImportAsis() : ''}
       `],
-      ['seguro', 'Seguro y documentos', 'Derivaciones, valores del seguro, repetidos con Kine y documentos SCAT5', `
+      ['seguro', 'Seguro y documentos', 'Derivaciones, valores del seguro, repetidos con Kine, avisos de examen y documentos SCAT5', `
       ${K.tarjetaDerivSeguro ? K.tarjetaDerivSeguro() : ''}
       ${K.tarjetaValoresSeguro ? K.tarjetaValoresSeguro() : ''}
       ${K.tarjetaRepetidos ? K.tarjetaRepetidos() : ''}
+      ${K.tarjetaAvisos ? K.tarjetaAvisos() : ''}
       ${K.scat5 && K.scat5.tarjetaDocumentos ? K.scat5.tarjetaDocumentos() : ''}
       `],
-      ['controles', 'Chequeos y avisos', 'Chequeo de salud de los datos y avisos de examen', `
-      ${K.tarjetaSalud ? K.tarjetaSalud() : ''}
-      ${K.tarjetaAvisos ? K.tarjetaAvisos() : ''}
+      ['temporada', 'Nueva temporada', 'Subir de categoría, dar de baja y empezar el año nuevo', `
+      ${K.tarjetaTemporada ? K.tarjetaTemporada() : ''}
       `],
-      ['datos', 'Respaldo y nueva temporada', 'Respaldo, importar, datos de ejemplo y el cambio de año', `
+      ['acceso', 'Acceso cuerpo técnico', 'El link para que el cuerpo técnico vea el informe', `
+      ${K.tarjetaAcceso ? K.tarjetaAcceso() : ''}
+      `],
+      ['cuenta', 'Cuenta administrador', 'Tu sesión de administrador', `
+      ${K.tarjetaCuenta ? K.tarjetaCuenta() : ''}
+      `],
+      ['app', 'Instalar y versión', 'Cómo instalar la app y qué versión tienes', `
+      <div class="card ayuda"><h2>Instalar la app</h2>
+        <ol><li>Sube estos archivos a un repositorio de GitHub y activa <b>GitHub Pages</b>.</li><li>Abre la dirección en <b>Chrome</b>.</li><li>Menú ⋮ → <b>Instalar aplicación</b> (o “Agregar a pantalla de inicio”).</li></ol>
+        <p style="margin:8px 0 0">Para actualizar: reemplaza los archivos en GitHub y cambia el número de versión en <code>sw.js</code>.</p></div>
+      ${K.versionHTML ? K.versionHTML() : ''}
+      `],
+      ['salud', 'Chequeo de salud', 'Un vistazo a si tus datos están a salvo', `
+      ${K.tarjetaSalud ? K.tarjetaSalud() : ''}
+      `, 'fijo'],
+      ['datos', 'Respaldo', 'Descargar un respaldo, importar y datos de ejemplo', `
       <div class="card"><h2>Datos y respaldo</h2>
         <p class="sub">${K.rol === 'admin' ? 'La información está en la nube y se comparte con el otro kinesiólogo. Descargar un respaldo es opcional (una copia de seguridad en tu equipo).' : 'La información se guarda solo en este dispositivo.'} Respaldo más reciente: <b>${dias}</b>.</p>
         <div class="fila wrap gap"><button class="btn chico" data-acc="exportarTodo">${K.uiIco('descargar', 16)} Respaldo completo</button>
@@ -818,26 +833,31 @@
         <hr class="sep">
         <div class="fila wrap gap">${demo ? `<button class="btn peligro chico" data-acc="quitarDemo">Quitar datos de ejemplo</button>` : `<button class="btn sec chico" data-acc="cargarDemo">Cargar datos de ejemplo</button>`}</div>
         <p class="suave" style="margin-top:8px">Los datos de ejemplo sirven para ver cómo queda el informe; se pueden quitar con un toque.</p></div>
-      ${K.tarjetaTemporada ? K.tarjetaTemporada() : ''}
-      `],
-      ['acceso', 'Acceso y cuenta', 'Cuerpo técnico y sesión de administrador', `
-      ${K.tarjetaAcceso ? K.tarjetaAcceso() : ''}
-      ${K.tarjetaCuenta ? K.tarjetaCuenta() : ''}
-      `],
-      ['app', 'Instalar y versión', 'Cómo instalar la app y qué versión tienes', `
-      <div class="card ayuda"><h2>Instalar la app</h2>
-        <ol><li>Sube estos archivos a un repositorio de GitHub y activa <b>GitHub Pages</b>.</li><li>Abre la dirección en <b>Chrome</b>.</li><li>Menú ⋮ → <b>Instalar aplicación</b> (o “Agregar a pantalla de inicio”).</li></ol>
-        <p style="margin:8px 0 0">Para actualizar: reemplaza los archivos en GitHub y cambia el número de versión en <code>sw.js</code>.</p></div>
-      ${K.versionHTML ? K.versionHTML() : ''}
       `]
     ].filter((x) => x[3].replace(/<!--.*?-->/g, '').trim());
+    // Pendientes por grupo: [cantidad, texto]. Se ven como un numerito en la esquina del grupo plegado.
+    const nSeg = (f) => { let n = 0; try { (K.state.informes || []).forEach((i) => { n += f(i).length; }); } catch (x) { /* nada */ } return n; };
+    const privado = K.puedeEditar && K.puedeEditar() && K.verPrivado && K.verPrivado();
+    const pendientes = {
+      registro: [[K.nListasParecidos ? K.nListasParecidos() : 0, 'par de nombres parecidos en las listas', 'pares de nombres parecidos en las listas']],
+      jugadores: [[K.nPosiblesRepetidos ? K.nPosiblesRepetidos() : 0, 'posible jugador repetido', 'posibles jugadores repetidos'], [K.nSeparar ? K.nSeparar() : 0, 'jugador con nombre y apellidos juntos', 'jugadores con nombre y apellidos juntos']],
+      seguro: privado ? [[K.repetidosSeguroKine ? nSeg(K.repetidosSeguroKine) : 0, 'repetido entre Kine y el seguro', 'repetidos entre Kine y el seguro'], [K.derivFaltantes ? nSeg(K.derivFaltantes) : 0, 'derivación por agregar', 'derivaciones por agregar']] : [],
+      temporada: [[K.temporadaPendiente && K.temporadaPendiente() ? 1 : 0, 'temporada por iniciar', 'temporada por iniciar']]
+    };
+    const pend = (id) => (pendientes[id] || []).filter((x) => x[0] > 0).map((x) => [x[0], x[0] === 1 ? x[1] : x[2]]);
+    const insignia = (id) => { const l = pend(id); if (!l.length) return ''; const tot = l.reduce((s, x) => s + x[0], 0);
+      return `<span class="aj-n" title="${e(l.map((x) => x[0] + ' ' + x[1]).join(' · '))}" aria-label="${tot} pendientes">${tot}</span>`; };
+    const detPend = (id) => { const l = pend(id); return l.length ? `<span class="aj-p">Pendiente: ${l.map((x) => x[0] + ' ' + x[1]).join(' · ')}</span>` : ''; };
+    const plegables = grupos.filter((x) => x[4] !== 'fijo');
     return `
       <div class="titulo-vista"><h1>Ajustes</h1></div>
       ${K.tarjetaPendientes ? K.tarjetaPendientes() : ''}
       <div class="aj-indice">
-        <button type="button" class="aj-chip aj-todo" data-acc="ajTodo">${grupos.every((x) => abiertos[x[0]]) ? 'Cerrar todo' : 'Abrir todo'}</button>
+        <button type="button" class="aj-chip aj-todo" data-acc="ajTodo">${plegables.every((x) => abiertos[x[0]]) ? 'Cerrar todo' : 'Abrir todo'}</button>
       </div>
-      ${grupos.map((x) => `<details class="aj-grupo" data-ajg="${x[0]}"${abiertos[x[0]] ? ' open' : ''}><summary><span class="aj-t">${x[1]}</span><span class="aj-d">${x[2]}</span></summary><div class="aj-cuerpo">${x[3]}</div></details>`).join('')}`;
+      ${grupos.map((x) => x[4] === 'fijo'
+        ? `<section class="aj-grupo aj-fijo" data-ajf="${x[0]}"><div class="aj-cab"><span class="aj-t">${x[1]}</span><span class="aj-d">${x[2]}</span></div><div class="aj-cuerpo">${x[3]}</div></section>`
+        : `<details class="aj-grupo" data-ajg="${x[0]}"${abiertos[x[0]] ? ' open' : ''}><summary><span class="aj-t">${x[1]}</span><span class="aj-d">${x[2]}</span>${detPend(x[0])}${insignia(x[0])}</summary><div class="aj-cuerpo">${x[3]}</div></details>`).join('')}`;
   }
   // v1.9.53 · Ajustes en grupos plegables: se recuerda qué grupos están abiertos al volver a dibujar la pantalla
   document.addEventListener('toggle', (ev) => {
@@ -847,7 +867,7 @@
   Object.assign(K.acciones, {
     ajIr(el) { const d = document.querySelector(`details[data-ajg="${el.dataset.id}"]`); if (!d) return; d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
     ajTodo() { const ds = [...document.querySelectorAll('details[data-ajg]')], abrir = !ds.every((x) => x.open); ds.forEach((x) => { x.open = abrir; }); },
-    listaCambiar(el) { K.formListaCambiar(el.dataset.campo, el.dataset.v); }, listaQuitar(el) { K.formListaQuitar(el.dataset.campo, el.dataset.v); },
+    listaCambiar(el) { K.formListaCambiar(el.dataset.campo, el.dataset.v, el.dataset.sug); }, listaQuitar(el) { K.formListaQuitar(el.dataset.campo, el.dataset.v); },
     nuevoInd() { K.formIndicador(); }, editInd(el) { K.formIndicador(K.inf().indicadores.find((i) => i.id === el.dataset.id)); },
     ojoInd(el, ev) { ev.stopPropagation(); const i = K.inf().indicadores.find((x) => x.id === el.dataset.id); i.visible = i.visible === false; guardar(); },
     subirI(el, ev) { ev.stopPropagation(); mover(K.inf().indicadores, el.dataset.id, -1); guardar(); },

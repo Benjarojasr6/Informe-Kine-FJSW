@@ -49,7 +49,7 @@
       <li><b>Agregar partido:</b> cada rival es un partido y ahí eliges qué categorías juegan (normalmente Sub 20 y Sub 18, o Sub 16 y Sub 15). Pide rival, local o visita, fecha y categorías.</li>
       <li><b>Equipos rivales:</b> en “Rival” eliges de una lista desplegable con el escudo al lado (41 equipos ya cargados, también se busca por nombre). Si el equipo no está, al final de la lista: “＋ Agregar un equipo que no está (con su escudo)”; queda para siempre. La app avisa si ya existe con otro nombre (por ejemplo Recoleta y Deportes Recoleta). También se administran en Ajustes → Equipos rivales.</li>
       <li><b>Duración y etapa:</b> duración de cada tiempo con sus minutos agregados (45 y 45 por defecto; el total se calcula solo). Un bloque plegable permite <b>tiempo extra</b>, <b>suspensión</b> (minuto) y <b>penales</b>. En campeonato puedes marcar la etapa: Playoff (octavos, cuartos, semifinal, final, tercer lugar u otra); sus atenciones quedan con período “Playoff”.</li>
-      <li><b>Calendario y orden:</b> el año o cada semestre con los días de partido marcados. Arrastra ⠿ para cambiar el orden en el informe. Un partido con fecha pasada y sin cerrar se avisa arriba y en Hoy.</li>
+      <li><b>Calendario y lista:</b> arriba, el calendario del año o de cada semestre con los días de partido marcados (tocar un día abre el informe). Debajo, <b>una sola lista</b> con cada partido una vez: escudo, rival, fecha (se cambia ahí mismo), categorías con su resultado, citados, atenciones y los botones <b>Informe</b> y <b>Editar</b>. Con <b>Ordenar</b> arrastras ⠿ para cambiar el orden en el informe. Para eliminar un partido: Editar → Eliminar (pide escribir ELIMINAR y se puede deshacer unos segundos). Un partido con fecha pasada y sin cerrar se avisa arriba y en Hoy.</li>
       <li><b>Citados:</b> en cada categoría eliges primero a los citados (buscador, Marcar todos, Quitar lesionados, Copiar del partido anterior). Con citados, los minutos y el selector de atenciones se centran en ellos; “Agregar jugador que no estaba citado” suma a quien jugó sin estarlo.</li>
       <li><b>Atenciones del partido:</b> jugador, cuándo (pre, 1.er tiempo con minuto, entretiempo, 2.º tiempo con minuto, post), tipo, mecanismo, zona, intervención y si se retiró. El minuto es del tiempo (el 83' se anota como 38 del 2.º tiempo). Cada atención cuenta también para el jugador. Una atención tipo molestia queda además como molestia del jugador.</li>
       <li><b>Evaluación en cancha rápida:</b> botón grande; jugador, minuto y “Siguió jugando” o “Se retiró”, en 4 toques.</li>
@@ -82,7 +82,7 @@
     ['Indicadores y tratamientos', `<ul>
       <li><b>Indicadores del resumen</b> (Ajustes): elige cuáles aparecen en “Resumen final”, su orden y si se ocultan. “Nuevo” crea indicadores propios.</li>
       <li><b>Tratamientos</b> (Ajustes): son los que aparecen al registrar una atención. Puedes crear nuevos, cambiar nombre e ícono y decidir si cuentan como intervención.</li>
-      <li><b>Íconos y estilo:</b> Línea, Color o Insignia, en toda la app y el informe. Puedes subir tus propios íconos (PNG, JPG o SVG).</li></ul>`],
+      <li><b>Íconos y estilo:</b> Color (el predeterminado), Línea o Insignia, en toda la app y el informe. Puedes subir tus propios íconos (PNG, JPG o SVG).</li></ul>`],
 
     ['Cambio de año, categorías y archivo', `<ul>
       <li><b>Iniciar temporada</b> (una vez al año; aviso en el Inicio o Ajustes → Nueva temporada): 1) se descarga un respaldo, 2) por cada jugador eliges Sube a Sub X, Se queda o Sale (Liberado, Cedido, Promovido al plantel o Retirado); ya viene preparado (15→16→18→20; los Sub 20 que cumplen 20 se sugieren como Sale) y hay atajos “Todos suben / se quedan / salen”, 3) confirmas el resumen y se aplica todo de una vez. Después te ofrece cargar jugadores nuevos. No se puede iniciar dos veces.</li>
@@ -111,13 +111,13 @@
       <li><b>Informe PDF del torneo:</b> botón en la ficha del torneo y en Informe → Descargar PDF. La tabla comparativa entre torneos aparece cuando hay 2 o más con partidos.</li>
       <li>Renombrar un torneo actualiza sus partidos; al eliminarlo, los partidos quedan sin torneo (con Deshacer).</li></ul>`],
 
-    ['Ajustes', `<p>Está ordenado en grupos plegables que recuerdan si los dejaste abiertos; “Abrir todo / Cerrar todo” los maneja de una vez.</p><ul>
-      <li><b>Este informe y su aspecto:</b> datos del informe, indicadores, tipografía, formato de ficha, íconos y campos adicionales.</li>
-      <li><b>Listas para registrar:</b> tratamientos, listas desplegables y equipos rivales.</li>
-      <li><b>Jugadores y asistencia:</b> herramientas de jugadores (unir, separar nombres) e importar asistencia.</li>
-      <li><b>Seguro y documentos:</b> derivaciones, valores, repetidos y documentos SCAT5.</li>
-      <li><b>Chequeos y avisos:</b> chequeo de salud de los datos y avisos de respaldo.</li>
-      <li><b>Respaldo y nueva temporada, Acceso y cuenta, Instalar y versión.</b></li></ul>`],
+    ['Ajustes', `<p>Está ordenado en grupos plegables; la app recuerda cuáles dejaste abiertos y “Abrir todo / Cerrar todo” los maneja de una vez. Si un grupo tiene algo pendiente, lleva un numerito rojo en la esquina y, bajo el título, qué es (por ejemplo “1 repetido entre Kine y el seguro”).</p><ul>
+      <li><b>Este informe y su aspecto:</b> datos del informe, indicadores, tipografía (viene Microsoft YaHei Light), formato de ficha (viene Nueva), estilo de íconos (viene Color) y campos adicionales.</li>
+      <li><b>Listas para registrar:</b> tratamientos, listas desplegables (médicos y centros) y equipos rivales. En las listas, la app avisa cuando dos nombres son iguales o parecidos («D.Núñez» y «Doctor Núñez») y ofrece unirlos; también avisa mientras escribes un nombre nuevo que ya existe.</li>
+      <li><b>Jugadores y asistencia:</b> unir jugadores repetidos, separar nombres y apellidos e importar asistencia.</li>
+      <li><b>Seguro y documentos:</b> derivaciones, valores del seguro, repetidos entre Kine y el seguro, avisos de examen y SCAT5 oficial.</li>
+      <li><b>Nueva temporada</b>, <b>Acceso cuerpo técnico</b> (el link de invitación), <b>Cuenta administrador</b> (cerrar sesión borra la copia de este dispositivo; los datos siguen en la nube) e <b>Instalar y versión</b>.</li>
+      <li><b>Chequeo de salud:</b> siempre abierto, casi al final. <b>Respaldo</b> (descargar, importar y datos de ejemplo) va al final de todo.</li></ul>`],
 
     ['Trabajo en línea y cuerpo técnico', `<ul>
       <li><b>Administradores:</b> ambos kinesiólogos entran con la misma cuenta, incluso al mismo tiempo. Arriba ves “Sincronizado”, “Guardando…” o “Sin conexión”. Sin internet puedes seguir registrando; se sube al volver la conexión.</li>
