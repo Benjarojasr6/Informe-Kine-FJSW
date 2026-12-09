@@ -186,8 +186,10 @@
   }
   function tabResumen(inf, t) {
     const k = kpis(inf, t), prox = jornadasDe(inf, t).filter((j) => !j.jugado && j.fecha && j.fecha >= K.hoy()).sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
+    const llave = K.llaveHTML ? K.llaveHTML(inf, t.id) : '';
     return `<div class="bd-kpis">${kpi(k.partidos, 'partidos')}${kpi(k.jugados, 'jugados')}${kpi(k.pendientes, 'por jugar')}${kpi(k.conRes ? `${k.g}-${k.e}-${k.p}` : '—', 'ganados-empates-perdidos')}${kpi(k.atenciones, 'atenciones')}${kpi(k.lesiones, 'lesiones')}${kpi(k.molestias, 'molestias')}${kpi(k.inscritos, 'jugadores inscritos')}</div>
       <p class="suave" style="margin:-2px 2px 10px;font-size:12.5px">Atenciones y lesiones: las marcadas con este torneo, las de sus partidos y las de sus inscritos dentro de las fechas del torneo. El marcador se lee Wanderers – rival.</p>
+      ${llave}
       <div class="card"><div class="fila sb wrap gap"><h2 style="margin:0">Datos del torneo</h2><button class="btn sec chico" data-acc="torneoEditar" data-id="${e(t.id)}">${K.uiIco('editar', 16)} Editar</button></div>
         <dl class="seg-datos tn-datos"><div><dt>Tipo</dt><dd>${e(t.tipo)}</dd></div><div><dt>Estado</dt><dd>${estadoChip(t)}</dd></div><div><dt>Fechas</dt><dd>${e(fechasTxt(t))}</dd></div><div><dt>Sede y país</dt><dd>${e(dondeTxt(t) || '—')}</dd></div>
           <div><dt>Categorías</dt><dd>${e(catsTxt(t, inf))}</dd></div><div><dt>Se juega fuera de la ciudad base</dt><dd>${t.viaje ? 'Sí (viaje)' : 'No'}</dd></div></dl>

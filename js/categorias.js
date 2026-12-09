@@ -109,6 +109,34 @@
     out.forEach((j) => { if (j.ps.length > 1) j.ps = j.ps.filter((p) => !K.partidoHuerfano(p)); j.ps.sort(porCatDesc); const p0 = j.ps[0]; Object.assign(j, { p0, rival: p0.rival, torneo: p0.torneo || '', logo: p0.logo, logoData: p0.logoData, local: p0.local, fecha: p0.fecha || '', jugado: j.ps.some((p) => p.jugado) }); });
     return out;
   };
+  /* v1.9.56 · Un partido combinado vive en el informe donde se creó (p. ej. Sub 18-20), pero también debe verse en la pestaña de cada categoría
+     que tenga al menos un jugador citado (o que jugó o fue atendido). Sin ningún jugador anotado todavía, vale la lista de categorías del partido. */
+  K.partidoCombinadoTocaA = (p, cats) => {
+    if (!p || !Array.isArray(p.cats) || p.cats.length < 2 || !cats || !cats.length) return false;
+    const ids = new Set((Array.isArray(p.citados) ? p.citados : []).concat(Object.keys(p.minutos || {}).filter((id) => Number(p.minutos[id]) > 0), (p.incidencias || []).map((i) => i && i.jugadorId).filter(Boolean)));
+    if (!ids.size) return K.catsPartido(p).some((c) => cats.includes(c));
+    for (const id of ids) { const g = K.jugadorGlobal(id); if (!g) continue; const n = p.fecha && K.tieneHistorial && K.tieneHistorial(g.j) ? K.catEn(g.j, p.fecha) : K.catNum(g.j); if (n != null && cats.includes(Number(n))) return true; }
+    return false;
+  };
+  // Partidos combinados de OTROS informes que tocan a este: [{ p, de }] (de = informe donde se creó).
+  K.partidosAjenos = (inf) => {
+    const g = K.grupoDeInforme && K.grupoDeInforme(inf), cats = g ? g.cats : null, out = [];
+    if (!cats) return out;
+    (K.state.informes || []).forEach((o) => { if (o === inf || o.id === inf.id) return; (o.partidos || []).forEach((p) => { if (!(inf.partidos || []).includes(p) && K.partidoCombinadoTocaA(p, cats)) out.push({ p, de: o }); }); });
+    return out;
+  };
+  // Lo mismo que K.jornadas, más los combinados de otros informes (j.ajeno = true, j.de = informe de origen). Solo para mostrar: nunca para guardar el orden.
+  K.jornadasVista = (inf) => {
+    const own = K.jornadas(inf), aj = K.partidosAjenos(inf).map(({ p, de }) => {
+      const g = K.grupoDeInforme(de);
+      return { jid: p.jid || p.id, ps: [p], p0: p, rival: p.rival, torneo: p.torneo || '', logo: p.logo, logoData: p.logoData, local: p.local, fecha: p.fecha || '', jugado: !!p.jugado, ajeno: true, de, deNombre: g ? g.nombre : de.nombre };
+    });
+    if (!aj.length) return own;
+    const todo = own.concat(aj);
+    return inf.ordenPartidos ? todo : todo.map((j, i) => [j, i]).sort((a, b) => (a[0].fecha && b[0].fecha ? a[0].fecha.localeCompare(b[0].fecha) || a[1] - b[1] : a[0].fecha ? -1 : b[0].fecha ? 1 : a[1] - b[1])).map((x) => x[0]);
+  };
+  // Un partido por su id, en el informe actual o, si no está, en cualquier otro (los combinados creados en otra categoría).
+  K.partidoPorId = (id) => { const a = K.inf().partidos.find((x) => x.id === id); if (a) return a; for (const i of K.state.informes) { const p = (i.partidos || []).find((x) => x.id === id); if (p) return p; } return null; };
   // v1.9.0: un partido «combinado» (p.cats) juega con varias categorías y tiene un solo marcador, citados y minutos. Sin categoría ni lista = partido sin categoría.
   K.catsPartido = (p) => (p && Array.isArray(p.cats) && p.cats.length ? p.cats.map(Number).filter(Boolean).sort((a, b) => b - a) : p && p.cat ? [Number(p.cat)] : []);
   // Texto de la categoría: «Sub 18», «Sub 16-18-20» (combinado) o vacío (sin categoría: no se muestra como si fuera una categoría).

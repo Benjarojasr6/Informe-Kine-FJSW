@@ -146,6 +146,36 @@
   // «Playoff · Cuartos de final» (solo en partidos de campeonato sin torneo con ficha).
   K.ETAPAS = ['Octavos de final', 'Cuartos de final', 'Semifinal', 'Final', 'Tercer lugar', 'Otra ronda'];
   K.etapaTxt = (p) => (p && p.etapa ? 'Playoff · ' + p.etapa : '');
+  // v1.9.56 · Ronda de eliminación de un partido (de campeonato: p.etapa; de torneo: nombre de su fase). 0 = no es de eliminación.
+  K.etapaRank = (n) => { const s = String(n || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (/tercer/.test(s)) return 4; if (/semi/.test(s)) return 3; if (/octav/.test(s)) return 1; if (/cuart/.test(s)) return 2; if (/final/.test(s)) return 5; if (/otra ronda/.test(s)) return 6; return 0; };
+  K.etapaCorta = (n) => { const r = K.etapaRank(n); return r === 1 ? 'Octavos' : r === 2 ? 'Cuartos' : r === 3 ? 'Semifinal' : r === 4 ? '3.er lugar' : r === 5 ? 'Final' : r === 6 ? 'Otra ronda' : ''; };
+  // Cómo le fue a Wanderers: 'V' (ganó), 'D' (perdió), 'E' (empató, sin penales) o '' (sin resultado). El marcador se lee «Wanderers – rival»; si hay penales, deciden.
+  K.resultadoWand = (p) => {
+    if (!p) return '';
+    const pen = /^(\d+)\s*[-–:]\s*(\d+)$/.exec(String(p.pen || '').trim());
+    const m = /^(\d+)\s*[-–:]\s*(\d+)/.exec(String(p.res || '').trim());
+    if (!m) return '';
+    const a = Number(m[1]), b = Number(m[2]);
+    if (a !== b) return a > b ? 'V' : 'D';
+    if (pen && Number(pen[1]) !== Number(pen[2])) return Number(pen[1]) > Number(pen[2]) ? 'V' : 'D';
+    const tx = String(p.res || '').toLowerCase(), riv = String(p.rival || '').toLowerCase().split(' ')[0];
+    if (/victoria|gan[oó]/.test(tx)) return riv && tx.includes(riv) ? 'D' : 'V'; // textos antiguos tipo «2-2 (Victoria Coquimbo penales)»
+    return 'E';
+  };
+  // «Camino» de Wanderers en las rondas de eliminación: por torneo (o campeonato) y categoría, en orden de ronda. Solo partidos con ronda.
+  K.llavePlayoff = (inf) => {
+    const g = {}, anio = K.anioVista ? Number(K.anioVista()) : 0, marc = ((inf.playoff || {})[anio] || []).map(Number).filter(Boolean); // «clasificamos a playoff» se marca por año
+    (inf.partidos || []).forEach((p) => {
+      const td = K.torneoDePartido && K.torneoDePartido(inf, p), nombre = td ? td.fase || '' : p.etapa || '', rk = K.etapaRank(nombre); if (!rk) return; if (!td && anio) { const pa = p.fecha ? Number(String(p.fecha).slice(0, 4)) : Number(p.anio) || 0; if (pa && pa !== anio) return; } // el playoff del campeonato es de un año
+      const clave = (td ? td.t.id : 'camp') + '|' + (p.cat || ''), o = g[clave] = g[clave] || { titulo: td ? td.t.nombre : 'Playoff del campeonato', torneoId: td ? td.t.id : '', cat: p.cat || '', pasos: [] };
+      o.pasos.push({ p, rk, ronda: nombre, res: K.resultadoWand(p) });
+    });
+    marc.forEach((c) => { const k = 'camp|' + c; if (!g[k]) g[k] = { titulo: 'Playoff del campeonato', torneoId: '', cat: c, pasos: [], vacio: true }; });
+    return Object.keys(g).map((k) => { const o = g[k]; if (o.vacio) { o.estado = 'Clasificó · aún sin partidos de playoff'; return o; } o.pasos.sort((a, b) => a.rk - b.rk || (a.p.fecha || '').localeCompare(b.p.fecha || '')); const u = o.pasos[o.pasos.length - 1];
+      o.estado = !u.res ? 'Sigue en juego' : u.rk === 5 ? (u.res === 'V' ? 'Campeón' : u.res === 'D' ? 'Subcampeón' : 'Final') : u.rk === 4 ? (u.res === 'V' ? 'Tercer lugar' : 'Cuarto lugar') : u.res === 'D' ? 'Eliminado en ' + K.etapaCorta(u.ronda).toLowerCase() : u.res === 'V' ? 'Avanza a la siguiente ronda' : 'Empate: falta definir';
+      return o; }).sort((a, b) => (a.torneoId ? 1 : 0) - (b.torneoId ? 1 : 0) || (a.titulo || '').localeCompare(b.titulo || '') || String(b.cat).localeCompare(String(a.cat)));
+  };
   // Resultado listo para mostrar: «2-2 · penales 4-3 (ganó Wanderers)». Sin penales es el texto del resultado tal cual.
   K.resTxt = (p) => {
     if (!p) return '';

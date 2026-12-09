@@ -52,7 +52,7 @@
     const logo = j.logoData ? `<img src="${e(j.logoData)}" alt="">` : j.logo ? `<img src="img/rivales/${e(j.logo)}.png" alt="">` : `<span class="sin-logo">${e((j.rival || '?').slice(0, 1))}</span>`;
     const fecha = j.fecha ? K.fechaCorta(j.fecha).slice(0, 5) : '';
     const res = j.ps.filter((p) => K.resTxt(p) || j.ps.length > 1).map((p) => `<small>${K.etiquetaCatPartido(p) ? K.etiquetaCatPartido(p) + ' · ' : ''}${e(K.resTxt(p) || '—')}</small>`).join('');
-    return `<div class="partido${j.jugado ? '' : ' pendiente'}">${logo}<div class="p-txt"><b>${e(j.rival)}</b><span>${j.local ? 'LOCAL' : 'VISITA'}${fecha ? ' · ' + fecha : ''}</span>${res}</div></div>`;
+    return `<div class="partido${j.jugado ? '' : ' pendiente'}">${logo}<div class="p-txt"><b>${e(j.rival)}</b><span>${j.local ? 'LOCAL' : 'VISITA'}${fecha ? ' · ' + fecha : ''}${K.etapaCorta(j.p0.etapa) ? ' · ' + e(K.etapaCorta(j.p0.etapa)) : ''}</span>${res}</div></div>`;
   }
   function filaStaff(s) {
     const nombres = s.personas.length
@@ -61,7 +61,7 @@
     return `<div class="staff-fila"><div class="staff-cargo">${e(s.cargo)}</div><div class="staff-nombres">${nombres}</div></div>`;
   }
   function calendarioPaginas(inf, per) {
-    const enPer = K.jornadas(inf).filter((j) => K.partidoEnPeriodo(j.p0, per, inf));
+    const enPer = (K.jornadasVista || K.jornadas)(inf).filter((j) => K.partidoEnPeriodo(j.p0, per, inf));
     const partidos = enPer.slice().sort((a, b) => (a.fecha || '9999').localeCompare(b.fecha || '9999') || 0);
     // Orden manual (flechas o arrastrar en Partidos) o por fecha; sin fechas se respeta el orden original.
     const lista = inf.ordenPartidos ? enPer : partidos.some((j) => j.fecha) ? partidos : enPer;
@@ -567,7 +567,7 @@
       const sum = (f) => res.reduce((a, x) => a + f(x.r), 0);
       const mom = K.MOMENTOS_PARTIDO.map(([k, tt], i) => [tt, res.reduce((a, x) => a + x.r.lista.filter((q) => q.momento === k).length, 0), ['#8a9a90', '#2f7a4a', '#c98f00', '#3b5bb5', '#7b4fb8'][i]]);
       const cl = K.CLASES_ATENCION.map(([k, tt]) => [tt, res.reduce((a, x) => a + x.r.lista.filter((q) => q.clase === k).length, 0)]);
-      const tabla = (arr) => `<table class="kn-t"><thead><tr><th>Partido</th><th>Fecha</th><th>Atenciones</th><th>Jugadores</th><th>En cancha</th><th>Se retiraron</th></tr></thead><tbody>${arr.map(({ p, r }) => `<tr><td><b>${e(p.rival)}</b><small>${p.torneo ? e(p.torneo) + ' · ' : ''}${p.cat ? 'Sub ' + p.cat + ' · ' : ''}${p.local ? 'Local' : 'Visita'}${p.res ? ' · ' + e(p.res) : ''}</small></td><td>${e(K.fechaCorta(p.fecha))}</td><td class="n">${r.n}</td><td class="n">${r.jugadores}</td><td class="n">${r.enCancha}</td><td class="n">${r.retiros}</td></tr>`).join('')}</tbody></table>`;
+      const tabla = (arr) => `<table class="kn-t"><thead><tr><th>Partido</th><th>Fecha</th><th>Atenciones</th><th>Jugadores</th><th>En cancha</th><th>Se retiraron</th></tr></thead><tbody>${arr.map(({ p, r }) => `<tr><td><b>${e(p.rival)}</b><small>${p.torneo ? e(p.torneo) + ' · ' : ''}${p.cat ? 'Sub ' + p.cat + ' · ' : ''}${p.local ? 'Local' : 'Visita'}${p.etapa ? ' · ' + e(p.etapa) : ''}${p.res ? ' · ' + e(p.res) : ''}</small></td><td>${e(K.fechaCorta(p.fecha))}</td><td class="n">${r.n}</td><td class="n">${r.jugadores}</td><td class="n">${r.enCancha}</td><td class="n">${r.retiros}</td></tr>`).join('')}</tbody></table>`;
       const corto = res.length <= 9;
       out.push(pagina('p-resumen p-equipo', `<h2>Atenciones en partidos</h2>${sub}
         <div class="eq-kpis">${kpi(conInc.length, 'partidos con atenciones')}${kpi(sum((r) => r.n), 'atenciones')}${kpi(sum((r) => r.enCancha), 'atenciones en cancha')}${sum((r) => r.enBanca || 0) ? kpi(sum((r) => r.enBanca || 0), 'atenciones en banca') : ''}${kpi(sum((r) => r.retiros), 'jugadores que se retiraron')}</div>

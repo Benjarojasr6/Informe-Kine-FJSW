@@ -608,7 +608,7 @@
   function pCalendario() {
     const inf = K.inf();
     K.migrarPartidos(inf);
-    if (K.ui.partidoId) { const pp = inf.partidos.find((x) => x.id === K.ui.partidoId); if (pp && K.pPartidoInforme) return K.pPartidoInforme(pp); K.ui.partidoId = null; }
+    if (K.ui.partidoId) { const pp = K.partidoPorId(K.ui.partidoId); if (pp && K.pPartidoInforme) return K.pPartidoInforme(pp); K.ui.partidoId = null; }
     if (K.ui.torneoId && K.pTorneoFicha) { const ft = K.pTorneoFicha(); if (ft) return ft; K.ui.torneoId = null; }
     const stAnio = K.textosAnio(inf, K.anioVista()).staff || [];
     if (K.partidosTabsHTML && K.ui.partTab === 'torneos') return `<div class="titulo-vista"><h1>Partidos</h1></div>${K.partidosTabsHTML(inf)}${K.torneosListaHTML(inf)}`;
@@ -616,6 +616,7 @@
       <div class="titulo-vista"><h1>Partidos</h1></div>
       ${K.partidosTabsHTML ? K.partidosTabsHTML(inf) : ''}
       ${K.partidosCalendarioHTML(inf)}
+      ${K.llaveBotonHTML ? K.llaveBotonHTML(inf) : ''}
       ${(() => { const per = periodo(), fuera = inf.partidos.filter((x) => !K.partidoEnPeriodo(x, per, inf)); return fuera.length ? `<div class="aviso">${fuera.length} partido(s) tienen fecha fuera del período del informe (<b>${e(per.completo)}</b>), por eso no aparecen en el informe: ${fuera.map((x) => e(x.rival || 'Partido') + ' (' + e(K.fechaCorta(x.fecha)) + ')').join(', ')}. Revisa la fecha o cambia el período en Informe.</div>` : ''; })()}
       ${K.partidosListaHTML(inf)}
       ${K.partidosGeneralHTML()}
@@ -862,6 +863,7 @@
   // v1.9.53 · Ajustes en grupos plegables: se recuerda qué grupos están abiertos al volver a dibujar la pantalla
   document.addEventListener('toggle', (ev) => {
     const d = ev.target;
+    if (d && d.matches && d.matches('details[data-ll-det]')) K.ui.llaveAbierta = d.open;
     if (d && d.matches && d.matches('details[data-ajg]')) { K.ui.ajAbierto = K.ui.ajAbierto || {}; K.ui.ajAbierto[d.dataset.ajg] = d.open; const t = document.querySelector('.aj-todo'); if (t) t.textContent = [...document.querySelectorAll('details[data-ajg]')].every((x) => x.open) ? 'Cerrar todo' : 'Abrir todo'; }
   }, true);
   Object.assign(K.acciones, {

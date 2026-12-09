@@ -1585,3 +1585,37 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 @media (max-width: 700px) {
   .pl-lista .item.pl-it .pl-acc { order: 4; flex: 1 1 100%; margin-left: 38px; justify-content: flex-start; }
 }
+
+/* v1.9.56 · Camino de Wanderers en el playoff */
+.ll-grupo { padding: 10px 0; border-top: 1px solid var(--linea); }
+.ll-grupo:first-of-type { border-top: 0; }
+.ll-camino { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.ll-flecha { align-self: center; color: var(--suave); font-size: 26px; line-height: 1; }
+.ll-paso { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; text-align: left; min-width: 150px; max-width: 220px; padding: 10px 12px; border: 2px solid var(--linea); border-radius: 12px; background: #fff; font: inherit; cursor: pointer; }
+.ll-paso small { font-size: 13px; font-weight: 700; color: var(--suave); text-transform: uppercase; letter-spacing: .02em; }
+.ll-vs { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.ll-vs img { width: 26px; height: 26px; object-fit: contain; }
+.ll-res { font-size: 14px; color: var(--texto); }
+.ll-tag { font-style: normal; font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #eee; color: #555; }
+.ll-v { border-color: #2f7a4a; } .ll-v .ll-tag { background: #dff0e5; color: #1d5a35; }
+.ll-d { border-color: #c0392b; } .ll-d .ll-tag { background: #fbe3df; color: #a5311f; }
+.ll-e { border-color: #c98f00; } .ll-e .ll-tag { background: #fbefd0; color: #8a6200; }
+.ll-estado.ok { background: #dff0e5; color: #1d5a35; }
+@media (max-width: 700px) {
+  .ll-camino { flex-direction: column; }
+  .ll-paso { max-width: none; width: 100%; }
+  .ll-flecha { align-self: flex-start; transform: rotate(90deg); margin-left: 14px; font-size: 22px; }
+}
+
+/* v1.9.56 · partido combinado que viene de otra categoría */
+.fecha-fija { display: inline-block; padding: 6px 8px; font-size: 14px; color: var(--suave); white-space: nowrap; }
+
+/* v1.9.56 · camino de playoff plegable bajo el calendario */
+.ll-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -4px 0 14px; padding: 0 4px; }
+.ll-barra-det { align-items: flex-start; }
+.ll-det { flex: 1 1 100%; }
+.ll-det > summary { display: inline-flex; cursor: pointer; list-style: none; }
+.ll-det > summary::-webkit-details-marker { display: none; }
+.ll-det > summary::after { content: '▾'; margin-left: 8px; }
+.ll-det[open] > summary::after { content: '▴'; }
+.ll-cuerpo { margin-top: 8px; }
