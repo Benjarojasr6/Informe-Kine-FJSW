@@ -762,9 +762,9 @@
     const demo = inf.jugadores.some((j) => j.demo);
     const fila = (i, lista, accSubir, accBajar, accEd, ico, tit, sub) => `<div class="item" data-acc="${accEd}" data-id="${i.id}"><span class="mini-ico">${K.ico(ico)}</span><div class="txt"><b>${e(tit)}</b><span>${e(sub)}</span></div>
       <button class="btn ghost chico" data-acc="${accSubir}" data-id="${i.id}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="${accBajar}" data-id="${i.id}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button></div>`;
-    return `
-      <div class="titulo-vista"><h1>Ajustes</h1></div>
-      ${K.tarjetaPendientes ? K.tarjetaPendientes() : ''}
+    const abiertos = K.ui.ajAbierto = K.ui.ajAbierto || {};
+    const grupos = [
+      ['informe', 'Este informe y su aspecto', 'Nombre y portada, indicadores del resumen, tipografía, ficha, íconos y campos extra', `
       <div class="card"><h2>Este informe</h2>
         <label class="campo"><span>Nombre (para elegirlo en la app)</span><input type="text" data-inf="nombre" value="${e(inf.nombre)}"></label>
         <label class="campo"><span>Categorías que aparecen en la portada</span><input type="text" data-inf="categorias" value="${e(inf.categorias)}" placeholder="Sub 15-16"></label>
@@ -777,26 +777,39 @@
         <p class="sub">Qué aparece en las páginas de “Resumen final”, y en qué orden. El ojo oculta o muestra.</p>
         <div class="lista">${inf.indicadores.map((i) => `<div class="item" data-acc="editInd" data-id="${i.id}"><span class="mini-ico" style="${i.visible === false ? 'opacity:.35' : ''}">${K.ico(i.icono)}</span><div class="txt"><b style="${i.visible === false ? 'opacity:.5' : ''}">${e(i.nombre)}</b><span>${i.grupo === 'general' ? 'Resumen general' : 'Tratamientos'} · ${i.fuente === 'manual' ? 'manual' : 'automático'}</span></div>
           <button class="btn ghost chico" data-acc="ojoInd" data-id="${i.id}" aria-label="Mostrar u ocultar">${K.uiIco('ojo', 18)}</button><button class="btn ghost chico" data-acc="subirI" data-id="${i.id}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="bajarI" data-id="${i.id}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button></div>`).join('')}</div></div>
-      <div class="card"><div class="fila sb"><h2 style="margin:0">Tratamientos</h2><button class="btn sec chico" data-acc="nuevoTrat">${K.uiIco('mas', 16)} Nuevo</button></div>
-        <p class="sub">Lo que aparece al registrar una atención. Cada uno genera su propio total.</p>
-        <div class="lista">${inf.tratamientos.map((t) => `<div class="item" data-acc="editTrat" data-id="${t.id}"><span class="mini-ico">${K.ico(t.icono)}</span><div class="txt"><b>${e(t.nombre)}</b><span>${t.intervencion ? 'Cuenta como intervención' : 'No suma a intervenciones'}</span></div></div>`).join('')}</div></div>
-      ${K.tarjetaListas ? K.tarjetaListas() : ''}
-      ${K.tarjetaJugadoresHerr ? K.tarjetaJugadoresHerr() : ''}
-      ${K.tarjetaRepetidos ? K.tarjetaRepetidos() : ''}
-      ${K.tarjetaDerivSeguro ? K.tarjetaDerivSeguro() : ''}
-      ${K.tarjetaValoresSeguro ? K.tarjetaValoresSeguro() : ''}
       <div class="card"><h2>Tipografía</h2>
         <p class="sub">Cambia la letra de toda la app y del informe en PDF. Se guarda para los dos kinesiólogos.</p>
         ${K.selectorFuentes()}</div>
       ${K.tarjetaFichaFormato ? K.tarjetaFichaFormato() : ''}
-      ${K.tarjetaEquipos ? K.tarjetaEquipos() : ''}
       <div class="card"><h2>Estilo de íconos</h2>
         <p class="sub">Se aplica en toda la app y en el informe. También puedes cambiarlo al elegir un ícono en “Nuevo”.</p>
         <select data-acc-change="pack" aria-label="Estilo de íconos" style="max-width:260px">${K.opts(K.PACKS, K.packIconos())}</select></div>
       <div class="card"><div class="fila sb"><h2 style="margin:0">Campos adicionales de la ficha</h2><button class="btn sec chico" data-acc="nuevoExtra">${K.uiIco('mas', 16)} Nuevo</button></div>
         <p class="sub">Para cualquier dato extra que quieran sumar a cada jugador (lo iremos definiendo).</p>
         ${inf.camposExtra.length ? `<div class="lista">${inf.camposExtra.map((c) => `<div class="item" data-acc="editExtra" data-id="${c.id}"><div class="txt"><b>${e(c.titulo)}</b><span>${({ texto: 'Texto libre', lista: 'Lista', numero: 'Número', 'si-no': 'Sí / No' })[c.tipo]}</span></div></div>`).join('')}</div>` : '<p class="vacio-msg" style="padding:8px">Aún no hay campos adicionales.</p>'}</div>
-      ${K.tarjetaTemporada ? K.tarjetaTemporada() : ''}
+      `],
+      ['registro', 'Listas para registrar', 'Tratamientos, listas de opciones y equipos rivales con su escudo', `
+      <div class="card"><div class="fila sb"><h2 style="margin:0">Tratamientos</h2><button class="btn sec chico" data-acc="nuevoTrat">${K.uiIco('mas', 16)} Nuevo</button></div>
+        <p class="sub">Lo que aparece al registrar una atención. Cada uno genera su propio total.</p>
+        <div class="lista">${inf.tratamientos.map((t) => `<div class="item" data-acc="editTrat" data-id="${t.id}"><span class="mini-ico">${K.ico(t.icono)}</span><div class="txt"><b>${e(t.nombre)}</b><span>${t.intervencion ? 'Cuenta como intervención' : 'No suma a intervenciones'}</span></div></div>`).join('')}</div></div>
+      ${K.tarjetaListas ? K.tarjetaListas() : ''}
+      ${K.tarjetaEquipos ? K.tarjetaEquipos() : ''}
+      `],
+      ['jugadores', 'Jugadores y asistencia', 'Unir o separar jugadores e importar la asistencia', `
+      ${K.tarjetaJugadoresHerr ? K.tarjetaJugadoresHerr() : ''}
+      ${K.tarjetaImportAsis ? K.tarjetaImportAsis() : ''}
+      `],
+      ['seguro', 'Seguro y documentos', 'Derivaciones, valores del seguro, repetidos con Kine y documentos SCAT5', `
+      ${K.tarjetaDerivSeguro ? K.tarjetaDerivSeguro() : ''}
+      ${K.tarjetaValoresSeguro ? K.tarjetaValoresSeguro() : ''}
+      ${K.tarjetaRepetidos ? K.tarjetaRepetidos() : ''}
+      ${K.scat5 && K.scat5.tarjetaDocumentos ? K.scat5.tarjetaDocumentos() : ''}
+      `],
+      ['controles', 'Chequeos y avisos', 'Chequeo de salud de los datos y avisos de examen', `
+      ${K.tarjetaSalud ? K.tarjetaSalud() : ''}
+      ${K.tarjetaAvisos ? K.tarjetaAvisos() : ''}
+      `],
+      ['datos', 'Respaldo y nueva temporada', 'Respaldo, importar, datos de ejemplo y el cambio de año', `
       <div class="card"><h2>Datos y respaldo</h2>
         <p class="sub">${K.rol === 'admin' ? 'La información está en la nube y se comparte con el otro kinesiólogo. Descargar un respaldo es opcional (una copia de seguridad en tu equipo).' : 'La información se guarda solo en este dispositivo.'} Respaldo más reciente: <b>${dias}</b>.</p>
         <div class="fila wrap gap"><button class="btn chico" data-acc="exportarTodo">${K.uiIco('descargar', 16)} Respaldo completo</button>
@@ -805,18 +818,35 @@
         <hr class="sep">
         <div class="fila wrap gap">${demo ? `<button class="btn peligro chico" data-acc="quitarDemo">Quitar datos de ejemplo</button>` : `<button class="btn sec chico" data-acc="cargarDemo">Cargar datos de ejemplo</button>`}</div>
         <p class="suave" style="margin-top:8px">Los datos de ejemplo sirven para ver cómo queda el informe; se pueden quitar con un toque.</p></div>
-      ${K.scat5 && K.scat5.tarjetaDocumentos ? K.scat5.tarjetaDocumentos() : ''}
-      ${K.tarjetaImportAsis ? K.tarjetaImportAsis() : ''}
-      ${K.tarjetaAvisos ? K.tarjetaAvisos() : ''}
-      ${K.tarjetaSalud ? K.tarjetaSalud() : ''}
+      ${K.tarjetaTemporada ? K.tarjetaTemporada() : ''}
+      `],
+      ['acceso', 'Acceso y cuenta', 'Cuerpo técnico y sesión de administrador', `
       ${K.tarjetaAcceso ? K.tarjetaAcceso() : ''}
       ${K.tarjetaCuenta ? K.tarjetaCuenta() : ''}
+      `],
+      ['app', 'Instalar y versión', 'Cómo instalar la app y qué versión tienes', `
       <div class="card ayuda"><h2>Instalar la app</h2>
         <ol><li>Sube estos archivos a un repositorio de GitHub y activa <b>GitHub Pages</b>.</li><li>Abre la dirección en <b>Chrome</b>.</li><li>Menú ⋮ → <b>Instalar aplicación</b> (o “Agregar a pantalla de inicio”).</li></ol>
         <p style="margin:8px 0 0">Para actualizar: reemplaza los archivos en GitHub y cambia el número de versión en <code>sw.js</code>.</p></div>
-      ${K.versionHTML ? K.versionHTML() : ''}`;
+      ${K.versionHTML ? K.versionHTML() : ''}
+      `]
+    ].filter((x) => x[3].replace(/<!--.*?-->/g, '').trim());
+    return `
+      <div class="titulo-vista"><h1>Ajustes</h1></div>
+      ${K.tarjetaPendientes ? K.tarjetaPendientes() : ''}
+      <div class="aj-indice">
+        <button type="button" class="aj-chip aj-todo" data-acc="ajTodo">${grupos.every((x) => abiertos[x[0]]) ? 'Cerrar todo' : 'Abrir todo'}</button>
+      </div>
+      ${grupos.map((x) => `<details class="aj-grupo" data-ajg="${x[0]}"${abiertos[x[0]] ? ' open' : ''}><summary><span class="aj-t">${x[1]}</span><span class="aj-d">${x[2]}</span></summary><div class="aj-cuerpo">${x[3]}</div></details>`).join('')}`;
   }
+  // v1.9.53 · Ajustes en grupos plegables: se recuerda qué grupos están abiertos al volver a dibujar la pantalla
+  document.addEventListener('toggle', (ev) => {
+    const d = ev.target;
+    if (d && d.matches && d.matches('details[data-ajg]')) { K.ui.ajAbierto = K.ui.ajAbierto || {}; K.ui.ajAbierto[d.dataset.ajg] = d.open; const t = document.querySelector('.aj-todo'); if (t) t.textContent = [...document.querySelectorAll('details[data-ajg]')].every((x) => x.open) ? 'Cerrar todo' : 'Abrir todo'; }
+  }, true);
   Object.assign(K.acciones, {
+    ajIr(el) { const d = document.querySelector(`details[data-ajg="${el.dataset.id}"]`); if (!d) return; d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); },
+    ajTodo() { const ds = [...document.querySelectorAll('details[data-ajg]')], abrir = !ds.every((x) => x.open); ds.forEach((x) => { x.open = abrir; }); },
     listaCambiar(el) { K.formListaCambiar(el.dataset.campo, el.dataset.v); }, listaQuitar(el) { K.formListaQuitar(el.dataset.campo, el.dataset.v); },
     nuevoInd() { K.formIndicador(); }, editInd(el) { K.formIndicador(K.inf().indicadores.find((i) => i.id === el.dataset.id)); },
     ojoInd(el, ev) { ev.stopPropagation(); const i = K.inf().indicadores.find((x) => x.id === el.dataset.id); i.visible = i.visible === false; guardar(); },

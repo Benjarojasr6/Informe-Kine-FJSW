@@ -220,8 +220,7 @@
     for (let d = 1; d <= nd; d++) {
       const iso = `${y}-${K.pad(m)}-${K.pad(d)}`, xs = por[iso] || [];
       const hay = (t) => xs.some((x) => x.t === t);
-      const letras = ['lesion', 'reint', 'alta'].filter(hay), pos = (t) => { const k = letras.indexOf(t); return k > 0 ? ` style="right:${2 + 15 * k}px"` : ''; };
-      celdas += `<button type="button" class="kc${iso === hoy ? ' hoy' : ''}${xs.length ? ' tiene' : ''}${s.dia === iso ? ' sel' : ''}" data-acc="kineDia" data-f="${iso}" aria-label="${K.fechaCorta(iso)}">${d}${hay('lesion') ? '<b class="kc-L">L</b>' : ''}${hay('reint') ? `<b class="kc-R" title="Inicio del reintegro deportivo"${pos('reint')}>R</b>` : ''}${hay('alta') ? `<b class="kc-A" title="Alta"${pos('alta')}>A</b>` : ''}<i>${hay('control') ? '<u class="c"></u>' : ''}${hay('examen') ? '<u class="x"></u>' : ''}${hay('proc') ? '<u class="p"></u>' : ''}${hay('hito') ? '<u class="h"></u>' : ''}${hay('cirugia') ? '<u class="q"></u>' : ''}</i></button>`;
+      celdas += `<button type="button" class="kc${iso === hoy ? ' hoy' : ''}${xs.length ? ' tiene' : ''}${s.dia === iso ? ' sel' : ''}" data-acc="kineDia" data-f="${iso}" aria-label="${K.fechaCorta(iso)}"><span class="kc-n">${d}</span>${hay('lesion') || hay('reint') || hay('alta') ? `<span class="kc-bs">${hay('lesion') ? '<b class="kc-L" title="Día de lesión">L</b>' : ''}${hay('reint') ? '<b class="kc-R" title="Inicio del reintegro deportivo">R</b>' : ''}${hay('alta') ? '<b class="kc-A" title="Alta">A</b>' : ''}</span>` : ''}<i>${hay('control') ? '<u class="c"></u>' : ''}${hay('examen') ? '<u class="x"></u>' : ''}${hay('proc') ? '<u class="p"></u>' : ''}${hay('hito') ? '<u class="h"></u>' : ''}${hay('cirugia') ? '<u class="q"></u>' : ''}</i></button>`;
     }
     const lista = s.dia ? ev.filter((x) => x.f === s.dia) : ev.filter((x) => s.cal === 'prox' ? x.f >= hoy : x.f >= suma(hoy, -5) && x.f <= suma(hoy, 5));
     const filas = lista.map((x) => {
