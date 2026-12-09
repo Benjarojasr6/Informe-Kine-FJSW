@@ -165,17 +165,18 @@
   };
   // «Camino» de Wanderers en las rondas de eliminación: por torneo (o campeonato) y categoría, en orden de ronda. Solo partidos con ronda.
   K.llavePlayoff = (inf) => {
-    const g = {}, anio = K.anioVista ? Number(K.anioVista()) : 0, marc = ((inf.playoff || {})[anio] || []).map(Number).filter(Boolean); // «clasificamos a playoff» se marca por año
+    const g = {}, anio = K.anioVista ? Number(K.anioVista()) : 0;
     (inf.partidos || []).forEach((p) => {
       const td = K.torneoDePartido && K.torneoDePartido(inf, p), nombre = td ? td.fase || '' : p.etapa || '', rk = K.etapaRank(nombre); if (!rk) return; if (!td && anio) { const pa = p.fecha ? Number(String(p.fecha).slice(0, 4)) : Number(p.anio) || 0; if (pa && pa !== anio) return; } // el playoff del campeonato es de un año
       const clave = (td ? td.t.id : 'camp') + '|' + (p.cat || ''), o = g[clave] = g[clave] || { titulo: td ? td.t.nombre : 'Playoff del campeonato', torneoId: td ? td.t.id : '', cat: p.cat || '', pasos: [] };
       o.pasos.push({ p, rk, ronda: nombre, res: K.resultadoWand(p) });
     });
-    marc.forEach((c) => { const k = 'camp|' + c; if (!g[k]) g[k] = { titulo: 'Playoff del campeonato', torneoId: '', cat: c, pasos: [], vacio: true }; });
-    return Object.keys(g).map((k) => { const o = g[k]; if (o.vacio) { o.estado = 'Clasificó · aún sin partidos de playoff'; return o; } o.pasos.sort((a, b) => a.rk - b.rk || (a.p.fecha || '').localeCompare(b.p.fecha || '')); const u = o.pasos[o.pasos.length - 1];
+    return Object.keys(g).map((k) => { const o = g[k]; o.pasos.sort((a, b) => a.rk - b.rk || (a.p.fecha || '').localeCompare(b.p.fecha || '')); const u = o.pasos[o.pasos.length - 1];
       o.estado = !u.res ? 'Sigue en juego' : u.rk === 5 ? (u.res === 'V' ? 'Campeón' : u.res === 'D' ? 'Subcampeón' : 'Final') : u.rk === 4 ? (u.res === 'V' ? 'Tercer lugar' : 'Cuarto lugar') : u.res === 'D' ? 'Eliminado en ' + K.etapaCorta(u.ronda).toLowerCase() : u.res === 'V' ? 'Avanza a la siguiente ronda' : 'Empate: falta definir';
       return o; }).sort((a, b) => (a.torneoId ? 1 : 0) - (b.torneoId ? 1 : 0) || (a.titulo || '').localeCompare(b.titulo || '') || String(b.cat).localeCompare(String(a.cat)));
   };
+  // Marcador con su desenlace cuando es solo números: «5-1 (Victoria)», «1-1 (Empate)», «1-4 (Derrota)». Con penales o texto propio queda como está.
+  K.resConDesenlace = (p) => { const t = K.resTxt(p); if (!t || (p && p.pen) || !/^\d+\s*[-–:]\s*\d+$/.test(String(p.res || '').trim())) return t; const r = K.resultadoWand(p); return r ? t + ' (' + (r === 'V' ? 'Victoria' : r === 'D' ? 'Derrota' : 'Empate') + ')' : t; };
   // Resultado listo para mostrar: «2-2 · penales 4-3 (ganó Wanderers)». Sin penales es el texto del resultado tal cual.
   K.resTxt = (p) => {
     if (!p) return '';

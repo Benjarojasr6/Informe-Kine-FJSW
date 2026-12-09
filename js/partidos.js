@@ -96,7 +96,7 @@
     return `<div class="aviso" data-aviso-sin-cerrar style="margin:8px 0"><b>${l.length === 1 ? '1 partido con fecha pasada sin cerrar' : l.length + ' partidos con fecha pasada sin cerrar'}</b> <span class="suave">(ábrelo y márcalo como jugado, o elimínalo si no se jugó)</span>
       <div class="lista">${l.slice(0, 8).map((j) => `<div class="item pl-it" data-acc="partInforme" data-id="${e(j.p0.id)}"><div class="txt"><b>${e(j.rival)}</b><span>${e(fc(j.fecha))}${j.ps.some((p) => catTxt(p)) ? ' · ' + e(j.ps.map(catTxt).filter(Boolean).join(' / ')) : ''}</span></div></div>`).join('')}${l.length > 8 ? `<p class="suave" style="margin:4px 0 0">…y ${l.length - 8} más</p>` : ''}</div></div>`;
   };
-  const resChips = (jn) => { const l = jn.ps.map((p) => (catTxt(p) && K.resTxt(p) ? catTxt(p) + ' · ' + K.resTxt(p) : catTxt(p) || K.resTxt(p) || '')).filter(Boolean); return l.length ? `<em class="pj-chips">${l.map((t) => `<i class="chip">${e(t)}</i>`).join('')}</em>` : ''; };
+  const resChips = (jn) => { const l = jn.ps.map((p) => { const c = catTxt(p) ? (Array.isArray(p.cats) && p.cats.length > 1 ? 'Combinado ' : '') + catTxt(p) : '', r = K.resConDesenlace(p); return c && r ? c + ' · ' + r : c || r || ''; }).filter(Boolean); return l.length ? `<em class="pj-chips">${l.map((t) => `<i class="chip">${e(t)}</i>`).join('')}</em>` : ''; };
   K.partidosCalendarioHTML = function (inf) {
     const s = estado(), anio = anioPer();
     const meses = s.sem === '1' ? [1, 2, 3, 4, 5, 6] : s.sem === '2' ? [7, 8, 9, 10, 11, 12] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -114,7 +114,7 @@
   };
   /* v1.9.56 · «Camino de Wanderers» en las rondas de eliminación (playoff del campeonato o fases de un torneo): solo el recorrido de Wanderers,
      ronda por ronda, con el rival y cómo le fue. Se arma solo con la «Etapa del campeonato» (o la fase del torneo) y el resultado de cada partido.
-     En Partidos es un botón pequeño que se despliega bajo el calendario; si el equipo aún no clasificó, solo se ve «Clasificamos a playoff». */
+     En Partidos es un botón pequeño que se despliega bajo el calendario: solo aparece cuando hay partidos con etapa de playoff, y de la categoría que se está viendo. */
   const llaveCuerpo = (gs) => {
     const etq = { V: 'Victoria', D: 'Derrota', E: 'Empate', '': 'Por jugar' };
     const paso = (s, i) => { const p = s.p, src = logoSrc(p), res = K.resTxt(p);
@@ -132,15 +132,13 @@
     return `<div class="card" data-llave><h2 style="margin:0 0 4px">Camino de Wanderers en el playoff</h2>
       <p class="sub" style="margin-top:0">Solo el recorrido de Wanderers, ronda por ronda. Sale solo de la etapa y el resultado de cada partido. Toca una ronda para abrir su informe.</p>${llaveCuerpo(gs)}</div>`;
   };
-  // En Partidos, bajo el calendario: botón pequeño que despliega el camino + botón para marcar la clasificación.
+  // En Partidos, bajo el calendario: botón pequeño que despliega el camino. Solo existe si hay partidos con etapa de playoff, y solo de la categoría que se está viendo.
   K.llaveBotonHTML = function (inf) {
-    const gs = K.llavePlayoff(inf), ed = K.puedeEditar(), g0 = K.grupoDeInforme(inf);
-    const camp = gs.some((g) => !g.torneoId), abierto = !!(K.ui.llaveAbierta);
-    const marcar = ed && g0 ? `<button type="button" class="btn ghost chico" data-acc="playoffClasif">${camp ? 'Cambiar quién clasificó a playoff' : 'Clasificamos a playoff'}</button>` : '';
-    if (!gs.length) return marcar ? `<div class="ll-barra">${marcar}<span class="suave">Si el equipo clasifica, márcalo aquí y se arma el camino del playoff. También aparece solo al crear un partido con etapa de playoff.</span></div>` : '';
-    const resumen = gs.map((g) => `${g.cat ? 'Sub ' + g.cat + ': ' : ''}${g.estado}`).join(' · ');
+    const c = K.ui.cat ? Number(K.ui.cat) : 0, gs = K.llavePlayoff(inf).filter((g) => !c || !g.cat || Number(g.cat) === c);
+    if (!gs.length) return '';
+    const abierto = !!K.ui.llaveAbierta, resumen = gs.map((g) => `${g.cat ? 'Sub ' + g.cat + ': ' : ''}${g.estado}`).join(' · ');
     return `<div class="ll-barra ll-barra-det"><details class="ll-det" data-llave data-ll-det${abierto ? ' open' : ''}><summary class="btn sec chico">Camino de Wanderers en el playoff</summary>
-        <div class="card ll-cuerpo"><p class="sub" style="margin-top:0">Solo el recorrido de Wanderers, ronda por ronda: ${e(resumen)}. Toca una ronda para abrir su informe.</p>${llaveCuerpo(gs)}</div></details>${marcar}</div>`;
+        <div class="card ll-cuerpo"><p class="sub" style="margin-top:0">Solo el recorrido de Wanderers, ronda por ronda: ${e(resumen)}. Toca una ronda para abrir su informe.</p>${llaveCuerpo(gs)}</div></details></div>`;
   };
   // Lista “Orden y fechas”: una fila por rival, con todas sus categorías.
   K.partidosListaHTML = function (inf) {
@@ -149,7 +147,7 @@
     const js = tk.length ? todos.filter((j) => { const h = K.norm([j.rival, j.torneo, j.fecha ? fc(j.fecha) : '', j.ps.map((p) => catTxt(p) + ' ' + (p.res || '')).join(' ')].join(' ')); return tk.every((t) => h.includes(t)); }) : todos;
     const puedeOrdenar = ed && !tk.length && todos.length > 1, ordenando = puedeOrdenar && !!K.ui.ordenarP;
     const fila = (j) => { const r = resumen(inf, j.ps), aj = !!j.ajeno; return `<div class="item pl-it"${aj ? ' data-ajeno' : ' data-arr-item'} data-id="${e(j.jid)}">${ordenando ? `<button class="grip" data-grip aria-label="Arrastrar para cambiar el orden" title="Arrastra para cambiar el orden">${K.uiIco('arrastrar', 20)}</button>` : ''}<span class="mini-ico" data-acc="partInforme" data-id="${e(j.p0.id)}">${logo(j)}</span>
-        <div class="txt" data-acc="partInforme" data-id="${e(j.p0.id)}"><b>${e(j.rival)}</b><span>${j.local ? 'Local' : 'Visita'}${j.jugado ? '' : ' · por jugar'}</span>${aj ? `<span class="tag-torneo">Combinado creado en ${e(j.deNombre || 'otra categoría')}</span>` : ''}${j.torneo ? `<span class="tag-torneo">${e(((K.torneoDePartido && K.torneoDePartido(inf, j.p0)) || {}).txt || j.torneo)}</span>` : ''}${resChips(j)}${citFila(j)}</div>
+        <div class="txt" data-acc="partInforme" data-id="${e(j.p0.id)}"><b>${e(j.rival)}</b><span>${j.local ? 'Local' : 'Visita'}${j.jugado ? '' : ' · por jugar'}</span>${j.torneo ? `<span class="tag-torneo">${e(((K.torneoDePartido && K.torneoDePartido(inf, j.p0)) || {}).txt || j.torneo)}</span>` : ''}${resChips(j)}${citFila(j)}</div>
         ${aj ? `<span class="fecha-inline fecha-fija">${j.fecha ? e(fc(j.fecha)) : 'Sin fecha'}</span>` : `<input type="date" class="fecha-inline" min="2000-01-01" max="2100-12-31" value="${e(j.fecha || '')}" data-acc-change="fechaP" data-id="${e(j.jid)}" aria-label="Fecha del partido contra ${e(j.rival)}">`}
         <div class="pl-acc">${r.n ? `<span class="chip">${r.n} atenc.</span>` : ''}${ed && !aj ? `<button type="button" class="btn sec chico" data-acc="editPartido" data-id="${e(j.jid)}">Editar</button>` : ''}<button type="button" class="btn chico" data-acc="partInforme" data-id="${e(j.p0.id)}">Informe</button>${ordenando ? `<button class="btn ghost chico" data-acc="subirP" data-id="${e(j.jid)}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="bajarP" data-id="${e(j.jid)}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button>` : ''}</div></div>`; };
     return `<div class="card" data-partidos-lista><div class="fila sb wrap gap"><h2 style="margin:0">Partidos (${todos.length})</h2><div class="fila gap">${puedeOrdenar ? `<button class="btn ${ordenando ? '' : 'sec '}chico" data-acc="ordenarP" aria-pressed="${ordenando}">${ordenando ? 'Listo' : 'Ordenar'}</button>` : ''}${ed ? `<button class="btn sec chico" data-acc="nuevoPartido">${K.uiIco('mas', 16)} Agregar</button>` : ''}</div></div>
@@ -1068,19 +1066,6 @@
   Object.assign(K.acciones, {
     equipoEd(el) { K.formEquipo(el.dataset.n); },
     equipoNuevo() { K.formEquipo(null); },
-    // «Clasificamos a playoff»: se elige de una lista qué categorías clasificaron (el campeonato normal; los torneos arman su camino con sus fases).
-    playoffClasif() {
-      const inf = K.inf(), g = K.grupoDeInforme(inf); if (!g) return;
-      const anio = Number(K.anioVista()), act = new Set(((inf.playoff || {})[anio] || []).map(Number)), auto = new Set(K.llavePlayoff(inf).filter((x) => !x.torneoId && x.pasos.length).map((x) => Number(x.cat)));
-      K.modal({
-        titulo: 'Clasificamos a playoff',
-        cuerpo: `<p class="sub" style="margin:0 0 8px">Marca las categorías que clasificaron al playoff del campeonato de ${anio}. Se activa el camino de Wanderers (octavos, cuartos, semifinal…). Las que ya tienen un partido con etapa de playoff quedan activas solas.</p>
-          ${g.cats.slice().sort((a, b) => b - a).map((c) => `<label class="check"><input type="checkbox" name="c${c}"${act.has(c) || auto.has(c) ? ' checked' : ''}${auto.has(c) ? ' disabled' : ''}><span><b>Sub ${c}</b>${auto.has(c) ? ' <small class="suave">ya tiene partidos de playoff</small>' : ''}</span></label>`).join('')}`,
-        botones: [{ txt: 'Cancelar', cls: 'sec' }, { txt: 'Guardar', fn: (m, hoja) => {
-          const d = K.datos(hoja), l = g.cats.filter((c) => d['c' + c] && !auto.has(c)); inf.playoff = inf.playoff || {}; if (l.length) inf.playoff[anio] = l; else delete inf.playoff[anio]; K.guardar(); K.aviso(l.length || auto.size ? 'Playoff actualizado' : 'Sin categorías en playoff'); K.render();
-        } }]
-      });
-    },
     partInforme(el) { K.ui.partidoId = el.dataset.id; K.ui.partVista = null; K.render(); window.scrollTo(0, 0); },
     partVolver() { K.ui.partidoId = null; K.render(); },
     partIncNueva(el) { const p = buscar(el.dataset.id); if (p) formInc(p); },
