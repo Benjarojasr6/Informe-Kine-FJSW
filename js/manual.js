@@ -1,9 +1,9 @@
-/* Manual de uso (pestaña Manual): secciones por función, expandibles. La versión de la app va al final. */
+/* Manual de uso (v1.9.58: vive en Ajustes → «Manual de uso»): secciones por función, expandibles. La versión de la app va al final. */
 (function () {
   const K = window.K;
   const S = [
     ['Primeros pasos', `<p>Al abrir la app ves el <b>Inicio</b> (o, si ya usaste una categoría en este dispositivo, directamente su pestaña <b>Hoy</b>). Elige la categoría con la que trabajas (Sub 15, 16, 18 o 20). Cada categoría tiene sus jugadores y registros, y el informe se presenta <b>combinado por pareja</b> (Sub 15-16 y Sub 18-20).</p>
-      <p>Arriba a la derecha el selector cambia de categoría o vuelve al Inicio. Las secciones son: <b>Hoy, Informe, Registrar, Jugadores, Kine, Partidos, Manual y Ajustes</b>.</p>
+      <p>Arriba a la derecha el selector cambia de categoría o vuelve al Inicio. Las secciones son: <b>Hoy, Informe, Registrar, Jugadores, Kine, Partidos, Bienestar y Ajustes</b>. Este Manual está en <b>Ajustes → Manual de uso</b>.</p>
       <p>Orden recomendado: 1) cargar los jugadores, 2) cargar los partidos, 3) registrar día a día, 4) al final del período abrir Informe y descargar el PDF.</p>`],
 
     ['Jugadores', `<ul>
@@ -48,6 +48,7 @@
     ['Partidos', `<ul>
       <li><b>Agregar partido:</b> cada rival es un partido y ahí eliges qué categorías juegan (normalmente Sub 20 y Sub 18, o Sub 16 y Sub 15). Pide rival, local o visita, fecha y categorías.</li>
       <li><b>Equipos rivales:</b> en “Rival” eliges de una lista desplegable con el escudo al lado (41 equipos ya cargados, también se busca por nombre). Si el equipo no está, al final de la lista: “＋ Agregar un equipo que no está (con su escudo)”; queda para siempre. La app avisa si ya existe con otro nombre (por ejemplo Recoleta y Deportes Recoleta). También se administran en Ajustes → Equipos rivales.</li>
+      <li><b>Editar el partido:</b> al final del informe de cada partido hay una tarjeta <b>Editar el partido</b> con el botón <b>Editar partido</b>: ahí cambias el rival y su escudo, la fecha, local o visita, resultado, torneo y etapa, tiempos y citados. Un equipo sin escudo muestra un escudo genérico gris con un signo de interrogación hasta que le pongas el suyo.</li>
       <li><b>Duración y etapa:</b> duración de cada tiempo con sus minutos agregados (45 y 45 por defecto; el total se calcula solo). Un bloque plegable permite <b>tiempo extra</b>, <b>suspensión</b> (minuto) y <b>penales</b>. En campeonato puedes marcar la etapa: Playoff (octavos, cuartos, semifinal, final, tercer lugar u otra); sus atenciones quedan con período “Playoff”.</li>
       <li><b>Camino de Wanderers en el playoff:</b> aparece solo cuando hay partidos con una <b>Etapa</b> de playoff (octavos, cuartos, semifinal, final, tercer lugar): bajo el calendario sale un botón pequeño, <b>Camino de Wanderers en el playoff</b>, que se despliega con el recorrido de Wanderers ronda por ronda (rival, marcador y Victoria, Derrota o Empate) y cómo terminó («Eliminado en semifinal», «Campeón»…). Es de la categoría que estás viendo: si en la Sub 15 no hay partidos de playoff, no sale. Si no hay ninguno, el botón no se ve. Se arma con la etapa y el resultado (si hay penales, deciden ellos), una vez por categoría y por año. Lo mismo se ve dentro de la ficha de un torneo con fases de eliminación. Tocar una ronda abre su informe.</li>
       <li><b>Partidos combinados:</b> un partido combinado (por ejemplo Sub 15-16-18-20) se crea en una categoría, pero también aparece en el calendario y la lista de cada categoría que tenga al menos un jugador citado (o que jugó o fue atendido). Ahí dice «Combinado Sub 15-16-18-20» (las categorías que sean): puedes abrir su informe y anotar minutos y atenciones de tus jugadores; el resultado, los citados y la etapa se editan en la categoría donde se creó.</li>
@@ -114,12 +115,19 @@
       <li><b>Informe PDF del torneo:</b> botón en la ficha del torneo y en Informe → Descargar PDF. La tabla comparativa entre torneos aparece cuando hay 2 o más con partidos.</li>
       <li>Renombrar un torneo actualiza sus partidos; al eliminarlo, los partidos quedan sin torneo (con Deshacer).</li></ul>`],
 
+    ['Bienestar: wellness, RPE y carga', `<p>Los jugadores responden desde su celular, sin instalar nada raro: entran a <b>…/bienestar/</b> (el link está en Bienestar → Opciones, con botón Copiar), escriben su <b>RUT</b> y responden el <b>wellness</b> (sueño, fatiga, dolor muscular, estrés, ánimo del 1 al 5, TQR y si tienen molestia) y el <b>RPE</b> (escala de Borg 0 a 10 y comentario). Cada encuesta se bloquea al responderla y tú puedes <b>reactivarla</b>.</p>
+      <p><b>Antes de empezar:</b> en <b>Opciones</b> revisa que los jugadores tengan RUT en su ficha (Antecedentes) y toca <b>Publicar accesos</b>. Solo se guarda una huella del RUT.</p>
+      <p><b>Hoy:</b> elige día y categoría y verás quién respondió wellness y RPE, la hora, quién tiene molestia o está en alerta, y <b>cuándo entró cada uno a la app por última vez</b>. Toca un jugador para ver el detalle, reactivar o corregir a mano. Con <b>Avisar wellness / Avisar RPE</b> (un toque) el aviso aparece en la app del jugador cuando la abre y solo le sale a quien aún no responde. Por ahora no hay notificaciones push.</p>
+      <p><b>RPE fuera de horario:</b> si alguien contesta el RPE muy temprano (antes de la hora que definas), queda «por revisar» y tú decides si va al día anterior o a hoy. El wellness contestado tarde queda marcado «fuera de horario».</p>
+      <p><b>Calendario:</b> por semana, etiqueta cada día (MD con el rival, MD+1, MD-1…) y anota los minutos de la sesión por categoría. «Sugerir etiquetas» usa los partidos del calendario. UA = RPE × minutos.</p>
+      <p><b>Carga:</b> informe agudo : crónico por semana (lunes a domingo) y categoría, con tabla, gráficos, «Lectura general» y notas tuyas. Se descarga en <b>PDF</b> o <b>JPG</b>. El informe del día (wellness, TQR y RPE del día anterior) también sale en PDF o JPG.</p>
+      <p><b>Opciones:</b> incluir o no a promovidos, retirados, liberados y cedidos (y si es solo hasta que salieron), sacar jugadores del análisis, horarios, zonas de ACWR, recuadro «respondieron el 100 %» e importar el historial del Excel. El cuerpo técnico ve «Hoy» y «Carga» solo para leer.</p>`],
     ['Ajustes', `<p>Está ordenado en grupos plegables; la app recuerda cuáles dejaste abiertos y “Abrir todo / Cerrar todo” los maneja de una vez. Si un grupo tiene algo pendiente, lleva un numerito rojo en la esquina y, bajo el título, qué es (por ejemplo “1 repetido entre Kine y el seguro”).</p><ul>
       <li><b>Este informe y su aspecto:</b> datos del informe, indicadores, tipografía (viene Microsoft YaHei Light), formato de ficha (viene Nueva), estilo de íconos (viene Color) y campos adicionales.</li>
       <li><b>Listas para registrar:</b> tratamientos, listas desplegables (médicos y centros) y equipos rivales. En las listas, la app avisa cuando dos nombres son iguales o parecidos («D.Núñez» y «Doctor Núñez») y ofrece unirlos; también avisa mientras escribes un nombre nuevo que ya existe.</li>
       <li><b>Jugadores y asistencia:</b> unir jugadores repetidos, separar nombres y apellidos e importar asistencia.</li>
       <li><b>Seguro y documentos:</b> derivaciones, valores del seguro, repetidos entre Kine y el seguro, avisos de examen y SCAT5 oficial.</li>
-      <li><b>Nueva temporada</b>, <b>Acceso cuerpo técnico</b> (el link de invitación), <b>Cuenta administrador</b> (cerrar sesión borra la copia de este dispositivo; los datos siguen en la nube) e <b>Instalar y versión</b>.</li>
+      <li><b>Nueva temporada</b>, <b>Acceso cuerpo técnico</b> (el link de invitación), <b>Cuenta administrador</b> (cerrar sesión borra la copia de este dispositivo; los datos siguen en la nube), <b>Manual de uso</b> (este manual) e <b>Instalar y versión</b>.</li>
       <li><b>Chequeo de salud:</b> siempre abierto, casi al final. <b>Respaldo</b> (descargar, importar y datos de ejemplo) va al final de todo.</li></ul>`],
 
     ['Trabajo en línea y cuerpo técnico', `<ul>

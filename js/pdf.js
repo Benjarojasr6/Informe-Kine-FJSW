@@ -256,7 +256,25 @@
     K.aviso('En la ventana de impresión elige “Guardar como PDF”');
     setTimeout(() => window.print(), 250);
   }
-  async function generar(titulo, trabajo, htmlRespaldo) {
+  // v1.9.58 · Entrega de imágenes JPG (informes de Bienestar): se comparten o se descargan, una por página.
+  function entregarJPG(paginas, titulo) {
+    const base = nombreArchivo(titulo).replace(/\.pdf$/, ''), n = paginas.length;
+    const files = paginas.map((p, i) => new File([p.jpg], base + (n > 1 ? ' - ' + (i + 1) : '') + '.jpg', { type: 'image/jpeg' }));
+    let puede = false;
+    try { puede = !!(navigator.canShare && navigator.canShare({ files })); } catch (x) { puede = false; }
+    const tactil = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    const bajar = () => files.forEach((f, i) => setTimeout(() => descargar(f, f.name), i * 350));
+    K.pdf.ultimoJPG = files; // para las pruebas
+    if (!puede && !tactil) { bajar(); K.aviso(n > 1 ? n + ' imágenes descargadas' : 'Imagen descargada'); return; }
+    const mb = (files.reduce((a, f) => a + f.size, 0) / 1048576).toFixed(1).replace('.', ',');
+    K.modal({
+      titulo: n > 1 ? 'Imágenes listas' : 'Imagen lista',
+      cuerpo: `<p style="margin:0 0 6px"><b>${e(base)}</b>${n > 1 ? ' (' + n + ' imágenes)' : ''}</p><p class="suave" style="margin:0 0 10px">${mb} MB</p>
+        <p style="margin:0">${puede ? 'Toca <b>Compartir o guardar</b> para mandarla por WhatsApp o guardarla en la galería.' : 'Toca <b>Descargar</b> para guardarla.'}</p>`,
+      botones: [{ txt: 'Descargar', cls: 'sec', cerrar: false, fn: bajar }].concat(puede ? [{ txt: 'Compartir o guardar', cerrar: false, fn: () => { navigator.share({ files, title: base }).catch(() => { /* la persona cerró el menú */ }); } }] : [])
+    });
+  }
+  async function generar(titulo, trabajo, htmlRespaldo, salida) {
     if (generar.ocupado) return;
     generar.ocupado = true; cancelado = false;
     progreso('Preparando el PDF…', 0);
@@ -264,6 +282,7 @@
       await preparar();
       const paginas = await trabajo();
       if (cancelado) { K.aviso('Cancelado'); return; }
+      if (salida === 'jpg') { quitarProgreso(); entregarJPG(paginas, titulo); return; }
       progreso('Armando el archivo…', 1);
       await pausa(20);
       const blob = armarPDF(paginas, titulo);
@@ -272,7 +291,7 @@
     } catch (x) {
       if (window.console) console.warn('PDF:', x && x.message);
       quitarProgreso();
-      if (htmlRespaldo) { respaldoImprimir(htmlRespaldo, titulo); }
+      if (htmlRespaldo && salida !== 'jpg') { respaldoImprimir(htmlRespaldo, titulo); }
       else K.aviso('No se pudo generar el PDF en este dispositivo', true);
     } finally { quitarProgreso(); generar.ocupado = false; }
   }
@@ -282,7 +301,7 @@
     modo() { return modoSVG(); },
     // Páginas ya diseñadas en tamaño carta (cada texto HTML es una <section class="pagina">).
     // tam (opcional): { w, h } en px de CSS para páginas que no son carta vertical (p. ej. 1440 × 810 horizontal).
-    paginas(htmls, titulo, tam) {
+    paginas(htmls, titulo, tam, salida) {
       const PW = tam && tam.w ? tam.w : LW, PH = tam && tam.h ? tam.h : LH;
       return generar(titulo, async () => {
         const css = await cssEmbebido(), out = [], modo = await modoSVG();
@@ -296,8 +315,10 @@
           c.width = c.height = 1; await pausa(0);
         }
         return out;
-      }, htmls.join(''));
+      }, htmls.join(''), salida);
     },
+    // Imágenes JPG de las mismas páginas (v1.9.58)
+    imagenes(htmls, titulo, tam) { return K.pdf.paginas(htmls, titulo, tam, 'jpg'); },
     // Documento largo (informe de partido, informe semanal, registro clínico): se corta en páginas con márgenes.
     documento(html, titulo) {
       return generar(titulo, async () => {

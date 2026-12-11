@@ -788,3 +788,42 @@ mark.epi-rep { background: #fff200; color: #1f2937; padding: 0 3px; border-radiu
 .fo-rowtab { display: grid; grid-template-columns: 1fr 90px 1fr auto; gap: 8px; margin-bottom: 8px; align-items: end; }
 .fo-rowtab .fo-quitar { min-width: 40px; margin-bottom: 4px; }
 .aviso-plana { background: #fff3cd; color: #7a4b00; border: 1px solid #e8c15a; border-radius: 10px; padding: 8px 12px; margin: 8px 0; font-size: 14px; }
+
+/* AUD-U14 · (PDF/vista previa del informe, aparte) texto «Sin … en este período»: gris con contraste 5,3:1 en vez de 3,45:1; no cambia el diseño */
+.tarjeta .vacio { color: #6b6b6b; }
+
+/* ---- v1.9.58 · Bienestar: informes diario y de carga ---- */
+.bnr { background: #fff; color: #1c2420; font-family: Inter, Arial, sans-serif; padding: 0 0 18px; box-sizing: border-box; }
+.bnr-h { background: #0e4f35; color: #fff; padding: 16px 24px 12px; }
+.bnr-h h1 { margin: 0; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: .01em; }
+.bnr-h p { margin: 6px 0 0; font-size: 13px; opacity: .92; line-height: 1.35; }
+.bnr-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 24px; }
+.bnr-chips span { padding: 4px 14px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+.bnr-chips.ley { background: #f2f6f3; }
+.bnr-sec { margin: 8px 24px 0; }
+.bnr-sec-t, .bnr-cat-t { background: #0e4f35; color: #fff; font-weight: 800; font-size: 17px; padding: 7px 14px; letter-spacing: .03em; }
+.bnr-sec .bnr-chips { padding: 8px 0; }
+.bnr-cat { margin: 14px 24px 0; }
+.bnr-grid { display: flex; gap: 22px; align-items: flex-start; }
+.bnr-izq { flex: 0 0 600px; } .bnr-der { flex: 1; min-width: 0; }
+.bnr-der h3 { margin: 4px 0 0; font-size: 14px; color: #0e4f35; }
+.bnr-t { border-collapse: collapse; width: 100%; font-size: 13px; }
+.bnr-t th { background: #14583d; color: #fff; padding: 5px 4px; font-size: 12.5px; font-weight: 700; border: 1px solid #fff; text-align: center; line-height: 1.2; }
+.bnr-t th small { font-weight: 500; font-size: 11px; }
+.bnr-t th.sm { font-size: 11.5px; }
+.bnr-t td { border: 1px solid #d5dcd8; padding: 4px 6px; height: 30px; }
+.bnr-t td.c { text-align: center; } .bnr-t td.n { text-align: right; padding-right: 8px; } .bnr-t td.nom { white-space: nowrap; }
+.bnr-t td.est { font-size: 12px; white-space: nowrap; }
+.bnr-t td.obs { font-size: 12px; max-width: 150px; } .bnr-t td.mot { font-size: 12px; min-width: 130px; }
+.bnr-t tr.inc td { background: #eceff1; color: #6b7785; }
+.bnr-t tr.prom td { background: #e8f1ea; font-weight: 700; }
+.bnr-t tr.fuera td { background: #f4f5f4; color: #6b7785; }
+.bnr-t sup { font-size: 10px; margin-left: 1px; }
+.bnr-d { font-size: 12.5px; } .bnr-d td { padding: 3px 5px; height: 28px; }
+.bnr-lec { margin-top: 14px; background: #f3f8f4; border-top: 3px solid #14583d; padding: 12px 18px 14px; }
+.bnr-lec h3 { margin: 0 0 8px; color: #14583d; font-size: 16px; }
+.bnr-lec ul { margin: 0; padding-left: 20px; } .bnr-lec li { margin: 0 0 7px; font-size: 13.5px; line-height: 1.45; }
+.bnr-caja { margin-top: 10px; border-radius: 6px; padding: 10px 14px; font-size: 13px; }
+.bnr-caja p { margin: 4px 0; color: #55626a; } .bnr-caja ul { margin: 6px 0; padding-left: 20px; columns: 2; } .bnr-caja ul.cols { columns: 3; } .bnr-caja li { font-size: 13px; margin: 0 0 3px; break-inside: avoid; }
+.bnr-caja.warn { background: #fff8dc; border: 1.5px solid #e0b92d; } .bnr-caja.bien { background: #e8f3ec; border: 1.5px solid #14583d; }
+.bnr-pie { margin: 12px 24px 0; font-size: 11.5px; color: #6b7785; }

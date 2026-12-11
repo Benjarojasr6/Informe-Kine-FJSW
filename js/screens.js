@@ -755,7 +755,11 @@
     });
   };
 
-  function pManual() { return `<div class="titulo-vista"><h1>Manual de uso</h1></div>${K.manualHTML()}`; }
+  // v1.9.58 · «Bienestar» reemplaza a la pestaña Manual (el Manual pasó a Ajustes, entre «Cuenta administrador» e «Instalar y versión»)
+  function pBienestar() {
+    if (K.bnPantalla) return K.bnPantalla();
+    return `<div class="titulo-vista"><h1>Bienestar</h1></div><div class="card"><p class="sub">Cargando…</p></div>`;
+  }
 
   function pAjustes() {
     const inf = K.inf();
@@ -816,6 +820,7 @@
       ['cuenta', 'Cuenta administrador', 'Tu sesión de administrador', `
       ${K.tarjetaCuenta ? K.tarjetaCuenta() : ''}
       `],
+      ['manual', 'Manual de uso', 'Cómo usar cada parte de la app y qué cambió en cada versión', `<div data-manual-host>${abiertos.manual ? K.manualHTML() : ''}</div><!-- manual -->`],
       ['app', 'Instalar y versión', 'Cómo instalar la app y qué versión tienes', `
       <div class="card ayuda"><h2>Instalar la app</h2>
         <ol><li>Sube estos archivos a un repositorio de GitHub y activa <b>GitHub Pages</b>.</li><li>Abre la dirección en <b>Chrome</b>.</li><li>Menú ⋮ → <b>Instalar aplicación</b> (o “Agregar a pantalla de inicio”).</li></ol>
@@ -864,6 +869,7 @@
   document.addEventListener('toggle', (ev) => {
     const d = ev.target;
     if (d && d.matches && d.matches('details[data-ll-det]')) K.ui.llaveAbierta = d.open;
+    if (d && d.matches && d.matches('details[data-ajg="manual"]') && d.open) { const h = d.querySelector('[data-manual-host]'); if (h && !h.firstChild) h.innerHTML = K.manualHTML(); } // el Manual es largo: se dibuja al abrirlo
     if (d && d.matches && d.matches('details[data-ajg]')) { K.ui.ajAbierto = K.ui.ajAbierto || {}; K.ui.ajAbierto[d.dataset.ajg] = d.open; const t = document.querySelector('.aj-todo'); if (t) t.textContent = [...document.querySelectorAll('details[data-ajg]')].every((x) => x.open) ? 'Cerrar todo' : 'Abrir todo'; }
   }, true);
   Object.assign(K.acciones, {
@@ -883,16 +889,16 @@
   });
 
   /* ======================= Enrutador y eventos ======================= */
-  K.PANTALLAS = [['informe', 'Informe', pInforme], ['registrar', 'Registrar', pRegistrar], ['jugadores', 'Jugadores', pJugadores], ['calendario', 'Partidos', pCalendario], ['manual', 'Manual', pManual], ['ajustes', 'Ajustes', pAjustes]];
+  K.PANTALLAS = [['informe', 'Informe', pInforme], ['registrar', 'Registrar', pRegistrar], ['jugadores', 'Jugadores', pJugadores], ['calendario', 'Partidos', pCalendario], ['bienestar', 'Bienestar', pBienestar], ['ajustes', 'Ajustes', pAjustes]];
   K.render = function () {
     const inf = K.inf();
     if (!inf) { document.body.classList.remove('inicio'); document.getElementById('top').innerHTML = `<img src="img/insignia-512.png" alt=""><div class="tit"><b>Kinesiología Fútbol Joven SW</b><span>Sin informes</span></div>${K.chipNube ? K.chipNube() : ''}`; document.getElementById('view').innerHTML = '<div class="card"><p class="vacio-msg">Todavía no hay informes publicados.</p></div>'; return; }
     const per = periodo();
     const top = document.getElementById('top');
     document.body.classList.toggle('inicio', !K.ui.cat);
-    top.innerHTML = `<img src="img/insignia-512.png" alt=""><div class="tit"><b>Kinesiología Fútbol Joven SW</b><span>${K.ui.cat ? (K.rol === 'tecnico' ? e(K.vistaTexto()) : 'Sub ' + K.ui.cat + ' · informe ' + e(inf.nombre)) + ' · ' + e(per.completo) : 'Inicio'}</span></div>${K.chipNube ? K.chipNube() : ''}${K.botonBuscar ? K.botonBuscar() : ''}${K.rol === 'tecnico' ? K.selectorVista() : K.selectorCat()}`;
-    document.getElementById('nav').innerHTML = K.PANTALLAS.map(([id, t]) => `<button data-nav="${id}" class="${(K.ui.pantalla === 'bitacora' || K.ui.pantalla === 'foco' ? 'informe' : K.ui.pantalla === 'temporada' ? 'ajustes' : K.ui.pantalla) === id ? 'act' : ''}" aria-label="${t}">${K.uiIco(id, 24)}<span>${t}</span></button>`).join('');
-    if (!K.puedeEditar()) K.ui.pantalla = 'informe';
+    top.innerHTML = `<img src="img/insignia-512.png" alt=""><div class="tit"><b><span class="t-lg">Kinesiología Fútbol Joven SW</span><span class="t-sm">Kine Fútbol Joven SW</span></b><span>${K.ui.cat ? (K.rol === 'tecnico' ? e(K.vistaTexto()) : '<i class="t-lg">Sub ' + K.ui.cat + ' · informe ' + e(inf.nombre) + ' · ' + e(per.completo) + '</i><i class="t-sm">Sub ' + K.ui.cat + ' · ' + e(String(per.completo).replace(/^Informe /, '').replace(/^./, (c) => c.toUpperCase())) + '</i>') : 'Inicio'}</span></div>${K.chipNube ? K.chipNube() : ''}${K.botonBuscar ? K.botonBuscar() : ''}${K.rol === 'tecnico' ? K.selectorVista() : K.selectorCat()}`;
+    document.getElementById('nav').innerHTML = K.PANTALLAS.filter(([id]) => K.puedeEditar() || id === 'informe' || id === 'bienestar').map(([id, t]) => `<button data-nav="${id}" class="${(K.ui.pantalla === 'bitacora' || K.ui.pantalla === 'foco' ? 'informe' : K.ui.pantalla === 'temporada' ? 'ajustes' : K.ui.pantalla) === id ? 'act' : ''}" aria-label="${t}">${K.uiIco(id, 24)}<span>${id === 'jugadores' ? '<i class="n-lg">Jugadores</i><i class="n-sm">Plantel</i>' : t}</span></button>`).join('');
+    if (!K.puedeEditar() && K.ui.pantalla !== 'bienestar') K.ui.pantalla = 'informe';
     const pant = K.ui.pantalla === 'bitacora' && K.pBitacora ? ['bitacora', 'Registro clínico', K.pBitacora] : K.ui.pantalla === 'foco' && K.pFoco ? ['foco', 'Jugadores foco', K.pFoco] : K.ui.pantalla === 'temporada' && K.pTemporada ? ['temporada', 'Nueva temporada', K.pTemporada] : K.PANTALLAS.find((p) => p[0] === K.ui.pantalla) || K.PANTALLAS[0];
     const y = window.scrollY;
     document.getElementById('view').innerHTML = K.ui.cat ? pant[2]() : K.rol === 'tecnico' ? K.inicioTecnico() : K.inicioHTML();

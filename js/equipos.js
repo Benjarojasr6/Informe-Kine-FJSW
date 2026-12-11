@@ -54,7 +54,8 @@
   K.EQUIPOS_BASE.forEach((x) => { const k = limpia(x[0]); ALIAS.set(k, k); (x[2] || []).forEach((a) => ALIAS.set(limpia(a), k)); });
   K.equipoClave = (nombre) => { const k = limpia(nombre); return ALIAS.get(k) || k; };
   K.equipoEsBase = (nombre) => K.EQUIPOS_BASE.some((x) => limpia(x[0]) === K.equipoClave(nombre));
-  K.escudoSrc = (x) => (x && x.d ? x.d : x && x.l ? `img/rivales/${x.l}.png` : '');
+  K.ESCUDO_GEN = 'img/escudo-generico.png'; // v1.9.58 · escudo para equipos sin escudo
+  K.escudoSrc = (x) => (x && x.d ? x.d : x && x.l ? `img/rivales/${x.l}.png` : K.ESCUDO_GEN);
 
   /* ---------- Selector de equipo con escudo (lista desplegable con buscador) ---------- */
   const ico = (x) => (K.escudoSrc(x) ? `<img src="${e(K.escudoSrc(x))}" alt="">` : '');

@@ -177,8 +177,8 @@ hr.sep { border: 0; border-top: 1px solid var(--linea); margin: 12px 0; }
 /* ---------- Inicio y selector de categoría ---------- */
 .top .sel-cat { width: auto; min-width: 96px; background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 8px; padding: 6px 8px; font-size: 13px; font-weight: 600; }
 .top .sel-cat option { color: #1c2420; }
-body.inicio .nav, body.rol-tecnico .nav, body.acceso .nav, body.acceso .top { display: none; }
-body.inicio #app, body.rol-tecnico #app, body.acceso #app { padding-left: 0; padding-bottom: 24px; }
+body.inicio .nav, body.acceso .nav, body.acceso .top { display: none; }
+body.inicio #app, body.acceso #app { padding-left: 0; padding-bottom: 24px; }
 body.acceso #app { padding-top: 0; }
 .inicio { max-width: 640px; margin: 0 auto; padding-top: 8px; }
 .inicio-cab { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
@@ -238,7 +238,7 @@ body.acceso #app { padding-top: 0; }
 #update-banner .btn.ghost { background: transparent; color: #fff; padding: 6px 10px; font-size: 20px; }
 @media (min-width: 700px) { #update-banner { left: auto; right: 20px; max-width: 460px; } }
 @media (min-width: 900px) { #update-banner { bottom: 20px; } } /* con menú lateral; en tablet vertical sigue sobre la barra inferior */
-body.inicio #update-banner, body.rol-tecnico #update-banner, body.acceso #update-banner { bottom: 16px; }
+body.inicio #update-banner, body.acceso #update-banner { bottom: 16px; }
 
 /* ---------- v1.1: banner de vista, bitácora, vistas del cuerpo técnico ---------- */
 .vista-banner { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; background: var(--verde-2); color: #fff; border-radius: 12px; padding: 10px 14px; margin: 0 0 10px; }
@@ -1619,3 +1619,113 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .ll-det > summary::after { content: '▾'; margin-left: 8px; }
 .ll-det[open] > summary::after { content: '▴'; }
 .ll-cuerpo { margin-top: 8px; }
+
+/* =====================================================================
+   AUDITORÍA VISUAL (1.9.58 · cada bloque AUD-Un es independiente)
+   ===================================================================== */
+
+/* AUD-U01 · Encabezado: en celular el título corto cabe completo y el subtítulo no repite el nombre del informe */
+.top .tit .t-sm, .top .tit i.t-sm { display: none; } .top .tit i { font-style: normal; }
+@media (max-width: 520px) {
+  .top .tit .t-lg, .top .tit i.t-lg { display: none; }
+  .top .tit .t-sm { display: inline; } .top .tit i.t-sm { display: inline; }
+  .top .tit b { font-size: 15.5px; }
+}
+
+/* AUD-U02 · Barra inferior: 9,5 → 10,5 px; en celular «Jugadores» se muestra como «Plantel» para que no se pegue con «Registrar» (13 px no cabe con 8 pestañas: ver alternativa en el tablero) */
+.nav i { font-style: normal; } .nav .n-sm { display: none; }
+@media (max-width: 520px) { .nav button { font-size: 10.5px; letter-spacing: -.1px; padding: 0; } .nav .n-lg { display: none; } .nav .n-sm { display: inline; } }
+@media (max-width: 360px) { .nav button { font-size: 10px; } }
+
+/* AUD-U03 · Kine · Lesionados: en celular los botones bajan a su propia fila y el nombre/lesión se leen completos (antes: «Nicolás Carvac…») */
+@media (max-width: 520px) {
+  .kfila.kf-compacta { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "asis" "sel"; gap: 6px; padding: 10px 2px 12px; }
+  .kf-compacta .kf-top .txt b, .kf-compacta .kf-top .txt span { white-space: normal; overflow: visible; text-overflow: clip; }
+  .kf-compacta .kf-top .txt span { font-size: 13px; }
+  .kf-compacta .kf-asis { justify-content: flex-start; gap: 10px; }
+}
+
+/* AUD-U04 · Pestañas de Kine (y Jugadores): grilla pareja en vez de dejar una pestaña huérfana en la segunda fila */
+@media (max-width: 520px) {
+  .tabs.kine-secs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tabs.kine-secs button { text-align: center; min-height: 44px; }
+}
+
+/* AUD-U06 · Informe de partido: título corto y sin puntos separadores (ocupaba 4 líneas) */
+.pt-h1 .pt-pre { display: block; font: 600 13px Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); }
+@media (max-width: 520px) { .pt-h1 { font-size: 20px !important; line-height: 1.2; } .pt-h1 .pt-pre { font-size: 13px; } }
+
+/* AUD-U07 · Etiquetas de momento del partido (Pre partido, Entretiempo…): contraste mínimo 4,5:1 */
+/* (el color se corrige en MOM_COL, js/partidos.js) */
+
+/* AUD-U08 · Botones de pestaña apagados: gris más oscuro (4,34 → 5,6:1) */
+.seg button { color: #4f5b55; }
+
+/* AUD-U10 · Jugadores: filtros en un solo bloque más compacto (la lista sube ~230 px) */
+@media (max-width: 520px) {
+  .jtabs-fila { flex-wrap: nowrap; gap: 6px; } .jtabs-fila .seg.jtabs { flex: 1 1 0; min-width: 0; } .jtabs-fila .seg.jtabs:last-child { flex: 2 1 0; }
+  #view .seg.jtabs button { padding: 6px 4px; font-size: 13px; line-height: 1.15; min-height: 44px; }
+}
+
+/* AUD-U11 · Ficha · "Por temporada": la tabla cabe en el ancho del celular (se cortaba "Partidos (min)") */
+.fr-t th .t-sm { display: none; }
+@media (max-width: 520px) { .fr-t { width: 100%; table-layout: fixed; font-size: 13px; } .fr-t th { font-size: 13px; text-transform: none; letter-spacing: 0; padding: 4px 2px; } .fr-t th .t-lg { display: none; } .fr-t th .t-sm { display: inline; } .fr-t td { padding: 6px 2px; } }
+
+/* AUD-U12 · Ajustes · Indicadores del resumen: el título ya no se parte en 3 líneas; los botones bajan a su propia fila */
+@media (max-width: 520px) {
+  .item[data-acc="editInd"] { flex-wrap: wrap; row-gap: 4px; }
+  .item[data-acc="editInd"] .txt { flex: 1 1 calc(100% - 64px); }
+  .item[data-acc="editInd"] > button:first-of-type { margin-left: auto; }
+}
+
+/* AUD-U13 · Letras de leyenda del calendario de Kine (L, R, A): 12 px → 13 px */
+#view .kc-L.inl, #view .kc-R.inl, #view .kc-A.inl, #view .kc-n { font-size: 13px; }
+#view .as-Lt { font-size: 13px; }
+
+/* AUD-U15 · Ventanas de lesión/molestia · Gravedad: «Por definir» con contraste 4,5:1 (era 2,5:1) y botones en grilla 3×2 pareja en celular */
+.seg.g button.act[data-v=pordefinir] { background: #5b676d; color: #fff; }
+@media (max-width: 520px) { .hoja .seg.g { display: grid; grid-template-columns: repeat(3, 1fr); } .hoja .seg.g button { min-height: 44px; padding: 6px 4px; text-align: center; } }
+
+/* AUD-U01b · «Sincronizado» en celular: solo una luz (verde = sincronizado, ámbar = guardando, rojo = sin conexión); el texto queda para lectores de pantalla y al mantener el dedo */
+@media (max-width: 520px) {
+  .top .nube-chip { padding: 0; background: none; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; }
+  .top .nube-chip::before { margin: 0; width: 12px; height: 12px; box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 0 8px currentColor; }
+  .top .nube-chip.ok::before { box-shadow: 0 0 0 3px rgba(123,224,154,.25); } .top .nube-chip.pend::before { box-shadow: 0 0 0 3px rgba(243,201,105,.3); } .top .nube-chip.off::before { box-shadow: 0 0 0 3px rgba(239,138,128,.3); }
+  .top .nube-chip .nc-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+@media (max-width: 520px) { /* AUD-U01c · más lugar para el título en celular */
+  .top { gap: 6px; } .top img { width: 34px; height: 34px; } .top .sel-cat { min-width: 84px; padding: 6px 6px; } .top .tit b { font-size: 15px; }
+}
+@media (max-width: 380px) { .top .tit b { font-size: 14px; white-space: normal; line-height: 1.1; } .top .sel-cat { min-width: 76px; } }
+.top .tit b > span { font-size: inherit; opacity: 1; white-space: inherit; overflow: visible; text-overflow: clip; }
+
+/* ---- v1.9.58 · Bienestar (pantalla de kinesiólogos y CT) ---- */
+.bn-tabs { margin: 0 0 12px; } .bn-tabs .seg { width: 100%; display: flex; } .bn-tabs .seg button { flex: 1; min-height: 44px; font-size: 14px; }
+.bn-fecha { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.bn-fin { flex: 1; min-width: 160px; display: flex; flex-direction: column; text-align: center; font-weight: 700; color: var(--verde-2); position: relative; min-height: 44px; justify-content: center; }
+.bn-fin input[type=date] { font-size: 14px; margin-top: 4px; }
+.bn-res { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+.bn-res div { background: var(--verde-claro); border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 13px; color: var(--verde-2); }
+.bn-res b { display: block; font-size: 20px; } .bn-res span { display: block; font-size: 12.5px; color: var(--suave); }
+.bn-lista { display: flex; flex-direction: column; }
+.bn-fila { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 4px; border-bottom: 1px solid var(--linea); cursor: pointer; min-height: 52px; }
+.bn-fila:active { background: #f5f8f6; }
+.bn-nom { flex: 1 1 150px; min-width: 130px; } .bn-nom b { display: block; } .bn-nom small { display: block; font-size: 13px; color: var(--suave); }
+.bn-chips { display: flex; gap: 6px; flex-wrap: wrap; flex: 2 1 200px; }
+.bn-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: #e8ecee; color: #55626a; }
+.bn-pill.ok { background: #dff3e6; color: #17703a; } .bn-pill.av { background: #ffe3c2; color: #7a4300; }
+.bn-est { display: inline-block; padding: 5px 10px; border-radius: 8px; font-size: 13px; font-weight: 700; min-width: 100px; text-align: center; }
+.bn-btns { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; } .bn-btns .btn { min-height: 44px; }
+.bn-rev { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--linea); } .bn-rev small { display: block; font-size: 13px; color: var(--suave); }
+.bn-dia-cfg { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.bn-mins { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 8px; }
+.bn-calf > b { display: block; margin-bottom: 8px; color: var(--verde-2); }
+.bn-opc { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 6px 0; min-height: 44px; }
+.bn-link { display: flex; gap: 8px; align-items: center; margin: 8px 0; } .bn-link input { flex: 1; min-width: 0; font-size: 14px; }
+.bn-rut { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 0; } .bn-rut input { max-width: 170px; }
+.bn-checks { display: flex; gap: 14px; flex-wrap: wrap; } .bn-checks .check { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.bn-res2 { padding: 6px 0; border-top: 1px solid var(--linea); } .bn-res2 .bnr-chips { padding: 6px 0; }
+.bn-res2 .bnr-chips span { padding: 3px 10px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+.bn-det h3 { margin: 12px 0 4px; font-size: 15px; color: var(--verde-2); } .bn-det p { margin: 4px 0; }
+.bn-tab { border-collapse: collapse; width: 100%; font-size: 13.5px; } .bn-tab th, .bn-tab td { border: 1px solid var(--linea); padding: 5px 6px; text-align: center; }
+.bn-prog { margin-top: 10px; font-weight: 600; color: var(--verde-2); }

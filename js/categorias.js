@@ -334,6 +334,8 @@
       <p class="inicio-ayuda"><b>¿Qué informe quieres ver?</b> Elige uno: puedes ver una sola categoría o el informe combinado de la pareja.</p>
       ${K.opcionesVista().map(({ g, ops }) => `<section class="inicio-grupo"><header><span>Informe</span><b>${e(g.nombre)}</b></header>
         <div class="inicio-cats">${ops.map(([v, t]) => `<button class="inicio-cat${v.endsWith('comb') || v.endsWith('todas') || v.endsWith('todasRes') ? ' comb' : ''}" data-ver="${v}"><b>${e(t)}</b><small>${v.endsWith('comb') ? 'Las dos categorías juntas' : v.endsWith('todas') ? 'Sub 15, 16, 18 y 20 en un solo informe, con la ficha de cada jugador' : v.endsWith('todasRes') ? 'Solo el resumen de todas las categorías, sin fichas individuales' : 'Solo jugadores de esta categoría'}</small></button>`).join('')}</div></section>`).join('')}
+      <section class="inicio-grupo"><header><span>Seguimiento diario</span><b>Bienestar</b></header>
+        <div class="inicio-cats"><button class="inicio-cat comb" data-acc="abrirBienestar"><b>Bienestar</b><small>Quién respondió, wellness, RPE y carga de la semana</small></button></div></section>
     </div>`;
   K.irInicio = () => { K.ui.cat = null; K.ui.jugadorId = null; K.render(); window.scrollTo(0, 0); };
 

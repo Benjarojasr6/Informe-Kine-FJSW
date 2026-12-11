@@ -268,7 +268,7 @@
       nLes: les.length, nMol: casos.length - les.length, zonas, reinc: zonas.filter((x) => x.n >= 2), porAnio, sinFecha: part.filter((p) => !p.f).length
     };
   };
-  const tablaAnios = (r) => `<table class="fr-t"><thead><tr><th>Año</th><th>Lesiones</th><th>Días perdidos</th><th>Atenciones</th><th>Partidos (min)</th></tr></thead><tbody>${r.porAnio.map((x) => `<tr data-anio="${x.anio}"><td><b>${x.anio}</b></td><td>${x.les}</td><td>${x.dias}</td><td>${x.at}</td><td>${x.pj}${x.pj ? ` <span class="suave">(${x.min})</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
+  const tablaAnios = (r) => `<table class="fr-t"><thead><tr><th>Año</th><th>Lesiones</th><th><span class="t-lg">Días perdidos</span><span class="t-sm">Días perd.</span></th><th><span class="t-lg">Atenciones</span><span class="t-sm">Atenc.</span></th><th><span class="t-lg">Partidos (min)</span><span class="t-sm">Partidos</span></th></tr></thead><tbody>${r.porAnio.map((x) => `<tr data-anio="${x.anio}"><td><b>${x.anio}</b></td><td>${x.les}</td><td>${x.dias}</td><td>${x.at}</td><td>${x.pj}${x.pj ? ` <span class="suave">(${x.min})</span>` : ''}</td></tr>`).join('')}</tbody></table>`;
   K.fichaResumen = function (inf, j) {
     const r = K.resumenJugador(j.id, K.anioVista()); if (!r) return '';
     const act = r.activas.map((a) => `<span class="fr-les" data-lesionado><b>Lesionado · día ${a.dia || '—'}</b>${a.c.conmocion ? '<i class="chip g-grave" data-conmocion>Conmoción</i>' : ''}${a.zona ? `<small>${e(a.zona)}</small>` : `<small>${e(a.c.titulo)}</small>`}</span>`).join('');

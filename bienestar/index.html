@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#154c2b">
+<meta name="robots" content="noindex">
+<title>Bienestar SW</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="cab"><img src="../icon-192.png" alt=""><div><b>Bienestar SW</b><span>Fútbol joven · Santiago Wanderers</span></div></header>
+<main id="app" aria-live="polite"><p class="cargando">Cargando…</p></main>
+<div id="capa" hidden></div>
+<script>window.K = { hoy: function () { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); } };</script>
+<script src="../js/firebase-config.js"></script>
+<script src="../js/bn-core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

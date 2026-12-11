@@ -127,12 +127,14 @@
     if (K.rol === 'tecnico') return '<button type="button" class="btn ghost chico salir" data-salir>Salir</button>';
     if (K.rol !== 'admin') return '';
     const s = estadoNube();
-    return `<span class="nube-chip ${s}" data-nube>${s === 'ok' ? 'Sincronizado' : s === 'pend' ? 'Guardando…' : 'Sin conexión'}</span>`;
+    const t = s === 'ok' ? 'Sincronizado' : s === 'pend' ? 'Guardando…' : 'Sin conexión';
+    return `<span class="nube-chip ${s}" data-nube role="status" aria-label="${t}" title="${t}"><span class="nc-t">${t}</span></span>`;
   };
   function actualizarChip() {
     const c = document.querySelector('[data-nube]'); if (!c) return;
     const s = estadoNube(); c.className = 'nube-chip ' + s;
-    c.textContent = s === 'ok' ? 'Sincronizado' : s === 'pend' ? 'Guardando…' : (enVuelo > 0 ? 'Sin conexión · se subirá al volver' : 'Sin conexión');
+    const t = s === 'ok' ? 'Sincronizado' : s === 'pend' ? 'Guardando…' : (enVuelo > 0 ? 'Sin conexión · se subirá al volver' : 'Sin conexión');
+    c.innerHTML = '<span class="nc-t"></span>'; c.firstChild.textContent = t; c.setAttribute('aria-label', t); c.title = t;
   }
   window.addEventListener('online', actualizarChip); window.addEventListener('offline', actualizarChip);
 
@@ -484,6 +486,8 @@
   }
   K.nube = {
     _serializar: serializar, _aplicar: aplicar, _grandes: GRANDES, // (solo para las pruebas)
+    // Bienestar (v1.9.58): acceso a la base para las colecciones bn_*. null si no hay sesión.
+    bnApi: () => ((db && auth && auth.currentUser) ? { db, FV, TS, uid: auth.currentUser.uid } : null),
     // Para el chequeo de salud de Ajustes
     // Pregunta a Firebase si este administrador puede usar la zona privada (seguros). 'ok' | 'bloqueado' | 'error' | 'na'
     probarPrivado: async () => {

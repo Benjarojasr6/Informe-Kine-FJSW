@@ -10,7 +10,7 @@
   const MOMENTOS = [['pre', 'Pre partido'], ['t1', '1.er tiempo'], ['et', 'Entretiempo'], ['t2', '2.º tiempo'], ['post', 'Post partido']];
   const MOM_ORD = { pre: 0, t1: 1, et: 2, t2: 3, post: 4 };
   const MOM_TXT = Object.fromEntries(MOMENTOS);
-  const MOM_COL = { pre: '#8a9a90', t1: '#2f7a4a', et: '#c98f00', t2: '#3b5bb5', post: '#7b4fb8' };
+  const MOM_COL = { pre: '#5f6f66', t1: '#2f7a4a', et: '#8a5a00', t2: '#3b5bb5', post: '#7b4fb8' };
   // v1.9.22: el contacto dice con qué fue. «contacto» (sin detalle) es el valor antiguo: se conserva en lo ya registrado, pero ya no se ofrece.
   const MECANISMOS = [['contacto-balon', 'Con contacto · balón'], ['contacto-jugador', 'Con contacto · jugador'], ['contacto-suelo', 'Con contacto · suelo'], ['contacto-otro', 'Con contacto · otro elemento'], ['sin', 'Sin contacto'], ['na', 'No aplica']];
   K.MOMENTOS_PARTIDO = MOMENTOS;
@@ -22,7 +22,7 @@
   const anioPer = () => Number(K.state.periodo && K.state.periodo.anio) || new Date().getFullYear();
   const dia = (iso) => DIA_LARGO[new Date(iso + 'T12:00:00').getDay()];
   const nomJ = (id) => K.nombreJugadorGlobal(id);
-  const logoSrc = (p) => (p.logoData ? p.logoData : p.logo ? `img/rivales/${p.logo}.png` : '');
+  const logoSrc = (p) => (p.logoData ? p.logoData : p.logo ? `img/rivales/${p.logo}.png` : 'img/escudo-generico.png'); // sin escudo: escudo genérico (v1.9.58)
   const logo = (p) => (logoSrc(p) ? `<img src="${e(logoSrc(p))}" alt="">` : '');
   const catTxt = (p) => K.etiquetaCatPartido(p); // vacío si el partido no tiene categoría (no se muestra como una categoría)
   const sufCat = (p, sep) => (catTxt(p) ? (sep || ' · ') + catTxt(p) : '');
@@ -149,7 +149,7 @@
     const fila = (j) => { const r = resumen(inf, j.ps), aj = !!j.ajeno; return `<div class="item pl-it"${aj ? ' data-ajeno' : ' data-arr-item'} data-id="${e(j.jid)}">${ordenando ? `<button class="grip" data-grip aria-label="Arrastrar para cambiar el orden" title="Arrastra para cambiar el orden">${K.uiIco('arrastrar', 20)}</button>` : ''}<span class="mini-ico" data-acc="partInforme" data-id="${e(j.p0.id)}">${logo(j)}</span>
         <div class="txt" data-acc="partInforme" data-id="${e(j.p0.id)}"><b>${e(j.rival)}</b><span>${j.local ? 'Local' : 'Visita'}${j.jugado ? '' : ' · por jugar'}</span>${j.torneo ? `<span class="tag-torneo">${e(((K.torneoDePartido && K.torneoDePartido(inf, j.p0)) || {}).txt || j.torneo)}</span>` : ''}${resChips(j)}${citFila(j)}</div>
         ${aj ? `<span class="fecha-inline fecha-fija">${j.fecha ? e(fc(j.fecha)) : 'Sin fecha'}</span>` : `<input type="date" class="fecha-inline" min="2000-01-01" max="2100-12-31" value="${e(j.fecha || '')}" data-acc-change="fechaP" data-id="${e(j.jid)}" aria-label="Fecha del partido contra ${e(j.rival)}">`}
-        <div class="pl-acc">${r.n ? `<span class="chip">${r.n} atenc.</span>` : ''}${ed && !aj ? `<button type="button" class="btn sec chico" data-acc="editPartido" data-id="${e(j.jid)}">Editar</button>` : ''}<button type="button" class="btn chico" data-acc="partInforme" data-id="${e(j.p0.id)}">Informe</button>${ordenando ? `<button class="btn ghost chico" data-acc="subirP" data-id="${e(j.jid)}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="bajarP" data-id="${e(j.jid)}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button>` : ''}</div></div>`; };
+        <div class="pl-acc">${r.n ? `<span class="chip">${r.n} atenc.</span>` : ''}${ed ? `<button type="button" class="btn sec chico" data-acc="editPartido" data-id="${e(j.jid)}">Editar</button>` : ''}<button type="button" class="btn chico" data-acc="partInforme" data-id="${e(j.p0.id)}">Informe</button>${ordenando ? `<button class="btn ghost chico" data-acc="subirP" data-id="${e(j.jid)}" aria-label="Subir">${K.uiIco('arriba', 18)}</button><button class="btn ghost chico" data-acc="bajarP" data-id="${e(j.jid)}" aria-label="Bajar">${K.uiIco('abajo', 18)}</button>` : ''}</div></div>`; };
     return `<div class="card" data-partidos-lista><div class="fila sb wrap gap"><h2 style="margin:0">Partidos (${todos.length})</h2><div class="fila gap">${puedeOrdenar ? `<button class="btn ${ordenando ? '' : 'sec '}chico" data-acc="ordenarP" aria-pressed="${ordenando}">${ordenando ? 'Listo' : 'Ordenar'}</button>` : ''}${ed ? `<button class="btn sec chico" data-acc="nuevoPartido">${K.uiIco('mas', 16)} Agregar</button>` : ''}</div></div>
       <p class="sub">Un partido por rival: ahí eliges qué categorías juegan (por ejemplo Sub 20 y Sub 18 el mismo día). Toca el rival o <b>Informe</b> para ver todo lo del partido; <b>Editar</b> cambia el resto (local o visita, resultados, citados, etapa) y ahí también se elimina. La fecha se cambia directo en la fila. Este es el orden del calendario en el informe${inf.ordenPartidos ? ' (manual)' : ' (por fecha)'}.${ordenando ? ' Arrastra <b>⠿</b> o usa las flechas para cambiarlo.' : puedeOrdenar ? ' Toca <b>Ordenar</b> para cambiarlo.' : ''}${inf.ordenPartidos ? ' <a href="#" data-acc="ordenFecha">Volver al orden por fecha</a>' : ''}</p>
       ${todos.length > 5 ? `<input type="search" placeholder="Buscar rival, torneo o categoría…" value="${e(K.ui.partQ || '')}" data-acc-input="partBuscar" aria-label="Buscar partido" style="margin-bottom:10px">` : ''}
@@ -435,7 +435,7 @@
       : `<div class="card" style="margin-top:12px"><h2>Observaciones del partido</h2>${ps.map((x) => `<p class="sub" style="margin:8px 0 4px"><b>${e(catTxt(x) || 'Partido')}</b></p>${lineas(x.observaciones).length ? vinetas(x.observaciones) : '<p class="suave">Sin observaciones.</p>'}`).join('')}</div>`;
     return `<div class="titulo-vista"><div class="fila gap"><button class="btn sec chico" data-acc="partVolver">${K.uiIco('atras', 16)} ${K.ui.torneoId ? 'Torneo' : 'Partidos'}</button></div>
         <div class="fila gap wrap"><button class="btn sec chico" data-acc="partPdf" data-id="${e(p.id)}">${K.uiIco('pdf', 16)} PDF</button>${ed && vista !== 'comb' && K.conmocion ? `<button class="btn cm-btn" data-acc="partConmocion" data-id="${e(p.id)}">${K.uiIco('alerta', 18)} Sospecha de conmoción</button>` : ''}${ed && vista !== 'comb' ? `<button class="btn" data-acc="partIncNueva" data-id="${e(p.id)}">${K.uiIco('mas', 18)} Agregar atención</button>` : ''}</div></div>
-      <div class="fila gap" style="margin-bottom:10px"><span class="vs-logos"><span class="mini-ico" style="width:52px;height:52px"><img src="img/escudo-sw-vs.png" alt=""></span><b class="vs-t">vs</b><span class="mini-ico" style="width:52px;height:52px">${logo(jn) || `<span class="sin-logo">${e((jn.rival || '?').slice(0, 1))}</span>`}</span></span><div><h1 style="font-family:Caladea,serif;font-size:23px;color:var(--verde-2)">Informe Kinésico · Partido · vs ${e(jn.rival)}</h1><div class="suave">${jn.fecha ? e(dia(jn.fecha)) + ' ' + e(fc(jn.fecha)) + ' · ' : ''}${jn.local ? 'Local' : 'Visita'}${resultadosTxt(jn) ? ' · ' + e(resultadosTxt(jn)) : ''}${K.etapaTxt(jn.p0) ? ' · ' + e(K.etapaTxt(jn.p0)) : ''}${K.detalleTxt(jn.p0) ? ' · ' + e(K.detalleTxt(jn.p0)) : ''}${jn.jugado ? '' : jn.p0.susp ? '' : ' · por jugar'}${(() => { const td = K.torneoDePartido && K.torneoDePartido(inf, jn.p0); return td ? ` · <a href="#" data-acc="torneoAbrir" data-id="${e(td.t.id)}">${e(td.txt)}</a>` : jn.torneo ? ' · ' + e(jn.torneo) : ''; })()}</div></div></div>
+      <div class="fila gap" style="margin-bottom:10px"><span class="vs-logos"><span class="mini-ico" style="width:52px;height:52px"><img src="img/escudo-sw-vs.png" alt=""></span><b class="vs-t">vs</b><span class="mini-ico" style="width:52px;height:52px">${logo(jn) || `<span class="sin-logo">${e((jn.rival || '?').slice(0, 1))}</span>`}</span></span><div><h1 class="pt-h1" style="font-family:Caladea,serif;font-size:23px;color:var(--verde-2)"><span class="pt-pre">Informe kinésico · Partido</span>vs ${e(jn.rival)}</h1><div class="suave">${jn.fecha ? e(dia(jn.fecha)) + ' ' + e(fc(jn.fecha)) + ' · ' : ''}${jn.local ? 'Local' : 'Visita'}${resultadosTxt(jn) ? ' · ' + e(resultadosTxt(jn)) : ''}${K.etapaTxt(jn.p0) ? ' · ' + e(K.etapaTxt(jn.p0)) : ''}${K.detalleTxt(jn.p0) ? ' · ' + e(K.detalleTxt(jn.p0)) : ''}${jn.jugado ? '' : jn.p0.susp ? '' : ' · por jugar'}${(() => { const td = K.torneoDePartido && K.torneoDePartido(inf, jn.p0); return td ? ` · <a href="#" data-acc="torneoAbrir" data-id="${e(td.t.id)}">${e(td.txt)}</a>` : jn.torneo ? ' · ' + e(jn.torneo) : ''; })()}</div></div></div>
       ${tabs}
       ${vista === 'comb' ? '<p class="suave" style="margin:0 0 10px">Informe combinado: todas las categorías de este día juntas. Para agregar atenciones, minutos u observaciones elige una categoría arriba.</p>' : ''}
       ${vista !== 'comb' ? citadosCard(p, ed) : ''}
@@ -447,7 +447,8 @@
       ${K.torneos && K.torneos.antidopajeHTML ? (vista !== 'comb' ? K.torneos.antidopajeHTML(inf, p, ed) : K.torneos.antidopajeResumen(ps)) : ''}${minutos}
       ${obs}
       <div class="card" style="margin-top:12px"><h2>Datos del informe</h2><label class="campo"><span>Informe realizado por / partido cubierto por</span><input type="text" ${ed ? '' : 'disabled'} value="${e(p.realizadoPor || '')}" placeholder="${e(K.state.ultimoInformante || 'Ej. Benjamín Rojas')}" data-acc-change="partPor" data-id="${e(p.id)}"></label>
-        <div class="fila gap wrap">${ed && !ajeno ? `<button class="btn sec chico" data-acc="editPartido" data-id="${e(jn.jid)}">Editar datos del partido</button>` : ''}</div>${ajeno ? '<p class="suave" style="margin:8px 0 0">Partido combinado creado en otra categoría: sus datos (resultado, citados, etapa) se editan allá. Aquí anotas minutos y atenciones de tus jugadores.</p>' : ''}</div>`;
+        ${ajeno ? '<p class="suave" style="margin:8px 0 0">Partido combinado creado en otra categoría. Aquí anotas minutos y atenciones de tus jugadores; si hay que cambiar el resultado, los citados o la fecha, usa «Editar partido» (abajo): se guarda en el partido original y se ve en todas las categorías.</p>' : ''}</div>
+      ${ed ? `<div class="card" style="margin-top:12px"><h2>Editar el partido</h2><p class="sub">Cambia el equipo rival y su escudo, la fecha, local o visita, el resultado, el torneo y la etapa, los tiempos y los citados.</p><button type="button" class="btn" data-acc="editPartido" data-id="${e(jn.jid)}">${K.uiIco('editar', 18)} Editar partido</button></div>` : ''}`;
   };
 
   /* ---------- Formulario de una incidencia ---------- */
@@ -839,7 +840,7 @@
   };
   K.formPartido = function (jn, opt) {
     opt = opt || {};
-    const inf = K.inf(), g = K.grupoDe(K.ui.cat), cats = (g ? g.cats : [15, 16, 18, 20]).slice().sort((a, b) => b - a), rec = jn ? jn.p0 : null;
+    const inf = opt.inf || K.inf(), g = opt.inf ? K.grupoDeInforme(opt.inf) : K.grupoDe(K.ui.cat), cats = (g ? g.cats : [15, 16, 18, 20]).slice().sort((a, b) => b - a), rec = jn ? jn.p0 : null; // opt.inf (v1.9.58): editar un combinado desde otra categoría, sobre el informe donde vive
     const tors = () => { const ord = { 'En curso': 0, Planificado: 1, Terminado: 2 }; return (inf.torneos || []).slice().sort((a, b) => ord[K.torneos.estado(a)] - ord[K.torneos.estado(b)] || a.nombre.localeCompare(b.nombre, 'es')); };
     const tor0 = K.torneos.buscar(inf, rec ? rec.torneoId : opt.torneoId), fase0 = rec ? rec.fase || '' : opt.fase || '';
     const textoSolo = !!(rec && rec.torneo && !K.torneos.buscar(inf, rec.torneoId)); // torneo escrito a mano sin ficha (caso raro): se conserva si no lo cambias
@@ -1124,7 +1125,10 @@
     partGenSel(el) { estado().general = el.value; },
     partGenPdf() { const c = estado().general || 'todas', al = ALCANCES.find((a) => a[0] === c) || ALCANCES[0]; K.pdf.documento(htmlGeneral(c), `Informe Kinésico partidos ${al[1]} ${K.resolverPeriodo(K.state.periodo).completo}`); },
     nuevoPartido() { K.formPartido(); },
-    editPartido(el) { const jn = jornadaPorId(el.dataset.id); if (jn) K.formPartido(jn); },
+    editPartido(el) {
+      const jn = jornadaPorId(el.dataset.id); if (jn) { K.formPartido(jn); return; }
+      for (const o of K.state.informes) { if (o === K.inf()) continue; const j2 = K.jornadas(o).find((j) => j.jid === el.dataset.id || j.ps.some((p) => p.id === el.dataset.id)); if (j2) { K.formPartido(j2, { inf: o }); return; } }
+    },
     ordenarP() { K.ui.ordenarP = !K.ui.ordenarP; K.render(); },
     partBuscar(el) { K.ui.partQ = el.value; const pos = el.selectionStart; clearTimeout(K._partT); K._partT = setTimeout(() => { K.render(); const n = document.querySelector('[data-acc-input=partBuscar]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { /* nada */ } } }, 200); },
     fechaP(el) {

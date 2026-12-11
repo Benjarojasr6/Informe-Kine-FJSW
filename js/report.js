@@ -49,7 +49,7 @@
 
   /* ---------- Calendario y cuerpo técnico ---------- */
   function tarjetaPartido(j) {
-    const logo = j.logoData ? `<img src="${e(j.logoData)}" alt="">` : j.logo ? `<img src="img/rivales/${e(j.logo)}.png" alt="">` : `<span class="sin-logo">${e((j.rival || '?').slice(0, 1))}</span>`;
+    const logo = j.logoData ? `<img src="${e(j.logoData)}" alt="">` : j.logo ? `<img src="img/rivales/${e(j.logo)}.png" alt="">` : `<img src="img/escudo-generico.png" alt="">`;
     const fecha = j.fecha ? K.fechaCorta(j.fecha).slice(0, 5) : '';
     const res = j.ps.filter((p) => K.resTxt(p) || j.ps.length > 1).map((p) => `<small>${K.etiquetaCatPartido(p) ? K.etiquetaCatPartido(p) + ' · ' : ''}${e(K.resTxt(p) || '—')}</small>`).join('');
     return `<div class="partido${j.jugado ? '' : ' pendiente'}">${logo}<div class="p-txt"><b>${e(j.rival)}</b><span>${j.local ? 'LOCAL' : 'VISITA'}${fecha ? ' · ' + fecha : ''}${K.etapaCorta(j.p0.etapa) ? ' · ' + e(K.etapaCorta(j.p0.etapa)) : ''}</span>${res}</div></div>`;
