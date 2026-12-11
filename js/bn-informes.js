@@ -65,7 +65,7 @@
     return `<div class="bnr-cat"><div class="bnr-cat-t">SUB ${cat}</div><table class="bnr-t bnr-d"><thead><tr><th>Nº</th><th>JUGADOR</th><th>SUEÑO</th><th>FATIGA</th><th>DOLOR MUSC.</th><th>ESTRÉS</th><th>ÁNIMO</th><th>SCORE<br><small>(máx 25)</small></th><th>OBS. HOY</th><th>OBS. AYER</th><th>TQR<br><small>(máx 10)</small></th><th>RPE<br><small>(-1D)</small></th><th>ÍNDICE<br><small>TQR/RPE</small></th><th>MIN</th><th>UA</th><th>ESTADO</th><th>MOTIVO</th><th>MARCA</th></tr></thead><tbody>${cuerpo}${prom}</tbody></table></div>`;
   }
   function paginaDiaria(fecha, cats) {
-    const gid = (K.grupoDe(cats[0]) || {}).id, d = B.datos[fecha], et = C.etiquetaTxt(d, gid), ayer = C.suma(fecha, -1);
+    const d = B.datos[fecha], ayer = C.suma(fecha, -1), ets = cats.map((c) => C.etiquetaTxt(d, c)), et = ets.every((x) => x === ets[0]) ? ets[0] : cats.map((c, i) => (ets[i] ? 'Sub ' + c + ' ' + ets[i] : '')).filter(Boolean).join(' · ');
     return `<section class="bnr bnr-dia" style="width:1280px"><header class="bnr-h"><h1>${e(C.fmtLargo(fecha))}</h1><p>${et ? `<b>${e(et)}</b> · ` : ''}Wellness y TQR de hoy · RPE y minutos del día anterior (${e(C.fmtCorto(ayer))})</p></header>
       ${cats.map((c) => tablaDiaria(fecha, c)).join('')}
       <p class="bnr-pie">Sueño, fatiga y dolor: amarillo = 3, naranjo = 2, rojo = 1 · Estrés y ánimo: naranjo si es 2 o menos · RPE ≥ 9 en naranjo · FH = respondió fuera de horario · «-» = sin respuesta · Incierto = sin ninguna respuesta del día.</p></section>`;
@@ -86,12 +86,12 @@
   }
 
   /* ======================= INFORME DE CARGA (ACWR) ======================= */
-  function etiquetaSemana(lun, gid) {
-    for (let k = 0; k < 7; k++) { const x = C.etq(B.datos[C.suma(lun, k)], gid); if (x.label === 'MD') return x.rival ? 'vs ' + String(x.rival).toUpperCase() : 'con partido'; }
+  function etiquetaSemana(lun, cat) {
+    for (let k = 0; k < 7; k++) { const x = C.etq(B.datos[C.suma(lun, k)], cat); if (x.label === 'MD') return x.rival ? 'vs ' + String(x.rival).toUpperCase() : 'con partido'; }
     return '';
   }
   function datosCarga(cat, lun) {
-    const gid = (K.grupoDe(cat) || {}).id, dom = C.suma(lun, 6), hoy = C.hoy();
+    const dom = C.suma(lun, 6), hoy = C.hoy();
     const enCurso = hoy >= lun && hoy <= dom, hasta = enCurso ? hoy : dom;
     const desde = C.suma(lun, -28), cr = C.crit();
     const plantel = C.plantelRango(cat, lun, dom, B.datos, cr);
@@ -112,7 +112,7 @@
     });
     Object.keys(cr.fueraJ || {}).forEach((id) => { const j = C.jug(id); if (!j || filas.some((x) => x.j.id === id)) return; const c = K.catEn ? K.catEn(j, hasta) : K.catNum(j); if (Number(c) !== cat) return; if (!(conRegistro(id) || C.cargaSemana(B.datos, id, lun, cat).ua > 0 || [1, 2, 3, 4].some((k) => C.cargaSemana(B.datos, id, C.suma(lun, -7 * k), cat).ua > 0))) return; fuera.push({ j, est: 'manual', sal: '', motivo: cr.fueraJ[id] }); });
     const diasEntreno = C.diasEntreno(B.datos, lun, cat, hasta);
-    return { cat, gid, lun, dom, hasta, enCurso, filas, fuera, diasEntreno, cr, semRival: etiquetaSemana(lun, gid), sem: [4, 3, 2, 1].map((k) => ({ lun: C.suma(lun, -7 * k), rival: etiquetaSemana(C.suma(lun, -7 * k), gid) })) };
+    return { cat, lun, dom, hasta, enCurso, filas, fuera, diasEntreno, cr, semRival: etiquetaSemana(lun, cat), sem: [4, 3, 2, 1].map((k) => ({ lun: C.suma(lun, -7 * k), rival: etiquetaSemana(C.suma(lun, -7 * k), cat) })) };
   }
   const tipoSemana = (D) => (D.enCurso ? 'curso' : D.semRival ? 'partido' : 'libre');
   const textoSemana = (D) => (D.enCurso ? 'semana en curso (a la fecha)' : D.semRival ? `semana ${D.semRival}` : 'semana libre de partido');

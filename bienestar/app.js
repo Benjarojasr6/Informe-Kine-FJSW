@@ -103,7 +103,7 @@
   function formulario(t) {
     var hoy = estado.hoy, hh = hhmm();
     F = { t: t, cat: yo.c || 16, v: {}, tqr: null, rpe: null, mol: null, txt: '' };
-    var cl = C.clasificar(t, hoy, hh);
+    var cl = C.clasificar(t, hoy, hh, undefined, F.cat);
     var aviso = '';
     if (t === 'w' && cl.fuera) aviso = '<div class="cuando">Ya pasó la hora habitual para el wellness: quedará marcado como «fuera de horario».</div>';
     if (t === 'r' && cl.motivo === 'madrugada') aviso = '<div class="cuando">Es temprano: tu respuesta quedará como «fuera de horario» y tu kinesiólogo decidirá si es de ayer o de hoy.</div>';
@@ -135,7 +135,7 @@
     document.getElementById('mno').onclick = function () { $capa.hidden = true; $capa.innerHTML = ''; if (!F.txt) F.mol = null; pintarForm(); };
   }
   function enviar() {
-    var t = F.t, hoy = estado.hoy, hh = hhmm(), cl = C.clasificar(t, hoy, hh);
+    var t = F.t, hoy = estado.hoy, hh = hhmm(), cl = C.clasificar(t, hoy, hh, undefined, F.cat);
     var previo = t === 'w' ? estado.w : estado.r, ctl = t === 'w' ? estado.cw : estado.cr;
     var d = { f: hoy, jid: yo.jid, t: t, cat: F.cat, mol: F.mol ? F.txt.trim().slice(0, 300) : 'NADA', ts: FV.serverTimestamp(), fuera: cl.fuera ? 1 : 0, mot: cl.motivo || '', fa: cl.fa, pr: t === 'r' && cl.motivo === 'madrugada' ? 1 : 0, hh: hh, rv: previo ? (ctl ? ctl.rv : 1) : 1 };
     if (t === 'w') { d.v = ITEMS.map(function (it) { return F.v[it[0]]; }); d.tqr = F.tqr; } else d.rpe = F.rpe;

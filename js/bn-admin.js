@@ -12,7 +12,6 @@
     return u;
   };
   const esAdmin = () => K.rol !== 'tecnico';
-  const gidDe = (cat) => (K.grupoDe(cat) || {}).id || '';
   const horaTxt = (m) => (m && m.hh ? m.hh : '');
   const pill = (t, cls, titulo) => `<span class="bn-pill ${cls || ''}"${titulo ? ` title="${e(titulo)}"` : ''}>${e(t)}</span>`;
   const estChip = (est) => `<span class="bn-est" style="background:${est.col};color:${est.tx}">${e(est.t)}</span>`;
@@ -23,7 +22,7 @@
     if (K.ui.pantalla !== 'bienestar') return;
     const a = document.activeElement;
     if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.closest('#view')) return;
-    if (document.querySelector('#modal-root .hoja')) return;
+    if (document.querySelector('#modal-root .hoja')) { clearTimeout(B._rt); B._rt = setTimeout(B.alCambiar, 500); return; } // con un cuadro abierto espera y repinta al cerrarse
     K.render();
   };
 
@@ -50,10 +49,10 @@
     return { filas, nW, nR, nAl, nFuera, n: pl.length, d };
   }
   function vHoy(u) {
-    const ed = esAdmin(), gid = gidDe(u.cat), x = filasDia(u), d = x.d, et = C.etq(d, gid);
+    const ed = esAdmin(), x = filasDia(u), d = x.d, et = C.etq(d, u.cat);
     const nunca = x.filas.filter((r) => !r.visto).length;
     const lista = x.filas.map((r) => {
-      const wTxt = r.tieneW ? 'Wellness ' + (r.r.w ? horaTxt(r.r.w) : r.r.man ? '(a mano)' : '✓') : 'Wellness —';
+      const sc = C.score(r.r), wTxt = r.tieneW ? 'Wellness ' + (r.r.w ? horaTxt(r.r.w) : r.r.man ? '(a mano)' : '✓') + (sc.total != null ? ' · Score ' + sc.total : '') : 'Wellness —';
       const rTxt = r.tieneR ? 'RPE ' + r.r.rpe : 'RPE —';
       return `<div class="bn-fila" role="button" tabindex="0" data-acc="bnJug" data-j="${e(r.j.id)}">
         <div class="bn-nom"><b>${e(r.nombre)}</b><small>Última vez en la app: ${e(C.hace(r.visto))}</small></div>
@@ -71,15 +70,16 @@
       <div class="bn-btns"><button type="button" class="btn" data-acc="bnAviso" data-tipo="w">Avisar wellness</button><button type="button" class="btn" data-acc="bnAviso" data-tipo="r">Avisar RPE</button><button type="button" class="btn sec" data-acc="bnAviso" data-tipo="libre">Aviso con mensaje…</button></div>
       ${av ? `<p class="sub" style="margin-top:10px">Aviso activo: «${e(av.texto)}» · ${e(C.hace(av.ts))}${av.cats && av.cats.length ? ' · Sub ' + e(av.cats.join(', ')) : ' · todas'} <button type="button" class="btn ghost chico" data-acc="bnQuitarAviso">Quitar</button></p>` : '<p class="sub" style="margin-top:10px">No hay ningún aviso activo.</p>'}</div>` : '';
     const dia = ed ? `<div class="card"><h2>Este día</h2><div class="bn-dia-cfg">
-        <label class="campo"><span>Etiqueta (Sub ${gid})</span><select data-acc-change="bnDiaLab" data-f="${e(u.fecha)}">${K.opts([['', '— sin etiqueta —']].concat(C.ETIQ.map((t) => [t, t])), et.label)}</select></label>
-        ${et.label === 'MD' ? `<label class="campo"><span>Rival</span><input type="text" value="${e(et.rival)}" data-acc-change="bnDiaRival" data-f="${e(u.fecha)}" placeholder="Ej. Colo-Colo"></label>` : ''}
+        <label class="campo"><span>Etiqueta Sub ${u.cat}</span><select data-acc-change="bnDiaLab" data-f="${e(u.fecha)}" data-c="${u.cat}">${K.opts([['', '— sin etiqueta —']].concat(C.ETIQ.map((t) => [t, t])), et.label)}</select></label>
+        ${et.label === 'MD' ? `<label class="campo"><span>Rival</span><input type="text" value="${e(et.rival)}" data-acc-change="bnDiaRival" data-f="${e(u.fecha)}" data-c="${u.cat}" placeholder="Ej. Colo-Colo"></label>` : ''}
         <label class="campo"><span>Minutos de la sesión · Sub ${u.cat}</span><input type="number" inputmode="numeric" min="0" max="300" value="${d.min && d.min[u.cat] != null ? e(d.min[u.cat]) : ''}" data-acc-change="bnDiaMin" data-f="${e(u.fecha)}" data-c="${u.cat}" placeholder="Ej. 75"></label></div></div>`
-      : `<p class="sub">Día: <b>${e(C.etiquetaTxt(d, gid) || 'sin etiqueta')}</b>${d.min && d.min[u.cat] ? ' · ' + e(d.min[u.cat]) + ' min' : ''}</p>`;
+      : `<p class="sub">Día: <b>${e(C.etiquetaTxt(d, u.cat) || 'sin etiqueta')}</b>${d.min && d.min[u.cat] ? ' · ' + e(d.min[u.cat]) + ' min' : ''}</p>`;
     return `<div class="card"><div class="bn-fecha"><button type="button" class="btn sec" data-acc="bnFecha" data-d="-1" aria-label="Día anterior">${K.uiIco('atras', 20)}</button>
-        <label class="bn-fin"><span>${e(C.fmtLargo(u.fecha))}${C.etiquetaTxt(d, gid) ? ' · ' + e(C.etiquetaTxt(d, gid)) : ''}</span><input type="date" value="${e(u.fecha)}" data-acc-change="bnFechaIn" aria-label="Elegir fecha"></label>
+        <label class="bn-fin"><span>${e(C.fmtLargo(u.fecha))}${C.etiquetaTxt(d, u.cat) ? ' · ' + e(C.etiquetaTxt(d, u.cat)) : ''}</span><input type="date" value="${e(u.fecha)}" data-acc-change="bnFechaIn" aria-label="Elegir fecha"></label>
         <button type="button" class="btn sec" data-acc="bnFecha" data-d="1" aria-label="Día siguiente"><span style="display:inline-block;transform:rotate(180deg)">${K.uiIco('atras', 20)}</span></button>
         ${u.fecha !== C.hoy() ? '<button type="button" class="btn sec" data-acc="bnFecha" data-d="hoy">Hoy</button>' : ''}</div>
       <div class="bn-res"><div><b>${x.nW}</b> de ${x.n}<span>Wellness</span></div><div><b>${x.nR}</b> de ${x.n}<span>RPE</span></div><div><b>${x.nAl}</b><span>En alerta</span></div><div><b>${nunca}</b><span>Nunca han entrado</span></div></div>
+      ${!x.nW && !x.nR ? `<p class="sub">Nadie de la Sub ${u.cat} tiene datos este día: se asume que no hubo entrenamiento.</p>` : ''}
       ${x.nFuera ? `<p class="sub">${x.nFuera} respuesta${x.nFuera === 1 ? '' : 's'} fuera de horario.</p>` : ''}
       <div class="bn-lista">${lista}</div></div>
       ${revHTML}${avisoHTML}${dia}
@@ -88,10 +88,10 @@
   }
 
   /* ======================= CALENDARIO ======================= */
-  const partidosDe = (gid) => {
-    const g = K.GRUPOS.find((x) => x.id === gid), out = [], vistos = new Set();
+  const partidosDe = (cat) => {
+    const out = [], vistos = new Set();
     ((K.state && K.state.informes) || []).forEach((inf) => (inf.partidos || []).forEach((p) => {
-      if (!p.fecha || !C.esFecha(p.fecha)) return; if (!K.catsPartido(p).some((c) => g.cats.includes(c))) return;
+      if (!p.fecha || !C.esFecha(p.fecha)) return; if (!K.catsPartido(p).includes(cat)) return;
       const k = p.fecha + '|' + (p.rival || ''); if (vistos.has(k)) return; vistos.add(k); out.push({ fecha: p.fecha, rival: p.rival || '' });
     }));
     return out;
@@ -99,18 +99,18 @@
   C.partidosDe = partidosDe;
   function vCal(u) {
     const dias = []; for (let k = 0; k < 7; k++) dias.push(C.suma(u.semana, k));
-    const g = K.grupoDe(u.cat);
+    const g = K.grupoDe(u.cat), cats = g.cats;
     const card = (f) => {
-      const d = B.datos[f] || { min: {}, lab: {}, riv: {} }, et = C.etq(d, g.id);
+      const d = B.datos[f] || { min: {}, lab: {}, riv: {} }, ets = cats.map((c) => [c, C.etq(d, c)]);
       return `<div class="card bn-calf"><b>${e(C.fmtLargo(f))}</b>
-        <div class="bn-dia-cfg"><label class="campo"><span>Etiqueta Sub ${e(g.id)}</span><select data-acc-change="bnDiaLab" data-f="${e(f)}" data-gid="${e(g.id)}">${K.opts([['', '— sin etiqueta —']].concat(C.ETIQ.map((t) => [t, t])), et.label)}</select></label>
-        ${et.label === 'MD' ? `<label class="campo"><span>Rival</span><input type="text" value="${e(et.rival)}" data-acc-change="bnDiaRival" data-f="${e(f)}" data-gid="${e(g.id)}"></label>` : ''}</div>
-        <div class="bn-mins">${g.cats.map((c) => `<label class="campo"><span>Minutos Sub ${c}</span><input type="number" inputmode="numeric" min="0" max="300" value="${d.min && d.min[c] != null ? e(d.min[c]) : ''}" data-acc-change="bnDiaMin" data-f="${e(f)}" data-c="${c}"></label>`).join('')}</div></div>`;
+        <div class="grid2">${ets.map(([c, et]) => `<label class="campo"><span>Etiqueta Sub ${c}</span><select data-acc-change="bnDiaLab" data-f="${e(f)}" data-c="${c}">${K.opts([['', '— ninguna —']].concat(C.ETIQ.map((t) => [t, t])), et.label)}</select></label>`).join('')}</div>
+        ${ets.some(([, et]) => et.label === 'MD') ? `<div class="grid2">${ets.map(([c, et]) => et.label === 'MD' ? `<label class="campo"><span>Rival Sub ${c}</span><input type="text" value="${e(et.rival)}" data-acc-change="bnDiaRival" data-f="${e(f)}" data-c="${c}"></label>` : '<span></span>').join('')}</div>` : ''}
+        <div class="grid2">${cats.map((c) => `<label class="campo"><span>Minutos Sub ${c}</span><input type="number" inputmode="numeric" min="0" max="300" value="${d.min && d.min[c] != null ? e(d.min[c]) : ''}" data-acc-change="bnDiaMin" data-f="${e(f)}" data-c="${c}"></label>`).join('')}</div></div>`;
     };
     return `<div class="card"><div class="bn-fecha"><button type="button" class="btn sec" data-acc="bnSemana" data-d="-7" aria-label="Semana anterior">${K.uiIco('atras', 20)}</button>
       <div class="bn-fin"><span>Semana ${e(C.fmtRango(u.semana, C.suma(u.semana, 6)))} · ${e(C.fmt(u.semana))}</span></div>
       <button type="button" class="btn sec" data-acc="bnSemana" data-d="7" aria-label="Semana siguiente"><span style="display:inline-block;transform:rotate(180deg)">${K.uiIco('atras', 20)}</span></button></div>
-      <p class="sub">Las etiquetas son por grupo de categorías (Sub ${e(g.id)}), porque cada grupo juega en días distintos. Los minutos se piden por categoría y valen para todos los jugadores de esa categoría ese día.</p>
+      <p class="sub">Cada categoría tiene su propia etiqueta (MD) y sus minutos, porque a veces juegan en días distintos. Si en un día nadie de la categoría responde, se asume que no hubo entrenamiento.</p>
       <button type="button" class="btn sec" data-acc="bnSugerir">Sugerir etiquetas desde Partidos (solo días sin etiqueta)</button></div>
       ${dias.map(card).join('')}`;
   }
@@ -132,8 +132,8 @@
   }
 
   /* ======================= OPCIONES ======================= */
-  function vOpc() {
-    const cr = C.crit(), { con, sin } = B.jugadoresConRut(), pub = (B.indice && B.indice.n) || 0;
+  function vOpc(u) {
+    const cr = C.crit(), hor = C.horario(u.cat, cr), { con, sin } = B.jugadoresConRut(), pub = (B.indice && B.indice.n) || 0;
     const sw = (n, v) => K.seg('bn-inc-' + n, [['1', 'Incluir'], ['0', 'No incluir']], v ? '1' : '0');
     const url = new URL('bienestar/', location.href).href;
     return `<div class="card"><h2>Acceso de los jugadores</h2>
@@ -153,10 +153,12 @@
         <label class="campo"><span>Jugador</span><select data-bn-fj><option value="">— elegir —</option>${C.todosJ().filter((j) => !cr.fueraJ[j.id]).sort((a, b) => C.nombreBase(a).localeCompare(C.nombreBase(b), 'es')).map((j) => `<option value="${e(j.id)}">${e(C.nombreBase(j))} · ${e(j.categoria || '')}</option>`).join('')}</select></label>
         <label class="campo"><span>Motivo</span><input type="text" data-bn-fm maxlength="80" value="Promovido al plantel profesional"></label>
         <button type="button" class="btn sec" data-acc="bnPonerFuera">Sacar del análisis</button></div>
-      <div class="card"><h2>Horarios</h2>
-        <div class="grid2"><label class="campo"><span>Wellness: hasta las</span><input type="time" value="${e(cr.horaWellness)}" data-acc-change="bnHora" data-k="horaWellness"></label>
-        <label class="campo"><span>RPE: desde las</span><input type="time" value="${e(cr.horaRpe)}" data-acc-change="bnHora" data-k="horaRpe"></label></div>
-        <label class="campo"><span>Un RPE contestado antes de las (al día siguiente) queda «por revisar»</span><input type="time" value="${e(cr.horaMadrugada)}" data-acc-change="bnHora" data-k="horaMadrugada"></label></div>
+      <div class="card"><h2>Horarios · Sub ${u.cat}</h2>
+        <p class="sub">Cada categoría tiene sus horarios: lo que cambies aquí vale solo para la categoría elegida.</p>
+        <div class="bn-tabs">${K.seg('bn-cat', CATS.map((c) => [c, 'Sub ' + c]), u.cat)}</div>
+        <div class="grid2"><label class="campo"><span>Wellness: hasta las</span><input type="time" value="${e(hor.w)}" data-acc-change="bnHora" data-k="w" data-c="${u.cat}"></label>
+        <label class="campo"><span>RPE: desde las</span><input type="time" value="${e(hor.r)}" data-acc-change="bnHora" data-k="r" data-c="${u.cat}"></label></div>
+        <label class="campo"><span>Un RPE contestado antes de las (al día siguiente) queda «por revisar»</span><input type="time" value="${e(hor.m)}" data-acc-change="bnHora" data-k="m" data-c="${u.cat}"></label></div>
       <div class="card"><h2>Zonas de carga (ACWR)</h2>
         <div class="grid2"><label class="campo"><span>BAJA si es menor que</span><input type="number" step="0.05" value="${e(cr.acwr.baja)}" data-acc-change="bnAcwr" data-k="baja"></label>
         <label class="campo"><span>ALTA si es mayor que</span><input type="number" step="0.05" value="${e(cr.acwr.alta)}" data-acc-change="bnAcwr" data-k="alta"></label></div>
@@ -177,11 +179,11 @@
       return cab + `<div class="card"><h2>Necesita conexión</h2><p class="sub">Bienestar guarda las respuestas de los jugadores en la nube. Abre la app con tu sesión de administrador (modo en línea) para usarlo. Mientras estés sin conexión o en modo local, esta pestaña queda en espera.</p></div>`;
     }
     if (B.error === 'permisos') {
-      return cab + `<div class="card"><h2>Falta activar permisos</h2><p class="sub">La base de datos todavía no tiene las reglas de Bienestar. Pega el archivo <b>reglas-bienestar.txt</b> (viene junto a la versión) en Firebase → Firestore → Reglas, agregando su contenido al final de tus reglas actuales, y publica.</p></div>`;
+      return cab + `<div class="card"><h2>Falta activar permisos</h2><p class="sub">La base de datos todavía no tiene las reglas de Bienestar. Pega el archivo <b>REGLAS-FIRESTORE-COMPLETAS.txt</b> (viene junto a la versión) en Firebase → Firestore → Reglas, reemplazando todo el texto que hay, y publica.</p></div>`;
     }
     const vista = esAdmin() ? u.vista : (['hoy', 'carga'].includes(u.vista) ? u.vista : 'hoy');
     u.vista = vista;
-    const cuerpo = vista === 'hoy' ? vHoy(u) : vista === 'cal' ? vCal(u) : vista === 'carga' ? vCarga(u) : vOpc();
+    const cuerpo = vista === 'hoy' ? vHoy(u) : vista === 'cal' ? vCal(u) : vista === 'carga' ? vCarga(u) : vOpc(u);
     const carga = !B.listo && !B.error ? '<p class="sub">Cargando datos…</p>' : B.error === 'red' ? '<div class="aviso">Sin conexión con la nube: se muestra lo último guardado.</div>' : '';
     return cab + tabsHTML(u) + (vista === 'opc' ? '' : catsHTML(u)) + carga + `<div data-bn-cuerpo>${cuerpo}</div>`;
   };
@@ -212,18 +214,21 @@
     bnNota(el) { const u = ui(); u.notas = u.notas || {}; u.notas[el.dataset.c] = el.value; },
     bnCopiar(el) { const t = el.dataset.t; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => K.aviso('Link copiado'), () => K.aviso('Copia el link a mano', true)); },
     bnDiaLab(el) {
-      const f = el.dataset.f, gid = el.dataset.gid || gidDe(ui().cat), v = el.value;
-      guardando(B.guardarDia(f, { lab: { [gid]: v }, riv: v === 'MD' ? undefined : { [gid]: '' } }));
+      const f = el.dataset.f, c = el.dataset.c || ui().cat, v = el.value;
+      guardando(B.guardarDia(f, { lab: { [c]: v }, riv: v === 'MD' ? undefined : { [c]: '' } }));
     },
-    bnDiaRival(el) { const gid = el.dataset.gid || gidDe(ui().cat); guardando(B.guardarDia(el.dataset.f, { riv: { [gid]: el.value.trim().slice(0, 40) } })); },
+    bnDiaRival(el) { const c = el.dataset.c || ui().cat; guardando(B.guardarDia(el.dataset.f, { riv: { [c]: el.value.trim().slice(0, 40) } })); },
     bnDiaMin(el) { const v = el.value === '' ? null : Math.max(0, Math.min(300, Math.round(Number(el.value)))); guardando(B.guardarDia(el.dataset.f, { min: { [el.dataset.c]: Number.isFinite(v) ? v : null } })); },
     bnSugerir() {
-      const u = ui(), g = K.grupoDe(u.cat), ps = partidosDe(g.id); let n = 0; const tareas = [];
-      for (let k = 0; k < 7; k++) {
-        const f = C.suma(u.semana, k), d = B.datos[f] || {}, et = C.etq(d, g.id); if (et.label) continue;
-        const s = C.sugerirEtiqueta(f, ps); if (!s.label) continue;
-        n++; tareas.push(B.guardarDia(f, { lab: { [g.id]: s.label }, riv: { [g.id]: s.rival || '' } }));
-      }
+      const u = ui(), g = K.grupoDe(u.cat); let n = 0; const tareas = [];
+      g.cats.forEach((c) => {
+        const ps = partidosDe(c);
+        for (let k = 0; k < 7; k++) {
+          const f = C.suma(u.semana, k), d = B.datos[f] || {}, et = C.etq(d, c); if (et.label) continue;
+          const s = C.sugerirEtiqueta(f, ps); if (!s.label) continue;
+          n++; tareas.push(B.guardarDia(f, { lab: { [c]: s.label }, riv: { [c]: s.rival || '' } }));
+        }
+      });
       guardando(Promise.all(tareas), n ? `${n} etiqueta${n === 1 ? '' : 's'} sugerida${n === 1 ? '' : 's'}` : 'No hay nada que sugerir');
     },
     bnAviso(el) {
@@ -237,7 +242,7 @@
     bnAsignar(el) { guardando(B.asignarRpe(el.dataset.id, el.dataset.fa), 'Listo'); },
     bnPonerFuera() { const j = document.querySelector('[data-bn-fj]'), m = document.querySelector('[data-bn-fm]'); if (!j || !j.value) { K.aviso('Elige un jugador', true); return; } guardando(B.ponerFuera(j.value, m ? m.value.trim() : ''), 'Listo'); },
     bnQuitarFuera(el) { guardando(B.quitarFuera(el.dataset.j), 'Listo'); },
-    bnHora(el) { if (/^\d{2}:\d{2}$/.test(el.value)) guardando(B.guardarCfg({ [el.dataset.k]: el.value }), 'Guardado'); },
+    bnHora(el) { if (/^\d{2}:\d{2}$/.test(el.value)) guardando(B.guardarCfg({ hor: { [el.dataset.c]: { [el.dataset.k]: el.value } } }), 'Guardado para la Sub ' + el.dataset.c); },
     bnAcwr(el) { const v = Number(String(el.value).replace(',', '.')); if (Number.isFinite(v) && v > 0 && v < 5) guardando(B.guardarCfg({ acwr: { [el.dataset.k]: v } }), 'Guardado'); },
     bnRut(el) {
       const v = el.value.trim(); if (!v) return;
@@ -276,6 +281,7 @@
   }
   function editar(jid) {
     const u = ui(), f = u.fecha, d = B.datos[f] || { ju: {}, min: {} }, r = d.ju[jid] || {};
+    const tieneW = C.score(r).n > 0 || typeof r.tqr === 'number' || !!r.obs, tieneR = typeof r.rpe === 'number' || typeof r.min === 'number';
     const sel = (n, v, lo, hi) => `<select name="${n}"><option value="">—</option>${Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).map((x) => `<option value="${x}"${v === x ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
     K.modal({
       titulo: 'Editar ' + C.nombreJ(jid) + ' · ' + C.fmt(f),
@@ -285,12 +291,33 @@
         <label class="campo"><span>Minutos</span><input type="number" name="min" inputmode="numeric" min="0" max="300" value="${typeof r.min === 'number' ? r.min : ''}"></label></div>
         <label class="campo"><span>Molestia (escribe NADA si no tiene)</span><input type="text" name="obs" maxlength="300" value="${e(r.obs || '')}"></label>
         <label class="campo"><span>Categoría en que cuenta</span><select name="cat">${K.opts(CATS.map((c) => [c, 'Sub ' + c]), r.cat || u.cat)}</select></label>`,
-      botones: [{ txt: 'Cancelar', cls: 'sec' }, {
+      botones: [].concat(tieneW || tieneR ? [{ txt: 'Borrar un registro…', cls: 'peligro', fn: () => setTimeout(() => borrar(jid), 50) }] : [], [{ txt: 'Cancelar', cls: 'sec' }, {
         txt: 'Guardar', fn: (m, hoja) => {
           const x = K.datos(hoja), o = {}, n = (k) => (x[k] === '' || x[k] == null ? null : Number(x[k]));
           ['s', 'f', 'd', 'e', 'a', 'tqr', 'rpe'].forEach((k) => { o[k] = n(k); }); o.min = n('min'); o.obs = String(x.obs || '').trim() || null; o.cat = Number(x.cat) || u.cat;
           // null borra el campo en la nube: se guarda como valor vacío (null) y la lectura lo ignora
           guardando(B.guardarJug(f, jid, o), 'Guardado');
+        }
+      }])
+    });
+  }
+  // Borra el wellness o el RPE de un jugador en el día (pide escribir ELIMINAR): queda como si no hubiese respondido.
+  function borrar(jid) {
+    const u = ui(), f = u.fecha, d = B.datos[f] || { ju: {} }, r = d.ju[jid] || {};
+    const tieneW = C.score(r).n > 0 || typeof r.tqr === 'number' || !!r.obs, tieneR = typeof r.rpe === 'number' || typeof r.min === 'number';
+    const ops = [].concat(tieneW ? [['w', 'Wellness' + (r.w && r.w.hh ? ' de las ' + r.w.hh : '')]] : [], tieneR ? [['r', 'RPE' + (r.r && r.r.hh ? ' de las ' + r.r.hh : '')]] : []);
+    if (!ops.length) { K.aviso('Este jugador no tiene registros ese día'); return; }
+    K.modal({
+      titulo: 'Borrar un registro · ' + C.nombreJ(jid),
+      cuerpo: `<p class="sub">${e(C.fmtLargo(f))}. Se borra lo que respondió el jugador y lo que corregiste a mano de ese registro. Queda como si no hubiese respondido, y podrá responder de nuevo. No se puede deshacer.</p>
+        <label class="campo"><span>¿Qué registro?</span><select name="t">${K.opts(ops, ops[0][0])}</select></label>
+        <label class="campo"><span>Para confirmar, escribe ELIMINAR</span><input type="text" name="conf" autocomplete="off" autocapitalize="characters"></label>`,
+      botones: [{ txt: 'Cancelar', cls: 'sec' }, {
+        txt: 'Borrar registro', cls: 'peligro', fn: (m, hoja) => {
+          const x = K.datos(hoja);
+          if (K.norm(x.conf) !== 'eliminar') { K.aviso('Escribe ELIMINAR para confirmar', true); return false; }
+          const t = x.t === 'r' ? 'r' : 'w', meta = t === 'w' ? r.w : r.r;
+          guardando(B.borrarRegistro(f, jid, t, meta && meta.id), 'Registro borrado');
         }
       }]
     });

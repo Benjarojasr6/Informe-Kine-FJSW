@@ -41,7 +41,7 @@
     score: [21, 18, 15, 12],      // ÓPTIMO, ACEPTABLE, LEVE, MODERADA (menos = EXTREMA)
     tqr: [8, 7, 6, 5],
     acwr: { baja: 0.8, alta: 1.3, riesgo: 1.5 },
-    horaWellness: '15:30',        // después de esta hora el wellness queda «fuera de horario»
+    horaWellness: '15:30',        // horarios por defecto; cada categoría puede tener los suyos (cfg.hor[cat] = { w, r, m })
     horaRpe: '17:00',             // el RPE se espera desde esta hora
     horaMadrugada: '10:00',       // un RPE contestado antes de esta hora queda «por revisar» (probablemente es de ayer)
     incluir: { promovido: false, retirado: false, liberado: false, cedido: false },
@@ -205,19 +205,29 @@
     if (dp <= 3) return { label: 'MD+' + dp, rival: '' };
     return { label: '', rival: '' };
   };
-  // Etiqueta del día para un grupo de categorías (gid '15-16'): la del grupo, y si no hay, la general.
-  C.etq = (d, gid) => { if (!d) return { label: '', rival: '' }; const l = (d.lab && d.lab[gid]) || d.label || '', r = (d.riv && d.riv[gid]) || d.rival || ''; return { label: l, rival: r }; };
-  C.etiquetaTxt = (d, gid) => { const x = C.etq(d, gid); return x.label ? x.label + (x.label === 'MD' && x.rival ? ' VS ' + String(x.rival).toUpperCase() : '') : ''; };
+  // Etiqueta del día de UNA categoría (cat = 15, 16, 18 o 20). Si no tiene la suya, usa la del grupo (datos viejos) y luego la general.
+  C.etq = (d, cat) => {
+    if (!d) return { label: '', rival: '' };
+    const k = String(cat), g = (K.grupoDe(Number(k)) || {}).id, L = d.lab || {}, R = d.riv || {};
+    const pick = (o, general) => (o[k] !== undefined ? o[k] : g && o[g] !== undefined ? o[g] : general) || '';
+    return { label: pick(L, d.label), rival: pick(R, d.rival) };
+  };
+  C.etiquetaTxt = (d, cat) => { const x = C.etq(d, cat); return x.label ? x.label + (x.label === 'MD' && x.rival ? ' VS ' + String(x.rival).toUpperCase() : '') : ''; };
 
   /* ---------- Hora de la respuesta: ¿en horario? ---------- */
   const minDe = (hhmm) => { const m = /^(\d{1,2}):(\d{2})/.exec(hhmm || ''); return m ? +m[1] * 60 + +m[2] : null; };
   C.horaMin = minDe;
-  // Devuelve { fuera, motivo, fa } para una respuesta nueva (hora local «HH:MM» y fecha de hoy).
-  C.clasificar = (tipo, hoyISO, hhmm, cfg) => {
-    cfg = cfg || C.crit(); const m = minDe(hhmm);
+  // Horarios de una categoría: los suyos si los tiene y, si no, los generales.
+  C.horario = (cat, cfg) => {
+    cfg = cfg || C.crit(); const h = (cfg.hor && cfg.hor[cat]) || {};
+    return { w: h.w || cfg.horaWellness, r: h.r || cfg.horaRpe, m: h.m || cfg.horaMadrugada };
+  };
+  // Devuelve { fuera, motivo, fa } para una respuesta nueva (hora local «HH:MM», fecha de hoy y categoría).
+  C.clasificar = (tipo, hoyISO, hhmm, cfg, cat) => {
+    cfg = cfg || C.crit(); const m = minDe(hhmm), h = C.horario(cat, cfg);
     if (m == null) return { fuera: 0, motivo: '', fa: hoyISO };
-    if (tipo === 'w') return m > minDe(cfg.horaWellness) ? { fuera: 1, motivo: 'tarde', fa: hoyISO } : { fuera: 0, motivo: '', fa: hoyISO };
-    if (m < minDe(cfg.horaMadrugada)) return { fuera: 1, motivo: 'madrugada', fa: C.suma(hoyISO, -1) };
+    if (tipo === 'w') return m > minDe(h.w) ? { fuera: 1, motivo: 'tarde', fa: hoyISO } : { fuera: 0, motivo: '', fa: hoyISO };
+    if (m < minDe(h.m)) return { fuera: 1, motivo: 'madrugada', fa: C.suma(hoyISO, -1) };
     return { fuera: 0, motivo: '', fa: hoyISO };
   };
 

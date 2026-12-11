@@ -83,6 +83,15 @@
   // Decide a qué día pertenece una respuesta de RPE contestada «fuera de horario».
   B.asignarRpe = async (idResp, fa) => { const { db } = exige(); await db.collection('bn_resp').doc(idResp).update({ fa, pr: 0 }); };
   B.borrarResp = async (idResp) => { const { db } = exige(); await db.collection('bn_resp').doc(idResp).delete(); };
+  // Borra el wellness o el RPE de un jugador en un día, y lo que el administrador había corregido a mano: queda como si no hubiese respondido.
+  B.borrarRegistro = async (fecha, jid, tipo, idResp) => {
+    const { db, FV } = exige(), lote = db.batch();
+    if (idResp) { lote.delete(db.collection('bn_resp').doc(idResp)); lote.delete(db.collection('bn_ctl').doc(idResp)); }
+    const campos = tipo === 'w' ? ['s', 'f', 'd', 'e', 'a', 'tqr', 'obs'] : ['rpe', 'min'], o = {};
+    campos.forEach((k) => { o[k] = FV.delete(); });
+    lote.set(db.collection('bn_dia').doc(fecha), { ju: { [jid]: o } }, { merge: true });
+    await lote.commit();
+  };
   // Deja que el jugador responda de nuevo una encuesta ya contestada.
   B.reactivar = async (items) => {
     const { db } = exige(); const lote = db.batch();
@@ -150,7 +159,7 @@
         if (Object.keys(o).length > 1) { ju[jid] = o; n++; }
       });
       const lab = {}, riv = {};
-      Array.from(new Set(Object.keys(d.ju || {}).map((k) => { const g = K.grupoDe(Number(String(k).split('|')[0].replace(/\D/g, ''))); return g ? g.id : ''; }).filter(Boolean))).forEach((gid) => { if (d.label) lab[gid] = d.label; if (d.rival) riv[gid] = d.rival; });
+      Array.from(new Set(Object.keys(d.ju || {}).map((k) => Number(String(k).split('|')[0].replace(/\D/g, ''))).filter((c) => [15, 16, 18, 20].includes(c)))).forEach((c) => { if (d.label) lab[c] = d.label; if (d.rival) riv[c] = d.rival; });
       const doc = { lab, riv, ju };
       await db.collection('bn_dia').doc(d.fecha).set(doc, { merge: true });
       if (alAvance) alAvance(i + 1, dias.length);
