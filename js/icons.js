@@ -137,6 +137,7 @@
     camara: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
     descargar: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
     subir: '<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+    actualizar: '<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
     copiar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
     casa: '<path d="M3.5 11.5L12 4l8.5 7.5"/><path d="M6 10v10h12V10"/><path d="M10 20v-5.5h4V20"/>',
     atras: '<path d="M15 5l-7 7 7 7"/>',

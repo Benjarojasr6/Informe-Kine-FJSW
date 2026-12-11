@@ -77,7 +77,8 @@
     return `<div class="card"><div class="bn-fecha"><button type="button" class="btn sec" data-acc="bnFecha" data-d="-1" aria-label="Día anterior">${K.uiIco('atras', 20)}</button>
         <label class="bn-fin"><span>${e(C.fmtLargo(u.fecha))}${C.etiquetaTxt(d, u.cat) ? ' · ' + e(C.etiquetaTxt(d, u.cat)) : ''}</span><input type="date" value="${e(u.fecha)}" data-acc-change="bnFechaIn" aria-label="Elegir fecha"></label>
         <button type="button" class="btn sec" data-acc="bnFecha" data-d="1" aria-label="Día siguiente"><span style="display:inline-block;transform:rotate(180deg)">${K.uiIco('atras', 20)}</span></button>
-        ${u.fecha !== C.hoy() ? '<button type="button" class="btn sec" data-acc="bnFecha" data-d="hoy">Hoy</button>' : ''}</div>
+        ${u.fecha !== C.hoy() ? '<button type="button" class="btn sec" data-acc="bnFecha" data-d="hoy">Hoy</button>' : ''}
+        <button type="button" class="btn sec" data-acc="bnActualizar">${K.uiIco('actualizar', 18)} Actualizar</button>${B.actualizado ? `<span class="sub" data-bn-act>Actualizado ${e(new Date(B.actualizado).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }))}</span>` : ''}</div>
       <div class="bn-res"><div><b>${x.nW}</b> de ${x.n}<span>Wellness</span></div><div><b>${x.nR}</b> de ${x.n}<span>RPE</span></div><div><b>${x.nAl}</b><span>En alerta</span></div><div><b>${nunca}</b><span>Nunca han entrado</span></div></div>
       ${!x.nW && !x.nR ? `<p class="sub">Nadie de la Sub ${u.cat} tiene datos este día: se asume que no hubo entrenamiento.</p>` : ''}
       ${x.nFuera ? `<p class="sub">${x.nFuera} respuesta${x.nFuera === 1 ? '' : 's'} fuera de horario.</p>` : ''}
@@ -207,6 +208,10 @@
       const g = K.grupoDe(16), inf = g && K.informeGrupo(g); if (!inf) return;
       K.state.activo = inf.id; K.ui.cat = 16; K.ui.alcance = 'comb'; K.ui.pantalla = 'bienestar'; K.ui.jugadorId = null; K.render(); window.scrollTo(0, 0);
     },
+    bnActualizar(el) {
+      if (el) { el.disabled = true; }
+      Promise.resolve(B.refrescar()).then(() => { K.aviso('Respuestas actualizadas'); K.render(); }, () => { K.aviso('No se pudo actualizar. Revisa tu conexión.', true); if (el) el.disabled = false; });
+    },
     bnFecha(el) { const u = ui(), d = el.dataset.d; u.fecha = d === 'hoy' ? C.hoy() : C.suma(u.fecha, Number(d)); K.render(); },
     bnFechaIn(el) { if (C.esFecha(el.value)) { ui().fecha = el.value; K.render(); } },
     bnSemana(el) { const u = ui(); u.semana = C.suma(u.semana, Number(el.dataset.d)); K.render(); },
@@ -273,8 +278,8 @@
       <p>RPE <b>${val(r.rpe)}</b> · minutos <b>${val(min)}</b> · UA <b>${val(ua)}</b></p>${r.rObs ? `<p><b>Comentario:</b> ${e(r.rObs)}</p>` : ''}</div>`;
     const botones = [{ txt: 'Cerrar', cls: 'sec' }];
     if (ed) {
-      if (r.r) botones.unshift({ txt: 'Reactivar RPE', cls: 'sec', fn: () => guardando(B.reactivar([{ fecha: r.r.fa, jid, t: 'r', rv: r.r.rv }]), 'RPE reactivado: puede responder de nuevo') });
-      if (r.w) botones.unshift({ txt: 'Reactivar wellness', cls: 'sec', fn: () => guardando(B.reactivar([{ fecha: f, jid, t: 'w', rv: r.w.rv }]), 'Wellness reactivado: puede responder de nuevo') });
+      if (r.r) botones.unshift({ txt: 'Reactivar RPE', cls: 'sec', fn: () => guardando(B.reactivar([{ id: r.r.id, fecha: r.r.fa, jid, t: 'r', rv: r.r.rv }]), 'RPE reactivado: puede responder de nuevo') });
+      if (r.w) botones.unshift({ txt: 'Reactivar wellness', cls: 'sec', fn: () => guardando(B.reactivar([{ id: r.w.id, fecha: f, jid, t: 'w', rv: r.w.rv }]), 'Wellness reactivado: puede responder de nuevo') });
       botones.unshift({ txt: 'Editar a mano', fn: () => setTimeout(() => editar(jid), 50) });
     }
     K.modal({ titulo: C.nombreJ(jid) + ' · ' + C.fmt(f), cuerpo, botones });
@@ -295,8 +300,10 @@
         txt: 'Guardar', fn: (m, hoja) => {
           const x = K.datos(hoja), o = {}, n = (k) => (x[k] === '' || x[k] == null ? null : Number(x[k]));
           ['s', 'f', 'd', 'e', 'a', 'tqr', 'rpe'].forEach((k) => { o[k] = n(k); }); o.min = n('min'); o.obs = String(x.obs || '').trim() || null; o.cat = Number(x.cat) || u.cat;
-          // null borra el campo en la nube: se guarda como valor vacío (null) y la lectura lo ignora
-          guardando(B.guardarJug(f, jid, o), 'Guardado');
+          // Solo se guarda lo que cambiaste: lo que dejaste igual sigue siendo lo que respondió el jugador (así una respuesta nueva no queda tapada).
+          const cambios = {}; Object.keys(o).forEach((k) => { const antes = k === 'cat' ? (r.cat || u.cat) : (r[k] === undefined || r[k] === '' ? null : r[k]); if (o[k] !== antes) cambios[k] = o[k]; });
+          if (!Object.keys(cambios).length) { K.aviso('No cambiaste nada'); return; }
+          guardando(B.guardarJug(f, jid, cambios), 'Guardado');
         }
       }])
     });

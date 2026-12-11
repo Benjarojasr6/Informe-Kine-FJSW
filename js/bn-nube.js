@@ -48,25 +48,36 @@
     const ok = () => { B.error = ''; };
     let pend = 4;
     const listo = () => { if (--pend <= 0) { B.listo = true; avisarCambio(); } };
-    B._subs.push(db.collection('bn_resp').where('f', '>=', B.desdeISO).onSnapshot((snap) => {
-      ok(); const m = new Map(); snap.docs.forEach((d) => { const x = d.data(); const ts = x.ts && x.ts.toMillis ? x.ts.toMillis() : (typeof x.ts === 'number' ? x.ts : Date.now()); m.set(d.id, Object.assign({}, x, { ts })); });
-      B.resp = m; consolidar(); if (pend > 0) listo();
-    }, mal));
-    B._subs.push(db.collection('bn_dia').onSnapshot((snap) => {
-      ok(); const m = new Map(); snap.docs.forEach((d) => m.set(d.id, d.data())); B.diasDoc = m; consolidar(); if (pend > 0) listo();
-    }, mal));
-    B._subs.push(db.collection('bn_visto').onSnapshot((snap) => {
-      const v = {}; snap.docs.forEach((d) => { const x = d.data(); v[d.id] = { ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : (typeof x.ts === 'number' ? x.ts : 0), cat: x.cat || null }; });
-      B.visto = v; avisarCambio(); if (pend > 0) listo();
-    }, mal));
-    B._subs.push(db.collection('bn_cfg').onSnapshot((snap) => {
-      snap.docs.forEach((d) => { if (d.id === 'general') B.cfg = d.data() || {}; });
-      avisarCambio(); if (pend > 0) listo();
-    }, mal));
-    B._subs.push(db.collection('bn_meta').doc('indice').onSnapshot((d) => { B.indice = d.exists ? d.data() : {}; avisarCambio(); }, () => {}));
-    B._subs.push(db.collection('bn_aviso').doc('actual').onSnapshot((d) => { B.aviso = d.exists ? d.data() : null; avisarCambio(); }, () => {}));
-    B._subs.push(db.collection('bn_ctl').onSnapshot((snap) => { const m = new Map(); snap.docs.forEach((d) => m.set(d.id, d.data())); B.ctl = m; avisarCambio(); }, () => {}));
+    const AP = B._ap = {
+      resp: (snap) => { ok(); const m = new Map(); snap.docs.forEach((d) => { const x = d.data(); const ts = x.ts && x.ts.toMillis ? x.ts.toMillis() : (typeof x.ts === 'number' ? x.ts : Date.now()); m.set(d.id, Object.assign({}, x, { ts })); }); B.resp = m; consolidar(); },
+      dia: (snap) => { ok(); const m = new Map(); snap.docs.forEach((d) => m.set(d.id, d.data())); B.diasDoc = m; consolidar(); },
+      visto: (snap) => { const v = {}; snap.docs.forEach((d) => { const x = d.data(); v[d.id] = { ts: x.ts && x.ts.toMillis ? x.ts.toMillis() : (typeof x.ts === 'number' ? x.ts : 0), cat: x.cat || null }; }); B.visto = v; avisarCambio(); },
+      cfg: (snap) => { snap.docs.forEach((d) => { if (d.id === 'general') B.cfg = d.data() || {}; }); avisarCambio(); },
+      ctl: (snap) => { const m = new Map(); snap.docs.forEach((d) => m.set(d.id, d.data())); B.ctl = m; avisarCambio(); },
+      indice: (d) => { B.indice = d.exists ? d.data() : {}; avisarCambio(); },
+      aviso: (d) => { B.aviso = d.exists ? d.data() : null; avisarCambio(); }
+    };
+    const qResp = () => db.collection('bn_resp').where('f', '>=', B.desdeISO);
+    B._subs.push(qResp().onSnapshot((snap) => { AP.resp(snap); if (pend > 0) listo(); }, mal));
+    B._subs.push(db.collection('bn_dia').onSnapshot((snap) => { AP.dia(snap); if (pend > 0) listo(); }, mal));
+    B._subs.push(db.collection('bn_visto').onSnapshot((snap) => { AP.visto(snap); if (pend > 0) listo(); }, mal));
+    B._subs.push(db.collection('bn_cfg').onSnapshot((snap) => { AP.cfg(snap); if (pend > 0) listo(); }, mal));
+    B._subs.push(db.collection('bn_meta').doc('indice').onSnapshot(AP.indice, () => {}));
+    B._subs.push(db.collection('bn_aviso').doc('actual').onSnapshot(AP.aviso, () => {}));
+    B._subs.push(db.collection('bn_ctl').onSnapshot(AP.ctl, () => {}));
+    B._qResp = qResp;
+    B.actualizado = Date.now();
     return true;
+  };
+
+  // Botón «Actualizar»: vuelve a pedir todo al servidor (sin recargar la página ni volver a entrar).
+  B.refrescar = async () => {
+    const A = api(); if (!A || !B._ap) throw new Error('sin-nube');
+    const { db } = A, S = { source: 'server' }, AP = B._ap;
+    const [r, d, v, c, k] = await Promise.all([B._qResp().get(S), db.collection('bn_dia').get(S), db.collection('bn_visto').get(S), db.collection('bn_cfg').get(S), db.collection('bn_ctl').get(S).catch(() => null)]);
+    AP.resp(r); AP.dia(d); AP.visto(v); AP.cfg(c); if (k) AP.ctl(k);
+    try { AP.aviso(await db.collection('bn_aviso').doc('actual').get(S)); } catch (x) { /* nada */ }
+    B.actualizado = Date.now(); B.error = ''; B.listo = true; avisarCambio();
   };
 
   /* ---------- Escribir (solo administradores) ---------- */
@@ -92,10 +103,15 @@
     lote.set(db.collection('bn_dia').doc(fecha), { ju: { [jid]: o } }, { merge: true });
     await lote.commit();
   };
-  // Deja que el jugador responda de nuevo una encuesta ya contestada.
+  // Deja que el jugador responda de nuevo una encuesta ya contestada. También limpia lo que el administrador había corregido a mano
+  // de ese bloque (si no, la corrección taparía la respuesta nueva). item: { id (de la respuesta), fecha (día donde se cuenta), jid, t, rv }.
   B.reactivar = async (items) => {
-    const { db } = exige(); const lote = db.batch();
-    items.forEach(({ fecha, jid, t, rv }) => lote.set(db.collection('bn_ctl').doc(`${fecha}_${jid}_${t}`), { rv: (rv || 1) + 1, ts: Date.now() }));
+    const { db, FV } = exige(); const lote = db.batch();
+    items.forEach(({ id, fecha, jid, t, rv }) => {
+      lote.set(db.collection('bn_ctl').doc(id || `${fecha}_${jid}_${t}`), { rv: (rv || 1) + 1, ts: Date.now() });
+      const o = {}; (t === 'w' ? ['s', 'f', 'd', 'e', 'a', 'tqr', 'obs'] : ['rpe', 'min']).forEach((k) => { o[k] = FV.delete(); });
+      lote.set(db.collection('bn_dia').doc(fecha), { ju: { [jid]: o } }, { merge: true });
+    });
     await lote.commit();
   };
   B.enviarAviso = async (o) => {

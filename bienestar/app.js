@@ -85,13 +85,32 @@
     var hora = function (r) { return r && r.hh ? ' a las ' + r.hh : ''; };
     $app.innerHTML = '<h1>Hola' + (yo.n ? ', ' + esc(yo.n) : '') + '</h1><p><span class="fecha">' + esc(C.fmtLargo(s.hoy)) + '</span></p>' + banner +
       '<p class="sub">Responde con sinceridad: sirve para cuidarte y ajustar los entrenamientos.</p>' +
-      '<button class="btn grande" id="bw" type="button"' + (dW ? '' : ' disabled') + '>Wellness de hoy<small>' + (dW ? (s.w ? 'Puedes responder de nuevo' : 'Pendiente · ' + esc(C.fmt(s.hoy))) : 'Ya respondiste' + hora(s.w)) + '</small></button>' +
-      '<button class="btn grande" id="br" type="button"' + (dR ? '' : ' disabled') + '>RPE de la sesión de hoy<small>' + (dR ? (s.r ? 'Puedes responder de nuevo' : 'Pendiente · ' + esc(C.fmt(s.hoy))) : 'Ya respondiste' + hora(s.r)) + '</small></button>' +
+      '<button class="btn grande" id="bw" type="button"' + (dW ? '' : ' disabled') + '>Wellness de hoy<small>' + (dW ? (s.w ? 'Puedes responder de nuevo' : 'Pendiente · ' + esc(C.fmt(s.hoy))) : 'Ya respondiste' + hora(s.w)) + '</small></button>' + (s.w ? '<button class="btn ghost" id="vw" type="button">Ver mi respuesta de wellness</button>' : '') +
+      '<button class="btn grande" id="br" type="button"' + (dR ? '' : ' disabled') + '>RPE de la sesión de hoy<small>' + (dR ? (s.r ? 'Puedes responder de nuevo' : 'Pendiente · ' + esc(C.fmt(s.hoy))) : 'Ya respondiste' + hora(s.r)) + '</small></button>' + (s.r ? '<button class="btn ghost" id="vr" type="button">Ver mi respuesta de RPE</button>' : '') +
       '<button class="btn ghost" id="no" type="button">No soy ' + esc(yo.n || 'yo') + ' · cambiar de jugador</button>';
     document.getElementById('bw').onclick = function () { formulario('w'); };
     document.getElementById('br').onclick = function () { formulario('r'); };
+    var vw = document.getElementById('vw'); if (vw) vw.onclick = function () { verResp('w'); };
+    var vr = document.getElementById('vr'); if (vr) vr.onclick = function () { verResp('r'); };
     document.getElementById('no').onclick = function () { lsSet(LS, null); yo = null; pantallaEntrar(); };
     var vb = document.getElementById('visto'); if (vb) vb.onclick = function () { lsSet(LSAV, av.id); pintarInicio(); };
+  }
+
+  // Revisar la respuesta de hoy (solo lectura: no se puede editar).
+  function verResp(t) {
+    var r = t === 'w' ? estado.w : estado.r; if (!r) { pintarInicio(); return; }
+    var fila = function (a, b) { return '<div class="preg"><b>' + esc(a) + '</b><span>' + esc(b) + '</span></div>'; };
+    var h = '<button class="btn ghost" id="volver" type="button" style="justify-content:flex-start">← Volver</button>' +
+      '<h1>Tu ' + (t === 'w' ? 'wellness' : 'RPE') + ' de hoy</h1><p><span class="fecha">' + esc(C.fmtLargo(estado.hoy)) + (r.hh ? ' · respondiste a las ' + esc(r.hh) : '') + '</span></p>' +
+      '<p class="sub">Esto es lo que enviaste. No se puede cambiar; si te equivocaste, avísale a tu kinesiólogo.</p>' +
+      fila('Categoría', 'Sub ' + (r.cat || ''));
+    if (t === 'w') {
+      ITEMS.forEach(function (it, i) { var v = r.v && r.v[i]; h += fila(it[1], v != null ? v + ' de 5' : '—'); });
+      h += fila('Recuperación (TQR)', r.tqr != null ? r.tqr + ' de 10' : '—');
+    } else h += fila('Intensidad de la sesión (RPE)', r.rpe != null ? r.rpe + ' · ' + (BORG_T[r.rpe] || '') : '—');
+    h += fila(t === 'w' ? 'Molestia o dolor' : 'Comentario o molestia', r.mol && r.mol !== 'NADA' ? r.mol : 'Ninguna');
+    $app.innerHTML = h + '<button class="btn" id="vol2" type="button">Volver al inicio</button>';
+    document.getElementById('volver').onclick = pintarInicio; document.getElementById('vol2').onclick = pintarInicio;
   }
 
   /* ---------- Formularios ---------- */
