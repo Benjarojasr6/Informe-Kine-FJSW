@@ -5,13 +5,14 @@
   var K = window.K, C = K.bnc, CFG = window.K_FIREBASE || {};
   var SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
   var $app = document.getElementById('app'), $capa = document.getElementById('capa');
-  var auth, db, FV, yo = null, estado = null, F = null, timer = null, ultimoVisto = 0;
+  var auth, db, FV, yo = null, estado = null, F = null, timer = null, ultimoVisto = 0, relojMal = false, ultimaLectura = 0;
   var LS = 'bn_jug', LSAV = 'bn_av_ok';
   var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var lsGet = function (k) { try { return localStorage.getItem(k); } catch (x) { return null; } };
   var lsSet = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (x) { /* nada */ } };
   var hhmm = function () { var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); }; return p(d.getHours()) + ':' + p(d.getMinutes()); };
-  var BORG = ['#3aa0d8', '#2f8fd0', '#2a82c8', '#7ab51d', '#58a82a', '#f0b400', '#f2a000', '#f07a1a', '#ee5a1a', '#e0302a', '#d1202a'];
+  var BORG = ['#2276ad', '#1b6aa3', '#175f93', '#7ab51d', '#58a82a', '#f0b400', '#f2a000', '#f07a1a', '#ee5a1a', '#c62828', '#b71c1c'];
+  var BORG_TX = ['#fff', '#fff', '#fff', '#14260f', '#10200b', '#1c1200', '#1c1200', '#1c1200', '#1c1200', '#fff', '#fff'];   // texto oscuro sobre los colores claros: contraste ≥ 4,5
   var BORG_T = ['Reposo', 'Muy muy ligero', 'Muy ligero', 'Ligero', 'Algo pesado', 'Pesado', 'Más pesado', 'Muy pesado', 'Muy muy pesado', 'Máximo', 'Extremo'];
   var ITEMS = [
     ['s', 'Sueño', '¿Cómo dormiste anoche?', 'Muy mal', 'Excelente'],
@@ -60,7 +61,27 @@
     }).catch(function (x) { pantallaEntrar(errTxt(x)); });
   }
 
-  function leer(id, col) { return db.collection(col).doc(id).get().then(function (d) { return d.exists ? d.data() : null; }).catch(function () { return null; }); }
+  // Fecha y hora del teléfono contra la del servidor: si están corridas más de 6 horas, la respuesta se guardaría en otro día.
+  function marcarVisto() {
+    var ref = db.collection('bn_visto').doc(yo.jid);
+    ref.set({ ts: FV.serverTimestamp(), cat: yo.c || null, dev: Date.now() }).then(function () { return ref.get(); }).then(function (d) {
+      var x = d && d.exists ? d.data() : null, t = x && x.ts && x.ts.toMillis ? x.ts.toMillis() : 0;
+      relojMal = !!t && Math.abs(Date.now() - t) > 6 * 3600e3;
+      if (estado && F === null && $capa.hidden) pintarInicio();
+    }).catch(function () { /* nada */ });
+  }
+  // Consulta liviana: solo las 4 respuestas de hoy (wellness y RPE con sus reactivaciones).
+  function refrescarHoy() {
+    var hoy = K.hoy(), idW = hoy + '_' + yo.jid + '_w', idR = hoy + '_' + yo.jid + '_r';
+    if (hoy !== estado.hoy) { inicio(); return; }
+    Promise.all([leer(idW, 'bn_resp'), leer(idR, 'bn_resp'), leer(idW, 'bn_ctl'), leer(idR, 'bn_ctl')]).then(function (a) {
+      if (F !== null || !$capa.hidden) return;
+      estado.w = a[0]; estado.r = a[1]; estado.cw = a[2]; estado.cr = a[3]; pintarInicio();
+    });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && yo && estado && F === null && $capa.hidden && Date.now() - ultimaLectura > 60000) refrescarHoy(); });
+
+  function leer(id, col) { ultimaLectura = Date.now(); return db.collection(col).doc(id).get().then(function (d) { return d.exists ? d.data() : null; }).catch(function () { return null; }); }
   function inicio() {
     clearInterval(timer);
     var hoy = K.hoy(), idW = hoy + '_' + yo.jid + '_w', idR = hoy + '_' + yo.jid + '_r';
@@ -71,8 +92,9 @@
       if (estado.cfg) window.K.bn = { cfg: estado.cfg };
       pintarInicio();
       var ahora = Date.now();
-      if (ahora - ultimoVisto > 120000) { ultimoVisto = ahora; db.collection('bn_visto').doc(yo.jid).set({ ts: FV.serverTimestamp(), cat: yo.c || null }).catch(function () { /* nada */ }); }
-      timer = setInterval(function () { if (F === null && $capa.hidden && yo) inicio(); }, 60000);
+      if (ahora - ultimoVisto > 120000) { ultimoVisto = ahora; marcarVisto(); }
+      // Solo vuelve a consultar si la pantalla está a la vista (cada 5 min). Si la dejas abierta de fondo no gasta datos ni lecturas.
+      timer = setInterval(function () { if (!document.hidden && F === null && $capa.hidden && yo) refrescarHoy(); }, 300000);
     }).catch(function (x) { $app.innerHTML = '<div class="err">' + esc(errTxt(x)) + '</div><button class="btn sec" id="reint" type="button">Reintentar</button>'; document.getElementById('reint').onclick = inicio; });
   }
   var disp = function (resp, ctl) { return !resp || !!(ctl && ctl.rv > (resp.rv || 1)); };
@@ -83,6 +105,7 @@
       if (visible) banner = '<div class="aviso" role="alert">' + esc(av.texto) + (av.tipo === 'libre' ? '<br><button type="button" id="visto">Entendido</button>' : '') + '</div>';
     }
     var hora = function (r) { return r && r.hh ? ' a las ' + r.hh : ''; };
+    if (relojMal) banner += '<div class="aviso" role="alert">La fecha u hora de tu teléfono parece incorrecta. Revísala en Ajustes del teléfono (fecha y hora automáticas) para que tu respuesta quede en el día correcto.</div>';
     $app.innerHTML = '<h1>Hola' + (yo.n ? ', ' + esc(yo.n) : '') + '</h1><p><span class="fecha">' + esc(C.fmtLargo(s.hoy)) + '</span></p>' + banner +
       '<p class="sub">Responde con sinceridad: sirve para cuidarte y ajustar los entrenamientos.</p>' +
       '<button class="btn grande" id="bw" type="button"' + (dW ? '' : ' disabled') + '>Wellness de hoy<small>' + (dW ? (s.w ? 'Puedes responder de nuevo' : 'Pendiente · ' + esc(C.fmt(s.hoy))) : 'Ya respondiste' + hora(s.w)) + '</small></button>' + (s.w ? '<button class="btn ghost" id="vw" type="button">Ver mi respuesta de wellness</button>' : '') +
@@ -116,7 +139,7 @@
   /* ---------- Formularios ---------- */
   function botones(id, desde, hasta, sel, borg) {
     var h = '<div class="esc ' + (hasta === 5 ? 'esc5' : 'esc11') + (borg ? ' borg' : '') + '" role="group" data-g="' + id + '">';
-    for (var i = desde; i <= hasta; i++) h += '<button type="button" data-g="' + id + '" data-v="' + i + '" aria-pressed="' + (sel === i) + '" class="' + (sel === i ? 'on' : '') + '"' + (borg ? ' style="background:' + BORG[i] + '"' : '') + '>' + i + '</button>';
+    for (var i = desde; i <= hasta; i++) h += '<button type="button" data-g="' + id + '" data-v="' + i + '" aria-pressed="' + (sel === i) + '" class="' + (sel === i ? 'on' : '') + '"' + (borg ? ' style="background:' + BORG[i] + ';color:' + BORG_TX[i] + '"' : '') + '>' + i + '</button>';
     return h + '</div>';
   }
   function formulario(t) {

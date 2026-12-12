@@ -139,7 +139,7 @@
   }
   function chipsConteo(D) {
     const n = conteos(D), E = C.estadoAcwr;
-    return `<div class="bnr-chips"><span style="background:${E(0).col};color:${E(0).tx}">Baja: ${n.baja}</span><span style="background:${E(1).col};color:${E(1).tx}">Óptima: ${n.optima}</span><span style="background:${E(1.4).col};color:${E(1.4).tx}">Alta: ${n.alta}</span><span style="background:${E(2).col};color:${E(2).tx}">Riesgo: ${n.riesgo}</span><span style="background:#e3e6e4;color:#6b7785">Sin ACWR: ${n.sin}</span></div>`;
+    return `<div class="bnr-chips"><span style="background:${E(0).col};color:${E(0).tx}">Baja: ${n.baja}</span><span style="background:${E(1).col};color:${E(1).tx}">Óptima: ${n.optima}</span><span style="background:${E(1.4).col};color:${E(1.4).tx}">Alta: ${n.alta}</span><span style="background:${E(2).col};color:${E(2).tx}">Riesgo: ${n.riesgo}</span><span style="background:#e3e6e4;color:#3a454d">Sin ACWR: ${n.sin}</span></div>`;
   }
 
   /* ---- gráficos ---- */

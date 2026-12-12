@@ -1729,3 +1729,23 @@ input.bl-sw[type=checkbox]:checked::after { transform: translateX(20px); }
 .bn-det h3 { margin: 12px 0 4px; font-size: 15px; color: var(--verde-2); } .bn-det p { margin: 4px 0; }
 .bn-tab { border-collapse: collapse; width: 100%; font-size: 13.5px; } .bn-tab th, .bn-tab td { border: 1px solid var(--linea); padding: 5px 6px; text-align: center; }
 .bn-prog { margin-top: 10px; font-weight: 600; color: var(--verde-2); }
+
+/* ---- v1.9.60 · Bienestar: auditoría (B04, B05, B10–B15) ---- */
+.nav button { position: relative; }
+.nav button.con-punto::after { content: ''; position: absolute; top: 6px; left: calc(50% + 7px); width: 11px; height: 11px; border-radius: 50%; background: #d32f2f; border: 2px solid #fff; }
+.bn-res span { font-size: 13px; color: #46514b; }
+button.bn-cuad { all: unset; box-sizing: border-box; cursor: pointer; background: var(--verde-claro); border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 13px; color: var(--verde-2); min-height: 44px; border: 2px solid transparent; }
+button.bn-cuad[aria-pressed="true"] { border-color: var(--verde); background: #fff; }
+button.bn-cuad:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px; }
+button.bn-cuad b { display: block; font-size: 20px; } button.bn-cuad span { display: block; }
+.bn-alerta { background: #fff3cd; border: 2px solid #e8b923; border-radius: 12px; padding: 10px 14px; margin: 0 0 12px; color: #5c4400; font-weight: 600; }
+.bn-alerta ul { margin: 6px 0 0; padding-left: 18px; font-weight: 500; } .bn-alerta li { margin: 6px 0; }
+.bn-alerta .btn { min-height: 44px; margin-top: 4px; }
+.bn-filtro-msg { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: #46514b; margin: 0 0 8px; }
+.bn-aviso-pub { color: #8a4b00; font-weight: 700; }
+@media (max-width: 520px) {
+  .hoja footer:has(.btn:nth-child(4)) { display: grid; grid-template-columns: 1fr 1fr; }
+  .hoja footer:has(.btn:nth-child(4)) .btn { min-width: 0; margin: 0; }
+  .bn-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+}
+@media (max-width: 900px) { .campo input[type=time] { min-height: 44px; font-size: 16px; padding: 6px 10px; } }

@@ -1,7 +1,7 @@
 /* Estado, almacenamiento en el dispositivo (IndexedDB) y valores por defecto. */
 (function () {
   const K = (window.K = window.K || {});
-  K.version = '1.9.59';
+  K.version = '1.9.60';
 
   K.uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   K.pad = (n) => String(n).padStart(2, '0');
@@ -318,6 +318,10 @@
     const data = soloActivo
       ? { tipo: 'informe', v: 1, meta, informe: K.inf() }
       : { tipo: 'todo', v: 1, meta, estado: K.state };
+    // v1.9.60: el respaldo completo también lleva lo de Bienestar (si esta sesión de administrador ya lo cargó).
+    if (!soloActivo && !opts.copiaSeguridad && K.rol === 'admin' && K.bn && K.bn.listo && K.bn.respaldoDatos) {
+      try { data.bienestar = K.bn.respaldoDatos(); try { localStorage.setItem('bn_ult_respaldo', K.hoy()); } catch (e) { /* nada */ } } catch (e) { /* el respaldo normal sigue igual */ }
+    }
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
     const a = document.createElement('a');
     const nombre = opts.nombre || (soloActivo ? 'informe-' + K.inf().nombre.replace(/[^\w-]+/g, '-') : 'respaldo-informes-kine');

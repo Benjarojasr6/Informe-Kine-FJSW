@@ -12,8 +12,8 @@ input[type=text] { width: 100%; font-size: 22px; padding: 14px; border: 2px soli
 textarea { width: 100%; font-size: 17px; padding: 12px; border: 2px solid var(--l); border-radius: 12px; min-height: 110px; font-family: inherit; }
 .btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; border: 0; border-radius: 14px; background: var(--v); color: #fff; font-size: 18px; font-weight: 700; padding: 12px 16px; cursor: pointer; text-align: center; margin: 8px 0; }
 .btn.sec { background: #e3ebe6; color: var(--v2); } .btn.ghost { background: none; color: var(--s); font-weight: 600; font-size: 16px; min-height: 48px; }
-.btn[disabled] { background: #cfd6d2; color: #6b777f; cursor: default; }
-.btn small { display: block; font-weight: 500; font-size: 14px; opacity: .9; }
+.btn[disabled] { background: #cfd6d2; color: #4f5b64; cursor: default; }
+.btn small { display: block; font-weight: 500; font-size: 14px; opacity: 1; }
 .grande { flex-direction: column; gap: 2px; min-height: 76px; }
 .err { background: #fde8e8; color: #8a1c1c; border-radius: 12px; padding: 12px 14px; margin: 10px 0; font-weight: 600; }
 .ok { background: #dff3e6; color: #17703a; border-radius: 12px; padding: 12px 14px; margin: 10px 0; font-weight: 600; }
@@ -23,7 +23,7 @@ textarea { width: 100%; font-size: 17px; padding: 12px; border: 2px solid var(--
 .esc { display: grid; gap: 8px; } .esc5 { grid-template-columns: repeat(5, 1fr); } .esc11 { grid-template-columns: repeat(6, 1fr); }
 .esc button { min-height: 56px; border: 2px solid var(--l); background: #fff; border-radius: 12px; font-size: 21px; font-weight: 700; color: var(--t); cursor: pointer; }
 .esc button.on { background: var(--v); border-color: var(--v); color: #fff; }
-.esc.borg button { color: #fff; border-color: transparent; text-shadow: 0 1px 1px rgba(0,0,0,.35); } .esc.borg button.on { outline: 4px solid #1c2420; outline-offset: 1px; }
+.esc.borg button { border-color: transparent; text-shadow: none; } .esc.borg button.on { outline: 4px solid #1c2420; outline-offset: 1px; }
 .pie-esc { display: flex; justify-content: space-between; font-size: 13.5px; color: var(--s); margin-top: 4px; }
 .cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .cats button { min-height: 52px; border: 2px solid var(--l); background: #fff; border-radius: 12px; font-size: 17px; font-weight: 700; cursor: pointer; } .cats button.on { background: var(--v); color: #fff; border-color: var(--v); }
 .borg { width: 100%; border-radius: 12px; margin: 6px 0 10px; border: 1px solid var(--l); }

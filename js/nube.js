@@ -487,7 +487,7 @@
   K.nube = {
     _serializar: serializar, _aplicar: aplicar, _grandes: GRANDES, // (solo para las pruebas)
     // Bienestar (v1.9.58): acceso a la base para las colecciones bn_*. null si no hay sesión.
-    bnApi: () => ((db && auth && auth.currentUser) ? { db, FV, TS, uid: auth.currentUser.uid } : null),
+    bnApi: () => ((db && auth && auth.currentUser) ? { db, FV, TS, FP: firebase.firestore.FieldPath, uid: auth.currentUser.uid } : null),
     // Para el chequeo de salud de Ajustes
     // Pregunta a Firebase si este administrador puede usar la zona privada (seguros). 'ok' | 'bloqueado' | 'error' | 'na'
     probarPrivado: async () => {

@@ -1,11 +1,11 @@
-/* Bienestar · pantalla de los kinesiólogos y del cuerpo técnico (v1.9.58).
+/* Bienestar · pantalla de los kinesiólogos y del cuerpo técnico (v1.9.60).
    Vistas: Hoy (quién respondió, último ingreso, aviso) · Calendario (etiquetas MD y minutos) · Carga (informe agudo : crónico) · Opciones.
    El cuerpo técnico ve «Hoy» y «Carga» solo para leer. */
 (function () {
   const K = window.K, C = K.bnc, B = K.bn, e = K.esc;
   const CATS = [15, 16, 18, 20];
   const ui = () => {
-    const u = (K.ui.bn = K.ui.bn || { vista: 'hoy', fecha: '', cat: null, semana: '', notas: {}, alc: 'cat' });
+    const u = (K.ui.bn = K.ui.bn || { vista: 'hoy', fecha: '', cat: null, semana: '', notas: {}, alc: 'cat', filtro: '' });
     if (!u.fecha) u.fecha = C.hoy();
     if (!u.semana) u.semana = C.lunes(C.hoy());
     if (!u.cat) u.cat = CATS.includes(K.ui.cat) ? K.ui.cat : 16;
@@ -48,17 +48,27 @@
     });
     return { filas, nW, nR, nAl, nFuera, n: pl.length, d };
   }
+  const FILTROS = { w: ['Wellness pendiente', (r) => !r.tieneW], r: ['RPE pendiente', (r) => !r.tieneR], al: ['En alerta', (r) => (r.w.nivel != null && r.w.nivel >= 2) || r.mol], nun: ['Nunca han entrado', (r) => !r.visto] };
+  // Franja de avisos (arriba de todo): minutos que faltan y teléfonos con la fecha corrida.
+  function alertaHTML() {
+    if (!esAdmin() || !B.listo) return '';
+    const al = B.alertas(); if (!al.minutos.length && !al.relojes.length) return '';
+    const li = al.minutos.map((m) => `<li>Falta rellenar los minutos de entrenamiento o partido de la <b>Sub ${m.cat}</b> (${m.dias.map((f) => e(C.fmtCorto(f))).join(', ')}). <button type="button" class="btn sec chico" data-acc="bnIrCal" data-c="${m.cat}" data-f="${e(m.dias[0])}">Anotar minutos</button></li>`)
+      .concat(al.relojes.map((r) => { const h = Math.round(Math.abs(r.dif) / 3600e3); return `<li>El teléfono de <b>${e(C.nombreJ(r.jid))}</b> tiene la fecha u hora corrida (${h} h ${r.dif > 0 ? 'adelantada' : 'atrasada'}): su respuesta podría quedar en otro día. Pídele que active la fecha y hora automáticas.</li>`; }));
+    return `<div class="bn-alerta" role="alert"><b>Hay datos por completar</b><ul>${li.join('')}</ul></div>`;
+  }
   function vHoy(u) {
     const ed = esAdmin(), x = filasDia(u), d = x.d, et = C.etq(d, u.cat);
     const nunca = x.filas.filter((r) => !r.visto).length;
-    const lista = x.filas.map((r) => {
+    const fk = FILTROS[u.filtro] ? u.filtro : '', visibles = fk ? x.filas.filter(FILTROS[fk][1]) : x.filas;
+    const lista = visibles.map((r) => {
       const sc = C.score(r.r), wTxt = r.tieneW ? 'Wellness ' + (r.r.w ? horaTxt(r.r.w) : r.r.man ? '(a mano)' : '✓') + (sc.total != null ? ' · Score ' + sc.total : '') : 'Wellness —';
       const rTxt = r.tieneR ? 'RPE ' + r.r.rpe : 'RPE —';
       return `<div class="bn-fila" role="button" tabindex="0" data-acc="bnJug" data-j="${e(r.j.id)}">
         <div class="bn-nom"><b>${e(r.nombre)}</b><small>Última vez en la app: ${e(C.hace(r.visto))}</small></div>
         <div class="bn-chips">${pill(wTxt, r.tieneW ? 'ok' : 'no')}${pill(rTxt, r.tieneR ? 'ok' : 'no')}${r.r.w && r.r.w.fuera ? pill('W fuera de horario', 'av') : ''}${r.r.r && r.r.r.fuera ? pill('RPE fuera de horario', 'av') : ''}${r.mol ? pill('Molestia', 'av') : ''}</div>
         ${estChip(r.w.est)}</div>`;
-    }).join('') || '<p class="sub">No hay jugadores en esta categoría para este día.</p>';
+    }).join('') || `<p class="sub">${fk ? 'Nadie cumple este filtro.' : 'No hay jugadores en esta categoría para este día.'}</p>`;
     const rev = B.porRevisar();
     const revHTML = rev.length ? `<div class="card"><h2>Por revisar · RPE fuera de horario</h2><p class="sub">Contestaron el RPE muy temprano. Elige a qué día pertenece cada uno.</p>
       ${rev.map((r) => `<div class="bn-rev"><div><b>${e(C.nombreJ(r.jid))}</b> · RPE ${e(r.rpe)}<small>Contestó el ${e(C.fmt(r.f))} a las ${e(r.hh || '')} · ahora cuenta en el ${e(C.fmt(r.fa || r.f))}</small></div>
@@ -79,7 +89,9 @@
         <button type="button" class="btn sec" data-acc="bnFecha" data-d="1" aria-label="Día siguiente"><span style="display:inline-block;transform:rotate(180deg)">${K.uiIco('atras', 20)}</span></button>
         ${u.fecha !== C.hoy() ? '<button type="button" class="btn sec" data-acc="bnFecha" data-d="hoy">Hoy</button>' : ''}
         <button type="button" class="btn sec" data-acc="bnActualizar">${K.uiIco('actualizar', 18)} Actualizar</button>${B.actualizado ? `<span class="sub" data-bn-act>Actualizado ${e(new Date(B.actualizado).toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }))}</span>` : ''}</div>
-      <div class="bn-res"><div><b>${x.nW}</b> de ${x.n}<span>Wellness</span></div><div><b>${x.nR}</b> de ${x.n}<span>RPE</span></div><div><b>${x.nAl}</b><span>En alerta</span></div><div><b>${nunca}</b><span>Nunca han entrado</span></div></div>
+      <div class="bn-res">${[['w', `<b>${x.nW}</b> de ${x.n}`, 'Wellness'], ['r', `<b>${x.nR}</b> de ${x.n}`, 'RPE'], ['al', `<b>${x.nAl}</b>`, 'En alerta'], ['nun', `<b>${nunca}</b>`, 'Nunca han entrado']].map(([k, n, t]) => `<button type="button" class="bn-cuad" data-acc="bnFiltro" data-k="${k}" aria-pressed="${fk === k}" aria-label="${e(t)}: ${k === 'w' || k === 'r' ? 'ver quién falta' : 'ver solo estos'}">${n}<span>${e(t)}</span></button>`).join('')}</div>
+      ${fk ? `<div class="bn-filtro-msg"><span>Mostrando: <b>${e(FILTROS[fk][0])}</b> (${visibles.length} de ${x.n})</span><button type="button" class="btn sec chico" data-acc="bnFiltro" data-k="">Quitar filtro</button></div>` : ''}
+      ${u.fecha < B.desdeISO ? '<p class="sub">Semana ya cerrada: se muestra el resumen guardado de ese día.</p>' : ''}
       ${!x.nW && !x.nR ? `<p class="sub">Nadie de la Sub ${u.cat} tiene datos este día: se asume que no hubo entrenamiento.</p>` : ''}
       ${x.nFuera ? `<p class="sub">${x.nFuera} respuesta${x.nFuera === 1 ? '' : 's'} fuera de horario.</p>` : ''}
       <div class="bn-lista">${lista}</div></div>
@@ -100,19 +112,23 @@
   C.partidosDe = partidosDe;
   function vCal(u) {
     const dias = []; for (let k = 0; k < 7; k++) dias.push(C.suma(u.semana, k));
-    const g = K.grupoDe(u.cat), cats = g.cats;
+    const g = K.grupoDe(u.cat), cats = g.cats, falt = new Set();
+    B.minutosFaltan().forEach((m) => m.dias.forEach((f) => falt.add(m.cat + '|' + f)));
     const card = (f) => {
       const d = B.datos[f] || { min: {}, lab: {}, riv: {} }, ets = cats.map((c) => [c, C.etq(d, c)]);
       return `<div class="card bn-calf"><b>${e(C.fmtLargo(f))}</b>
         <div class="grid2">${ets.map(([c, et]) => `<label class="campo"><span>Etiqueta Sub ${c}</span><select data-acc-change="bnDiaLab" data-f="${e(f)}" data-c="${c}">${K.opts([['', '— ninguna —']].concat(C.ETIQ.map((t) => [t, t])), et.label)}</select></label>`).join('')}</div>
         ${ets.some(([, et]) => et.label === 'MD') ? `<div class="grid2">${ets.map(([c, et]) => et.label === 'MD' ? `<label class="campo"><span>Rival Sub ${c}</span><input type="text" value="${e(et.rival)}" data-acc-change="bnDiaRival" data-f="${e(f)}" data-c="${c}"></label>` : '<span></span>').join('')}</div>` : ''}
-        <div class="grid2">${cats.map((c) => `<label class="campo"><span>Minutos Sub ${c}</span><input type="number" inputmode="numeric" min="0" max="300" value="${d.min && d.min[c] != null ? e(d.min[c]) : ''}" data-acc-change="bnDiaMin" data-f="${e(f)}" data-c="${c}"></label>`).join('')}</div></div>`;
+        <div class="grid2">${cats.map((c) => { const falta = falt.has(c + '|' + f); return `<label class="campo"><span>Minutos Sub ${c}${falta ? ' · <b class="bn-aviso-pub">falta anotar</b>' : ''}</span><input type="number" inputmode="numeric" min="0" max="300" value="${d.min && d.min[c] != null ? e(d.min[c]) : ''}" data-acc-change="bnDiaMin" data-f="${e(f)}" data-c="${c}"${falta ? ' style="border-color:#d32f2f"' : ''}></label>`; }).join('')}</div></div>`;
     };
     return `<div class="card"><div class="bn-fecha"><button type="button" class="btn sec" data-acc="bnSemana" data-d="-7" aria-label="Semana anterior">${K.uiIco('atras', 20)}</button>
-      <div class="bn-fin"><span>Semana ${e(C.fmtRango(u.semana, C.suma(u.semana, 6)))} · ${e(C.fmt(u.semana))}</span></div>
+      <div class="bn-fin"><span>Semana ${e(C.fmtRango(u.semana, C.suma(u.semana, 6)))}${u.semana === C.lunes(C.hoy()) ? ' · en curso' : ''}</span></div>
       <button type="button" class="btn sec" data-acc="bnSemana" data-d="7" aria-label="Semana siguiente"><span style="display:inline-block;transform:rotate(180deg)">${K.uiIco('atras', 20)}</span></button></div>
       <p class="sub">Cada categoría tiene su propia etiqueta (MD) y sus minutos, porque a veces juegan en días distintos. Si en un día nadie de la categoría responde, se asume que no hubo entrenamiento.</p>
-      <button type="button" class="btn sec" data-acc="bnSugerir">Sugerir etiquetas desde Partidos (solo días sin etiqueta)</button></div>
+      <button type="button" class="btn sec" data-acc="bnSugerir">Sugerir etiquetas desde Partidos (solo días sin etiqueta)</button>
+      <div class="bn-btns"><button type="button" class="btn sec" data-acc="bnCopiarMin">Copiar minutos de la semana anterior</button></div>
+      <p class="sub">«Mismo valor» anota esos minutos solo en los días de entrenamiento de la semana que aún no los tienen (con etiqueta de sesión o con RPE).</p>
+      <div class="grid2">${cats.map((c) => `<label class="campo"><span>Mismo valor Sub ${c}</span><div class="bn-link"><input type="number" inputmode="numeric" min="0" max="300" data-bn-igual="${c}" placeholder="Ej. 75"><button type="button" class="btn sec chico" data-acc="bnIgualMin" data-c="${c}">Aplicar</button></div></label>`).join('')}</div></div>
       ${dias.map(card).join('')}`;
   }
 
@@ -135,13 +151,16 @@
   /* ======================= OPCIONES ======================= */
   function vOpc(u) {
     const cr = C.crit(), hor = C.horario(u.cat, cr), { con, sin } = B.jugadoresConRut(), pub = (B.indice && B.indice.n) || 0;
+    if (B.listo && B.indice) B.contarSinPublicar();
+    const sp = B.sinPublicar || 0, dsr = B.diasSinRespaldo(), lect = B.lecturasHoy();
     const sw = (n, v) => K.seg('bn-inc-' + n, [['1', 'Incluir'], ['0', 'No incluir']], v ? '1' : '0');
     const url = new URL('bienestar/', location.href).href;
     return `<div class="card"><h2>Acceso de los jugadores</h2>
         <p class="sub">Los jugadores entran con su RUT desde este link (sin clave). Para que un jugador pueda entrar, su RUT debe estar en su ficha (Antecedentes) y debes publicar los accesos. Solo se guarda una huella del RUT, no el número.</p>
         <div class="bn-link"><input type="text" readonly value="${e(url)}" aria-label="Link para los jugadores" onclick="this.select()"><button type="button" class="btn sec chico" data-acc="bnCopiar" data-t="${e(url)}">${K.uiIco('copiar', 16)} Copiar</button></div>
         <p class="sub"><b>${con.length}</b> jugadores inscritos con RUT válido · <b>${sin.length}</b> sin RUT${pub ? ` · publicados: <b>${pub}</b>` : ''}.</p>
-        <button type="button" class="btn" data-acc="bnPublicar">Publicar accesos (${con.length})</button>
+        ${sp ? `<p class="bn-aviso-pub">Hay ${sp} acceso${sp === 1 ? '' : 's'} sin publicar: los jugadores nuevos o con RUT corregido no pueden entrar todavía.</p>` : ''}
+        <button type="button" class="btn" data-acc="bnPublicar">Publicar accesos (${con.length})${sp ? ' · ' + sp + ' sin publicar' : ''}</button>
         ${sin.length ? `<details style="margin-top:12px"><summary class="sub" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Jugadores sin RUT (${sin.length})</summary>${sin.map(({ j, rut }) => `<div class="bn-rut"><span>${e(C.nombreBase(j))} <small>Sub ${e(K.catNum(j) || '?')}</small></span><input type="text" inputmode="text" maxlength="12" value="${e(rut || '')}" placeholder="12.345.678-9" data-acc-change="bnRut" data-j="${e(j.id)}"></div>`).join('')}</details>` : ''}</div>
       <div class="card"><h2>Jugadores que ya no están</h2>
         <p class="sub">Elige si los promovidos, retirados, liberados o cedidos entran en el análisis y los informes.</p>
@@ -169,7 +188,16 @@
         <div class="bn-opc">${K.seg('bn-caja100', [['1', 'Mostrar'], ['0', 'Ocultar']], cr.caja100 ? '1' : '0')}</div></div>
       <div class="card"><h2>Importar historial</h2>
         <p class="sub">Carga el archivo de historial (wellness, TQR, RPE y minutos de las hojas diarias del Excel) para que los informes de carga tengan las semanas anteriores. Se puede repetir sin duplicar.</p>
-        <label class="btn sec" style="cursor:pointer">${K.uiIco('subir', 18)} Elegir archivo<input type="file" accept="application/json,.json" data-acc-change="bnImportFile" hidden></label></div>`;
+        <label class="btn sec" style="cursor:pointer">${K.uiIco('subir', 18)} Elegir archivo<input type="file" accept="application/json,.json" data-acc-change="bnImportFile" hidden></label></div>
+      <div class="card"><h2>Respaldo de Bienestar</h2>
+        <p class="sub">Descarga una copia de todo lo de Bienestar (respuestas, minutos, etiquetas, criterios y semanas cerradas, sin RUT). El respaldo general de la app también la incluye. Contiene datos de salud: guárdala solo en tu equipo.</p>
+        ${dsr == null ? '<p class="bn-aviso-pub">Todavía no has descargado un respaldo de Bienestar en este equipo.</p>' : dsr > 30 ? `<p class="bn-aviso-pub">Tu último respaldo de Bienestar es de hace ${dsr} días.</p>` : `<p class="sub">Último respaldo: hace ${dsr} día${dsr === 1 ? '' : 's'}.</p>`}
+        <div class="bn-btns"><button type="button" class="btn" data-acc="bnRespaldo">${K.uiIco('descargar', 18)} Descargar respaldo de Bienestar</button>
+        <label class="btn sec" style="cursor:pointer">${K.uiIco('subir', 18)} Restaurar desde un respaldo<input type="file" accept="application/json,.json" data-acc-change="bnRestaurarFile" hidden></label></div>
+        <div class="bn-prog" data-bn-resp></div></div>
+      <div class="card"><h2>Lecturas de la nube</h2>
+        <p class="sub">Firebase gratis permite 50.000 lecturas por día para todo el proyecto (tú, el cuerpo técnico y los jugadores). Este equipo ha usado <b>${lect.toLocaleString('es-CL')}</b> hoy.${lect > 25000 ? ' <b class="bn-aviso-pub">Cuidado: es más de la mitad del límite.</b>' : ''} El total real está en Firebase › Firestore › Uso.</p>
+        <p class="sub">Para cuidarlas, Bienestar solo escucha la semana pasada y la actual; las semanas anteriores se leen resumidas.</p></div>`;
   }
 
   /* ======================= PANTALLA ======================= */
@@ -186,7 +214,7 @@
     u.vista = vista;
     const cuerpo = vista === 'hoy' ? vHoy(u) : vista === 'cal' ? vCal(u) : vista === 'carga' ? vCarga(u) : vOpc(u);
     const carga = !B.listo && !B.error ? '<p class="sub">Cargando datos…</p>' : B.error === 'red' ? '<div class="aviso">Sin conexión con la nube: se muestra lo último guardado.</div>' : '';
-    return cab + tabsHTML(u) + (vista === 'opc' ? '' : catsHTML(u)) + carga + `<div data-bn-cuerpo>${cuerpo}</div>`;
+    return cab + alertaHTML() + tabsHTML(u) + (vista === 'opc' ? '' : catsHTML(u)) + carga + `<div data-bn-cuerpo>${cuerpo}</div>`;
   };
 
   /* ======================= ACCIONES ======================= */
@@ -211,6 +239,43 @@
     bnActualizar(el) {
       if (el) { el.disabled = true; }
       Promise.resolve(B.refrescar()).then(() => { K.aviso('Respuestas actualizadas'); K.render(); }, () => { K.aviso('No se pudo actualizar. Revisa tu conexión.', true); if (el) el.disabled = false; });
+    },
+    bnFiltro(el) { const u = ui(), k = el.dataset.k; u.filtro = (!k || u.filtro === k) ? '' : k; K.render(); },
+    bnIrCal(el) { const u = ui(); u.vista = 'cal'; u.cat = Number(el.dataset.c) || u.cat; u.cats = [u.cat]; u.semana = C.lunes(el.dataset.f); K.render(); window.scrollTo(0, 0); },
+    // Rellena los minutos de la semana con los de la semana anterior (mismo día de la semana), solo donde están vacíos.
+    bnCopiarMin() {
+      const u = ui(), g = K.grupoDe(u.cat); let n = 0; const tareas = [];
+      for (let k = 0; k < 7; k++) {
+        const f = C.suma(u.semana, k), ant = B.datos[C.suma(f, -7)], d = B.datos[f] || {};
+        g.cats.forEach((c) => { const v = ant && ant.min ? ant.min[c] : null; if (typeof v === 'number' && !(d.min && typeof d.min[c] === 'number')) { n++; tareas.push(B.guardarDia(f, { min: { [c]: v } })); } });
+      }
+      guardando(Promise.all(tareas), n ? `${n} dato${n === 1 ? '' : 's'} copiado${n === 1 ? '' : 's'} de la semana anterior` : 'No hay minutos para copiar (o ya están anotados)');
+    },
+    // Un mismo valor de minutos para los días de entrenamiento de la semana que aún no lo tienen (días con etiqueta de sesión o con RPE).
+    bnIgualMin(el) {
+      const u = ui(), c = Number(el.dataset.c), inp = document.querySelector(`[data-bn-igual="${c}"]`), v = inp && inp.value !== '' ? Math.max(0, Math.min(300, Math.round(Number(inp.value)))) : NaN;
+      if (!Number.isFinite(v)) { K.aviso('Escribe los minutos', true); return; }
+      let n = 0; const tareas = [];
+      for (let k = 0; k < 7; k++) {
+        const f = C.suma(u.semana, k), d = B.datos[f] || {}, et = C.etq(d, c).label;
+        if (d.min && typeof d.min[c] === 'number') continue;
+        if ((!et || et === 'LIBRE' || et === 'SIN SESIÓN') && !C.hayEntreno(B.datos, f, c)) continue;
+        n++; tareas.push(B.guardarDia(f, { min: { [c]: v } }));
+      }
+      guardando(Promise.all(tareas), n ? `${v} min anotados en ${n} día${n === 1 ? '' : 's'} de la Sub ${c}` : 'No hay días de entrenamiento sin minutos (pon primero las etiquetas)');
+    },
+    bnRespaldo() { try { B.respaldoArchivo(); K.aviso('Respaldo de Bienestar descargado'); K.render(); } catch (x) { K.aviso('Bienestar aún no termina de cargar: espera un momento', true); } },
+    bnRestaurarFile(el) {
+      const f = el.files && el.files[0]; if (!f) return; el.value = '';
+      f.text().then((t) => {
+        let o; try { o = JSON.parse(t); } catch (x) { K.aviso('El archivo no es válido', true); return; }
+        if (!(o && (o.tipo === 'bienestar' || (o.tipo === 'todo' && o.bienestar)))) { K.aviso('Ese archivo no trae datos de Bienestar', true); return; }
+        const d = o.tipo === 'todo' ? o.bienestar : o;
+        K.confirmarEscribiendo('RESTAURAR', `Se van a restaurar ${(d.resp || []).length} respuestas, ${(d.dias || []).length} días y ${(d.sem || []).length} semanas cerradas de Bienestar (respaldo del ${C.fmt(d.fecha) || 'sin fecha'}). Lo que ya existe con el mismo día o respuesta se reemplaza; lo demás no se borra.`, 'Restaurar', () => {
+          const prog = document.querySelector('[data-bn-resp]'); if (prog) prog.textContent = 'Restaurando…';
+          return B.restaurar(o, (a, b) => { const p = document.querySelector('[data-bn-resp]'); if (p) p.textContent = `Restaurando ${a} de ${b}…`; }).then((r) => { K.aviso(`Restaurado: ${r.respuestas} respuestas y ${r.semanas} semanas`); }).catch((x) => K.aviso(x && x.message === 'solo-admin' ? 'Solo el administrador puede restaurar' : 'No se pudo restaurar. Revisa tu conexión.', true));
+        }, false);
+      });
     },
     bnFecha(el) { const u = ui(), d = el.dataset.d; u.fecha = d === 'hoy' ? C.hoy() : C.suma(u.fecha, Number(d)); K.render(); },
     bnFechaIn(el) { if (C.esFecha(el.value)) { ui().fecha = el.value; K.render(); } },
@@ -252,9 +317,9 @@
     bnRut(el) {
       const v = el.value.trim(); if (!v) return;
       if (!C.rutValido(v)) { K.aviso('Ese RUT no es válido (revisa el dígito verificador)', true); return; }
-      B.guardarRut(el.dataset.j, v); el.value = K.formatoRut ? K.formatoRut(v) : v; K.aviso('RUT guardado');
+      B.guardarRut(el.dataset.j, v); el.value = K.formatoRut ? K.formatoRut(v) : v; K.aviso('RUT guardado. Falta «Publicar accesos» para que pueda entrar'); if (B.contarSinPublicar) B.contarSinPublicar();
     },
-    bnPublicar() { guardando(B.publicarAccesos().then((n) => { K.aviso(`${n} accesos publicados`); K.render(); })); },
+    bnPublicar() { guardando(B.publicarAccesos().then((n) => { B.sinPublicar = 0; K.aviso(`${n} accesos publicados`); K.render(); })); },
     bnJug(el) { detalle(el.dataset.j); },
     bnDiario(el) { if (K.bnInf) K.bnInf.diarioAcc(ui().fecha, el.dataset.fmt); },
     bnCarga(el) { const u = ui(); if (K.bnInf) K.bnInf.cargaAcc(u.semana, u.cats || [u.cat], el.dataset.fmt, u.notas || {}); },
@@ -356,6 +421,14 @@
       }]
     });
   }
+
+  // El administrador empieza a escuchar Bienestar al abrir la app (para poder mostrar el punto rojo en la barra desde cualquier pantalla).
+  const prevPost = K.postRender;
+  K.postRender = function () {
+    if (prevPost) prevPost();
+    if (K.rol === 'admin' && !B._iniciado && !B.sinNube) { try { B.iniciar(); } catch (x) { /* nada */ } }
+    if (B.alertasCambio) B.alertasCambio();
+  };
 
   K.PANTALLA_BIENESTAR_LISTA = true;
 })();

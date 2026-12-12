@@ -64,8 +64,8 @@
     { k: 'moderada', t: 'FATIGA MODERADA', col: '#ffc98a', tx: '#6a3500' },
     { k: 'extrema', t: 'FATIGA EXTREMA', col: '#f28b82', tx: '#5a0f0a' }
   ];
-  C.ESTADO_INC = { k: 'incierto', t: 'Incierto', col: '#e3e6e4', tx: '#6b7785' };
-  C.ESTADO_PAR = { k: 'incompleto', t: 'INCOMPLETO', col: '#eceff1', tx: '#6b7785' };
+  C.ESTADO_INC = { k: 'incierto', t: 'Incierto', col: '#e3e6e4', tx: '#3a454d' };
+  C.ESTADO_PAR = { k: 'incompleto', t: 'INCOMPLETO', col: '#eceff1', tx: '#3a454d' };
   C.score = (r) => {
     let n = 0, t = 0; ITEMS.forEach(([k]) => { const v = num(r && r[k]); if (v != null) { n++; t += v; } });
     return { n, total: n === 5 ? t : null };
@@ -175,7 +175,7 @@
   C.diasEntreno = (datos, lun, cat, hasta) => { let n = 0; for (let k = 0; k < 7; k++) { const f = C.suma(lun, k); if (hasta && f > hasta) break; if (C.hayEntreno(datos, f, cat)) n++; } return n; };
   C.estadoAcwr = (v, cr) => {
     cr = cr || C.crit().acwr;
-    if (v == null) return { k: 'sin', t: 'SIN CRÓNICA', col: '#e3e6e4', tx: '#6b7785' };
+    if (v == null) return { k: 'sin', t: 'SIN CRÓNICA', col: '#e3e6e4', tx: '#3a454d' };
     if (v > cr.riesgo) return { k: 'riesgo', t: 'RIESGO', col: '#f28b82', tx: '#5a0f0a' };
     if (v > cr.alta) return { k: 'alta', t: 'ALTA', col: '#ffc98a', tx: '#6a3500' };
     if (v < cr.baja) return { k: 'baja', t: 'BAJA', col: '#bcdcf7', tx: '#0f3a63' };
