@@ -134,6 +134,7 @@
     ['Trabajo en línea y cuerpo técnico', `<ul>
       <li><b>Administradores:</b> ambos kinesiólogos entran con la misma cuenta, incluso al mismo tiempo. Arriba ves “Sincronizado”, “Guardando…” o “Sin conexión”. Sin internet puedes seguir registrando; se sube al volver la conexión.</li>
       <li><b>Cuerpo técnico:</b> Ajustes → Acceso del cuerpo técnico tiene el link de invitación (copiar o compartir por WhatsApp). Ven solo el informe, sin editar, y eligen qué informe ver. El link vence a los 30 días; “Generar link nuevo” invalida el anterior.</li>
+      <li><b>¿Olvidaste tu contraseña?</b> En la pantalla de ingreso: escribe tu correo y toca «¿Olvidaste tu contraseña?». Te llega un correo con un enlace para crear una nueva (revisa spam). Sirve para la cuenta de administrador.</li>
       <li><b>Cerrar sesión</b> (Ajustes → Cuenta) borra los datos guardados en ese dispositivo; siguen en la nube. Sin nube, la app funciona solo en este dispositivo.</li></ul>`],
 
     ['Respaldos, instalación y actualizaciones', `<ul>

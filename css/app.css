@@ -214,6 +214,7 @@ body.acceso #app { padding-top: 0; }
 .acceso-caja form { text-align: left; margin-top: 22px; }
 .acceso-caja form .btn { width: 100%; margin-top: 6px; }
 .acceso-err { background: #fdecea; color: #8c1d18; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 14px; text-align: left; }
+.acceso-ok { background: #e6f4ea; color: #1b5e2f; border-radius: 10px; padding: 10px 12px; margin: 10px 0; font-size: 14px; text-align: left; }
 .acceso-msg { margin-top: 28px; color: var(--suave); }
 .acceso-pie { margin-top: 18px; }
 .link-caja { background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 9px 11px; overflow-wrap: anywhere; font-size: 12.5px; }
@@ -1749,3 +1750,6 @@ button.bn-cuad b { display: block; font-size: 20px; } button.bn-cuad span { disp
   .bn-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 }
 @media (max-width: 900px) { .campo input[type=time] { min-height: 44px; font-size: 16px; padding: 6px 10px; } }
+
+/* v1.9.63 · link corto de Bienestar */
+.bn-link { flex-wrap: wrap; } .bn-link input { flex: 1 1 100%; } .bn-link .btn { flex: 1 1 120px; }

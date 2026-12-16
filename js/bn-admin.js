@@ -154,10 +154,16 @@
     if (B.listo && B.indice) B.contarSinPublicar();
     const sp = B.sinPublicar || 0, dsr = B.diasSinRespaldo(), lect = B.lecturasHoy();
     const sw = (n, v) => K.seg('bn-inc-' + n, [['1', 'Incluir'], ['0', 'No incluir']], v ? '1' : '0');
-    const url = new URL('bienestar/', location.href).href;
+    const url = new URL('bienestar/', K.baseEnlaces()).href, lc = String((B.cfg && B.cfg.linkCorto) || ''), comp = lc || url;
     return `<div class="card"><h2>Acceso de los jugadores</h2>
         <p class="sub">Los jugadores entran con su RUT desde este link (sin clave). Para que un jugador pueda entrar, su RUT debe estar en su ficha (Antecedentes) y debes publicar los accesos. Solo se guarda una huella del RUT, no el número.</p>
-        <div class="bn-link"><input type="text" readonly value="${e(url)}" aria-label="Link para los jugadores" onclick="this.select()"><button type="button" class="btn sec chico" data-acc="bnCopiar" data-t="${e(url)}">${K.uiIco('copiar', 16)} Copiar</button></div>
+        <p class="sub" style="margin-bottom:4px"><b>${lc ? 'Link para compartir (el tuyo, corto)' : 'Link para compartir'}</b></p>
+        <div class="bn-link"><input type="text" readonly value="${e(comp)}" aria-label="Link para los jugadores" onclick="this.select()"><button type="button" class="btn sec chico" data-acc="bnCopiar" data-t="${e(comp)}">${K.uiIco('copiar', 16)} Copiar</button><button type="button" class="btn sec chico" data-acc="bnCompartir" data-t="${e(comp)}">Compartir</button></div>
+        <details style="margin:10px 0" ${lc ? '' : 'open'}><summary class="sub" style="cursor:pointer;min-height:44px;display:flex;align-items:center">${lc ? 'Cambiar o quitar el link corto' : 'Poner un link corto con un nombre mío'}</summary>
+          <p class="sub">El link de arriba lleva el nombre de la cuenta de GitHub. Para compartir uno con el nombre que quieras (por ejemplo <b>Cuestionario-Bienestar-RPE</b>): entra a <b>is.gd</b>, pega este link real <b>${e(url)}</b>, en «Custom URL» escribe el nombre que quieras y toca «Shorten». Copia el link corto que te da y pégalo aquí.</p>
+          <label class="campo"><span>Link corto</span><input type="text" inputmode="url" data-bn-lc value="${e(lc)}" placeholder="https://is.gd/Cuestionario-Bienestar-RPE" maxlength="120" autocomplete="off"></label>
+          <div class="bn-btns"><button type="button" class="btn" data-acc="bnGuardarLC">Guardar link corto</button>${lc ? `<a class="btn sec" href="${e(lc)}" target="_blank" rel="noopener">Probar link</a><button type="button" class="btn sec" data-acc="bnQuitarLC">Quitar</button>` : ''}</div>
+        </details>
         <p class="sub"><b>${con.length}</b> jugadores inscritos con RUT válido · <b>${sin.length}</b> sin RUT${pub ? ` · publicados: <b>${pub}</b>` : ''}.</p>
         ${sp ? `<p class="bn-aviso-pub">Hay ${sp} acceso${sp === 1 ? '' : 's'} sin publicar: los jugadores nuevos o con RUT corregido no pueden entrar todavía.</p>` : ''}
         <button type="button" class="btn" data-acc="bnPublicar">Publicar accesos (${con.length})${sp ? ' · ' + sp + ' sin publicar' : ''}</button>
@@ -282,6 +288,18 @@
     bnSemana(el) { const u = ui(); u.semana = C.suma(u.semana, Number(el.dataset.d)); K.render(); },
     bnCatInf(el) { const u = ui(), c = Number(el.dataset.c); u.cats = (u.cats || [u.cat]).filter((x) => x !== c); if (el.checked) u.cats.push(c); u.cats.sort(); if (!u.cats.length) u.cats = [u.cat]; K.render(); },
     bnNota(el) { const u = ui(); u.notas = u.notas || {}; u.notas[el.dataset.c] = el.value; },
+    bnCompartir(el) {
+      const url = el.dataset.t, datos = { title: 'Cuestionario Bienestar y RPE', text: 'Cuestionario de Bienestar y RPE:', url };
+      if (navigator.share) navigator.share(datos).catch(() => { /* la persona cerró el menú */ });
+      else A.bnCopiar(el);
+    },
+    bnGuardarLC() {
+      const i = document.querySelector('[data-bn-lc]'), v = i ? i.value.trim() : '';
+      if (!v) { K.aviso('Pega el link corto primero', true); return; }
+      if (!/^https:\/\/[^\s/]+\.[^\s/]+(\/\S*)?$/i.test(v)) { K.aviso('El link debe empezar con https:// y no tener espacios', true); return; }
+      guardando(B.guardarCfg({ linkCorto: v }).then(() => { B.cfg = Object.assign({}, B.cfg, { linkCorto: v }); K.render(); }), 'Link corto guardado');
+    },
+    bnQuitarLC() { K.confirmarEscribiendo('QUITAR', 'Se vuelve a usar el link largo para compartir. ¿Quitar el link corto?', 'Quitar', () => { guardando(B.guardarCfg({ linkCorto: '' }).then(() => { B.cfg = Object.assign({}, B.cfg, { linkCorto: '' }); K.render(); }), 'Link corto quitado'); }); },
     bnCopiar(el) { const t = el.dataset.t; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => K.aviso('Link copiado'), () => K.aviso('Copia el link a mano', true)); },
     bnDiaLab(el) {
       const f = el.dataset.f, c = el.dataset.c || ui().cat, v = el.value;

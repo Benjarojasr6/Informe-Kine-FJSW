@@ -93,7 +93,9 @@
       <label class="campo"><span>Correo</span><input type="email" name="correo" autocomplete="username" required value="${e(c)}"></label>
       <label class="campo"><span>Contraseña</span><input type="password" name="clave" autocomplete="current-password" required></label>
       ${err ? `<div class="acceso-err">${e(err)}</div>` : ''}
-      <button class="btn" type="submit">Entrar</button></form>
+      <button class="btn" type="submit">Entrar</button>
+      <button class="btn ghost" type="button" data-olvide style="margin-top:8px;min-height:44px">¿Olvidaste tu contraseña?</button>
+      <div data-olvide-msg role="status" aria-live="polite"></div></form>
       <p class="suave acceso-pie"><b>Cuerpo técnico:</b> entra abriendo el link de invitación que te enviaron los administradores.</p>`);
   }
   function pantallaVencido(msg) {
@@ -116,7 +118,26 @@
     try { localStorage.setItem('kine-sw-correo', correo); } catch (x) { /* nada */ }
     try { await auth.signInWithEmailAndPassword(correo, clave); } catch (x) { pantallaLogin(msgAuth(x.code), correo); }
   });
+  // v1.9.61: «¿Olvidaste tu contraseña?» → Firebase envía un correo con un enlace para crear una nueva
+  const msgOlvide = (c) => ({
+    'auth/invalid-email': 'El correo no es válido. Revísalo e inténtalo de nuevo.',
+    'auth/too-many-requests': 'Demasiados intentos. Espera unos minutos e inténtalo de nuevo.',
+    'auth/network-request-failed': 'Sin conexión. Para recuperar la contraseña necesitas internet.'
+  })[c] || ('No se pudo enviar el correo (' + c + ').');
+  async function olvideClave(f) {
+    const msg = f.querySelector('[data-olvide-msg]'), btn = f.querySelector('[data-olvide]'), correo = f.correo.value.trim();
+    const mostrar = (t, ok) => { msg.innerHTML = `<div class="${ok ? 'acceso-ok' : 'acceso-err'}">${e(t)}</div>`; };
+    if (!correo) { mostrar('Escribe tu correo en el cuadro de arriba y vuelve a tocar «¿Olvidaste tu contraseña?».', false); f.correo.focus(); return; }
+    btn.disabled = true; const txt = btn.textContent; btn.textContent = 'Enviando…';
+    try {
+      auth.languageCode = 'es';
+      await auth.sendPasswordResetEmail(correo);
+      mostrar('Listo. Si ese correo tiene una cuenta, te enviamos un enlace para crear una contraseña nueva. Revisa también la carpeta de spam. Después vuelve aquí y entra con la nueva.', true);
+    } catch (x) { mostrar(msgOlvide(x.code), false); }
+    btn.disabled = false; btn.textContent = txt;
+  }
   document.addEventListener('click', (ev) => {
+    const o = ev.target.closest('[data-olvide]'); if (o) { ev.preventDefault(); olvideClave(o.closest('form')); return; }
     if (ev.target.closest('[data-reintentar]')) location.reload();
     if (ev.target.closest('[data-salir]')) K.acciones.cerrarSesion();
   });
@@ -390,7 +411,15 @@
     b.set(db.doc('invitaciones/' + tok), { creado: FV.serverTimestamp(), expira: TS.fromMillis(Date.now() + DIAS_INVITACION * 864e5) });
     await b.commit(); return tok;
   }
-  const urlInvitacion = (t) => location.origin + location.pathname.replace(/[^/]*$/, '') + '?i=' + t;
+  // v1.9.62: dirección pública para los links que se comparten. Dentro de la app instalada (APK/iPhone) la página vive en
+  // https://localhost, que no existe fuera del teléfono; ahí se usa la dirección de la web de siempre.
+  const BASE_PUBLICA = 'https://benjarojasr6.github.io/Informe-Kine-FJSW/';
+  K.baseEnlaces = () => {
+    const nativa = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    if (nativa || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || !/^https?:$/.test(location.protocol)) return BASE_PUBLICA;
+    return location.origin + location.pathname.replace(/[^/]*$/, '');
+  };
+  const urlInvitacion = (t) => K.baseEnlaces() + '?i=' + t;
   const diasPara = (ms) => Math.max(0, Math.ceil((ms - Date.now()) / 864e5));
   const fechaDe = (ms) => { const d = new Date(ms); return `${K.pad(d.getDate())}-${K.pad(d.getMonth() + 1)}-${d.getFullYear()}`; };
   let invCache = null;
